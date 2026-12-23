@@ -1,18 +1,31 @@
 {
-  "name": "Secret Hitler — Tabletop Companion",
+  "name": "Secret Hitler — Asistente de Mesa",
   "short_name": "Secret Hitler",
-  "description": "Private pass-and-play role reveal and tabletop companion for Secret Hitler (5–10 players).",
-  "start_url": "./index.html",
+  "description": "Asistente de mesa para Secret Hitler (5–10 jugadores) con roles privados, poderes y temporizador.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#161412",
   "theme_color": "#161412",
   "icons": [
     {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

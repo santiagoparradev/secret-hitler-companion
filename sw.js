@@ -1,11 +1,13 @@
-const CACHE_NAME = 'sh-companion-v12';
+const CACHE_NAME = 'sh-companion-v13';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './apple-touch-icon.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
