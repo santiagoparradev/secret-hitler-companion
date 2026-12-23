@@ -104,6 +104,7 @@
     game: null,
     revealTimerId: null,
     modalLocked: false,
+    modalCancelFn: null,
     execStepTimers: [],
     execTarget: null,
     execFiring: false,
@@ -187,7 +188,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error('img_failed'));
         img.onload = () => {
-          const size = 180;
+          const size = 320;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
@@ -196,7 +197,7 @@
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
         };
         img.src = reader.result;
       };
@@ -355,6 +356,7 @@
     let ambienceNodes = null;
     let activeAmbienceTheme = 'off';
     let ambienceDucked = false;
+    let ambienceMood = 'table'; // 'setup' | 'reveal' | 'table'
 
     function getCtx() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -380,13 +382,35 @@
       return buffer;
     }
 
-    // Subtle background ambience (very soft, sits behind table conversation)
-    function startAmbience(theme, volume = state.ambienceVolume) {
+    function getMoodMultiplier() {
+      if (ambienceMood === 'setup') return 0.72;
+      if (ambienceMood === 'reveal') return 0.88;
+      return 1.0;
+    }
+
+    function applyAmbienceMoodFilter() {
+      if (!ambienceNodes || !ctx || !ambienceNodes.toneFilter) return;
+      const now = ctx.currentTime;
+      let freq = 520;
+      if (activeAmbienceTheme === 'rain') {
+        freq = ambienceMood === 'setup' ? 350 : (ambienceMood === 'reveal' ? 460 : 560);
+      } else if (activeAmbienceTheme === 'parlor') {
+        freq = ambienceMood === 'setup' ? 180 : (ambienceMood === 'reveal' ? 245 : 290);
+      }
+      try {
+        ambienceNodes.toneFilter.frequency.setTargetAtTime(freq, now, 0.5);
+      } catch (_) {}
+    }
+
+    // Subtle background ambience (very soft, shifts gently between setup, reveal, and table)
+    function startAmbience(theme, volume = state.ambienceVolume, mood = ambienceMood) {
+      ambienceMood = mood;
       if (theme === 'off') {
         stopAmbience();
         return;
       }
       if (ambienceNodes && activeAmbienceTheme === theme) {
+        applyAmbienceMoodFilter();
         setAmbienceVolume(volume);
         return;
       }
@@ -397,15 +421,15 @@
         if (!ac) return;
         const now = ac.currentTime;
         const master = ac.createGain();
-        const targetGain = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20);
+        const targetGain = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20 * getMoodMultiplier());
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(targetGain, now + 1.2);
+        master.gain.linearRampToValueAtTime(targetGain, now + 1.1);
         master.connect(ac.destination);
 
         const sources = [];
+        let toneFilter = null;
 
         if (theme === 'rain') {
-          // Soft Berlin night rain against parlor window (warm low-passed brown noise)
           const src = ac.createBufferSource();
           src.buffer = createBrownNoiseBuffer(ac, 5);
           src.loop = true;
@@ -413,6 +437,7 @@
           const lp = ac.createBiquadFilter();
           lp.type = 'lowpass';
           lp.frequency.setValueAtTime(520, now);
+          toneFilter = lp;
 
           const hp = ac.createBiquadFilter();
           hp.type = 'highpass';
@@ -424,7 +449,6 @@
           src.start(now);
           sources.push(src);
         } else if (theme === 'parlor') {
-          // Subtle noir 1932 parlor room tone + ultra-soft low dark pad
           const noiseSrc = ac.createBufferSource();
           noiseSrc.buffer = createBrownNoiseBuffer(ac, 4);
           noiseSrc.loop = true;
@@ -432,6 +456,7 @@
           const noiseFilter = ac.createBiquadFilter();
           noiseFilter.type = 'lowpass';
           noiseFilter.frequency.setValueAtTime(240, now);
+          toneFilter = noiseFilter;
 
           const noiseGain = ac.createGain();
           noiseGain.gain.setValueAtTime(0.45, now);
@@ -442,7 +467,6 @@
           noiseSrc.start(now);
           sources.push(noiseSrc);
 
-          // Ultra-quiet minor fifth drone (A2 + E3 very softly filtered)
           [110, 164.81].forEach((freq) => {
             const osc = ac.createOscillator();
             const g = ac.createGain();
@@ -460,16 +484,17 @@
           });
         }
 
-        ambienceNodes = { master, sources };
+        ambienceNodes = { master, sources, toneFilter };
         activeAmbienceTheme = theme;
+        applyAmbienceMoodFilter();
       } catch (_) {}
     }
 
     function setAmbienceVolume(volume) {
       if (!ambienceNodes || !ctx) return;
       try {
-        const target = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20);
-        ambienceNodes.master.gain.setTargetAtTime(target, ctx.currentTime, 0.2);
+        const target = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20 * getMoodMultiplier());
+        ambienceNodes.master.gain.setTargetAtTime(target, ctx.currentTime, 0.25);
       } catch (_) {}
     }
 
@@ -918,6 +943,7 @@
       home: document.getElementById('screen-home'),
       setup: document.getElementById('screen-setup'),
       reveal: document.getElementById('screen-reveal'),
+      president: document.getElementById('screen-president'),
       table: document.getElementById('screen-table')
     },
     btnResumeGame: document.getElementById('btn-resume-game'),
@@ -940,28 +966,22 @@
     playerList: document.getElementById('player-list'),
     btnClearPlayers: document.getElementById('btn-clear-players'),
     btnDealRoles: document.getElementById('btn-deal-roles'),
-    // Reveal
+    // Reveal (Unified 3D Flip Card)
     revealCounter: document.getElementById('reveal-counter'),
     revealPips: document.getElementById('reveal-pips'),
-    revealSealed: document.getElementById('reveal-sealed'),
     sealedPlayerAvatar: document.getElementById('sealed-player-avatar'),
     sealedPlayerName: document.getElementById('sealed-player-name'),
-    roleSlider: document.getElementById('role-slider'),
-    revealLoading: document.getElementById('reveal-loading'),
-    revealOpen: document.getElementById('reveal-open'),
+    flipCard: document.getElementById('flip-card'),
     roleCard: document.getElementById('role-card'),
-    openPlayerAvatar: document.getElementById('open-player-avatar'),
-    openPlayerName: document.getElementById('open-player-name'),
-    roleEmblem: document.getElementById('role-emblem'),
-    roleTitle: document.getElementById('role-title'),
-    roleTip: document.getElementById('role-tip'),
-    alliesBox: document.getElementById('allies-box'),
+    revealSliderWrap: document.getElementById('reveal-slider-wrap'),
+    roleSlider: document.getElementById('role-slider'),
     btnNextPlayer: document.getElementById('btn-next-player'),
-    // Table
-    presHero: document.getElementById('pres-hero'),
-    tablePresAvatar: document.getElementById('table-pres-avatar'),
-    tableFirstPres: document.getElementById('table-first-pres'),
+    // First President Screen
+    presRevealAvatar: document.getElementById('pres-reveal-avatar'),
+    presRevealName: document.getElementById('pres-reveal-name'),
     btnRerollPres: document.getElementById('btn-reroll-pres'),
+    btnGoTable: document.getElementById('btn-go-table'),
+    // Table
     gameoverHero: document.getElementById('gameover-hero'),
     gameoverDove: document.getElementById('gameover-dove'),
     gameoverSub: document.getElementById('gameover-sub'),
@@ -1005,10 +1025,13 @@
   // NAVIGATION & SAFE RESETS
   // -----------------------------
   function syncAmbienceForScreen() {
-    if (state.screen === 'table' && state.game && state.game.rolesFinished && state.ambienceTheme !== 'off') {
-      AudioEngine.startAmbience(state.ambienceTheme, state.ambienceVolume);
-    } else if (state.screen !== 'table') {
+    if (state.ambienceTheme === 'off' || state.screen === 'home') {
       AudioEngine.stopAmbience();
+      return;
+    }
+    if (state.screen === 'setup' || state.screen === 'reveal' || state.screen === 'president' || state.screen === 'table') {
+      const mood = state.screen === 'president' ? 'table' : state.screen;
+      AudioEngine.startAmbience(state.ambienceTheme, state.ambienceVolume, mood);
     }
   }
 
@@ -1022,7 +1045,7 @@
   }
 
   function showScreen(name) {
-    clearRevealTimer();
+    clearAllRevealTimers();
     AudioEngine.stopSuspense(false);
     state.screen = name;
     Object.entries(els.screens).forEach(([key, el]) => {
@@ -1035,14 +1058,14 @@
 
     if (name === 'setup') renderSetup();
     if (name === 'reveal') renderRevealStep();
+    if (name === 'president') renderPresidentScreen();
     if (name === 'table') renderTableDashboard();
   }
 
   function startFreshFromZero() {
-    clearRevealTimer();
+    clearAllRevealTimers();
     stopDiscussionTimer();
     AudioEngine.stopSuspense(false);
-    AudioEngine.stopAmbience();
     state.playerNames = [];
     state.playerColors = {};
     state.playerPhotos = {};
@@ -1057,10 +1080,9 @@
   }
 
   function restartKeepingPlayers() {
-    clearRevealTimer();
+    clearAllRevealTimers();
     stopDiscussionTimer();
     AudioEngine.stopSuspense(false);
-    AudioEngine.stopAmbience();
     state.game = null;
     showSetupError('');
     showScreen('setup');
@@ -1095,7 +1117,7 @@
   // -----------------------------
   // SLIDE-TO-REVEAL CONTROLLER (SILENT)
   // -----------------------------
-  function createSliderController(trackEl, onUnlock) {
+  function createSliderController(trackEl, onUnlock, onProgress = null) {
     const thumb = trackEl.querySelector('.slide-thumb');
     const fill = trackEl.querySelector('.slide-fill');
     const label = trackEl.querySelector('.slide-label');
@@ -1113,7 +1135,7 @@
       maxTravel = Math.max(1, trackWidth - thumbWidth - 10);
     }
 
-    function updateVisual(offset) {
+    function updateVisual(offset, snapping = false) {
       const clamped = Math.max(0, Math.min(offset, maxTravel));
       currentOffset = clamped;
       const progress = clamped / maxTravel;
@@ -1122,6 +1144,7 @@
       if (label) label.style.opacity = String(Math.max(0.12, 1 - progress * 1.2));
       if (chevrons) chevrons.style.opacity = String(Math.max(0, 0.8 - progress * 1.5));
       trackEl.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+      if (onProgress && !unlocked) onProgress(progress, snapping);
     }
 
     function reset(animated = false) {
@@ -1129,8 +1152,8 @@
       dragging = false;
       measure();
       trackEl.classList.toggle('snapping', animated);
-      updateVisual(0);
-      if (animated) setTimeout(() => trackEl.classList.remove('snapping'), 250);
+      updateVisual(0, animated);
+      if (animated) setTimeout(() => trackEl.classList.remove('snapping'), 260);
     }
 
     function completeUnlock() {
@@ -1138,12 +1161,12 @@
       unlocked = true;
       dragging = false;
       trackEl.classList.add('snapping');
-      updateVisual(maxTravel);
-      triggerHaptic(12);
+      updateVisual(maxTravel, true);
+      triggerHaptic(14);
       setTimeout(() => {
         trackEl.classList.remove('snapping');
         onUnlock();
-      }, 130);
+      }, 90);
     }
 
     trackEl.addEventListener('pointerdown', (e) => {
@@ -1341,57 +1364,108 @@
       : 'Tus aliados fascistas saben quién eres, pero tú no sabes quiénes son. Ganan con 6 rojas o si sales Canciller tras 3 rojas.';
   }
 
-  function buildAlliesHtml(player, game) {
+  function renderPhotoTileHtml(person, isHitler = false) {
+    const initial = escapeHtml((person.name || '?').trim().charAt(0).toUpperCase() || '?');
+    const mediaHtml = person.photo
+      ? `<img src="${person.photo}" alt="${escapeHtml(person.name)}" />`
+      : `<div class="photo-tile-fallback"><span class="photo-tile-initial" style="--player-color: ${person.color}">${initial}</span></div>`;
+
+    const badgeHtml = isHitler
+      ? `<span class="hitler-crown-pill">★ HITLER</span>`
+      : '';
+
+    return `
+      <div class="photo-tile ${isHitler ? 'tile-hitler' : ''}">
+        ${mediaHtml}
+        <div class="photo-tile-overlay">
+          <span class="photo-tile-name">${escapeHtml(person.name)}</span>
+          ${badgeHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildTeamGalleryHtml(player, game) {
     const { players, config } = game;
     const hitlerPlayer = players.find((p) => p.role === 'hitler');
     const otherFascists = players.filter((p) => p.role === 'fascist' && p.id !== player.id);
 
-    const rows = [];
-
     if (player.role === 'fascist') {
-      if (hitlerPlayer) {
-        rows.push(`
-          <div class="ally-row row-hitler">
-            <span class="ally-person">
-              ${renderAvatarHtml(hitlerPlayer.name, hitlerPlayer.color, hitlerPlayer.photo, 'avatar-ally')}
-              <span class="ally-name">${escapeHtml(hitlerPlayer.name)}</span>
-            </span>
-            <span class="ally-tag tag-h">HITLER</span>
+      const hitlerHtml = hitlerPlayer ? renderPhotoTileHtml(hitlerPlayer, true) : '';
+      let alliesRowHtml = '';
+      if (otherFascists.length > 0) {
+        const colsClass = otherFascists.length >= 2 ? 'cols-2' : 'cols-1';
+        alliesRowHtml = `
+          <div class="team-sub-row ${colsClass}">
+            ${otherFascists.map((ally) => renderPhotoTileHtml(ally, false)).join('')}
           </div>
-        `);
+        `;
       }
-      otherFascists.forEach((ally) => {
-        rows.push(`
-          <div class="ally-row row-fascist">
-            <span class="ally-person">
-              ${renderAvatarHtml(ally.name, ally.color, ally.photo, 'avatar-ally')}
-              <span class="ally-name">${escapeHtml(ally.name)}</span>
-            </span>
-          </div>
-        `);
-      });
-    } else if (player.role === 'hitler' && config.hitlerKnowsFascists) {
-      otherFascists.forEach((ally) => {
-        rows.push(`
-          <div class="ally-row row-fascist">
-            <span class="ally-person">
-              ${renderAvatarHtml(ally.name, ally.color, ally.photo, 'avatar-ally')}
-              <span class="ally-name">${escapeHtml(ally.name)}</span>
-            </span>
-          </div>
-        `);
-      });
+      return `<div class="team-gallery">${hitlerHtml}${alliesRowHtml}</div>`;
     }
 
-    if (rows.length === 0) return '';
-    return `<div class="allies-heading">TU EQUIPO</div>${rows.join('')}`;
+    if (player.role === 'hitler' && config.hitlerKnowsFascists && otherFascists.length > 0) {
+      return `
+        <div class="team-gallery">
+          ${otherFascists.map((ally) => renderPhotoTileHtml(ally, false)).join('')}
+        </div>
+      `;
+    }
+
+    return '';
+  }
+
+  function buildRoleFrontHtml(player, game) {
+    const { config } = game;
+    const galleryHtml = buildTeamGalleryHtml(player, game);
+    const hasGallery = Boolean(galleryHtml);
+
+    const topBarHtml = `
+      <div class="play-card-top">
+        <span class="card-player-wrap">
+          <span class="mini-avatar">${renderAvatarHtml(player.name, player.color, player.photo, 'avatar-sm')}</span>
+          <span class="card-player-name" style="color: ${player.color}">${escapeHtml(player.name)}</span>
+        </span>
+        <span class="card-dot" aria-hidden="true"></span>
+      </div>
+    `;
+
+    if (hasGallery) {
+      // Compact role header so team photos get maximum hero space!
+      return `
+        ${topBarHtml}
+        <div class="role-header-compact">
+          <div class="role-emblem-sm">${ROLE_EMBLEMS[player.role]}</div>
+          <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
+        </div>
+        ${galleryHtml}
+        <p class="role-tip-compact">${escapeHtml(getRoleTip(player, config))}</p>
+      `;
+    }
+
+    return `
+      ${topBarHtml}
+      <div class="role-center-full">
+        <div class="role-emblem">${ROLE_EMBLEMS[player.role]}</div>
+        <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
+        <p class="role-tip">${escapeHtml(getRoleTip(player, config))}</p>
+      </div>
+    `;
   }
 
   // -----------------------------
-  // REVEAL FLOW
+  // REVEAL FLOW (3D SLIDE-TILT + COMMIT FLIP)
   // -----------------------------
-  function renderRevealStep() {
+  let revealExtraTimers = [];
+
+  function clearAllRevealTimers() {
     clearRevealTimer();
+    revealExtraTimers.forEach((id) => clearTimeout(id));
+    revealExtraTimers = [];
+  }
+
+  function renderRevealStep() {
+    clearAllRevealTimers();
     if (!state.game) return showScreen('setup');
 
     const { players, revealOrder, revealIndex } = state.game;
@@ -1404,41 +1478,39 @@
       return `<span class="pip ${cls}"></span>`;
     }).join('');
 
-    els.revealSealed.classList.remove('hidden');
-    els.revealLoading.classList.add('hidden');
-    els.revealOpen.classList.add('hidden');
     els.sealedPlayerName.textContent = currentPlayer.name;
     els.sealedPlayerName.style.color = currentPlayer.color;
-    if (currentPlayer.photo) {
-      els.sealedPlayerAvatar.innerHTML = renderAvatarHtml(currentPlayer.name, currentPlayer.color, currentPlayer.photo, 'avatar-lg');
-      els.sealedPlayerAvatar.classList.remove('hidden');
-    } else {
-      els.sealedPlayerAvatar.innerHTML = '';
-      els.sealedPlayerAvatar.classList.add('hidden');
-    }
+    els.sealedPlayerAvatar.innerHTML = renderAvatarHtml(
+      currentPlayer.name,
+      currentPlayer.color,
+      currentPlayer.photo,
+      'avatar-back-hero'
+    );
+
+    // Reset 3D card to back face (0deg) and KEEP front face completely empty until slide commits!
+    els.flipCard.classList.remove('snap-back', 'flip-fast', 'flip-slow');
+    els.flipCard.style.transform = 'rotateY(0deg)';
+    els.roleCard.className = 'flip-face flip-front play-card';
+    els.roleCard.innerHTML = '';
+
+    els.revealSliderWrap.classList.remove('hidden');
+    els.btnNextPlayer.classList.add('hidden');
+    els.btnNextPlayer.disabled = true;
 
     if (mainRoleSlider) mainRoleSlider.reset(false);
   }
 
-  function showRoleCardNow(currentPlayer) {
-    const { players, revealOrder, revealIndex, config } = state.game;
+  function handleSliderProgress(progress, snapping) {
+    // Tilt the card up to 56deg as user slides — NEVER crossing 90deg and front face is empty!
+    els.flipCard.classList.remove('flip-fast', 'flip-slow');
+    els.flipCard.classList.toggle('snap-back', Boolean(snapping));
+    const tiltDeg = Math.round(progress * 56 * 10) / 10;
+    els.flipCard.style.transform = `rotateY(${tiltDeg}deg)`;
+  }
 
-    els.revealSealed.classList.add('hidden');
-    els.revealLoading.classList.add('hidden');
-    els.revealOpen.classList.remove('hidden');
-
-    els.roleCard.className = `play-card card-${currentPlayer.role}`;
-    els.openPlayerAvatar.innerHTML = renderAvatarHtml(currentPlayer.name, currentPlayer.color, currentPlayer.photo, 'avatar-sm');
-    els.openPlayerName.textContent = currentPlayer.name;
-    els.openPlayerName.style.color = currentPlayer.color;
-    els.roleEmblem.innerHTML = ROLE_EMBLEMS[currentPlayer.role];
-    els.roleTitle.textContent = getRoleTitle(currentPlayer.role);
-    els.roleTip.textContent = getRoleTip(currentPlayer, config);
-
-    const alliesHtml = buildAlliesHtml(currentPlayer, state.game);
-    els.alliesBox.innerHTML = alliesHtml;
-    els.alliesBox.classList.toggle('hidden', !alliesHtml);
-
+  function finishFlipReveal(currentPlayer) {
+    if (!state.game || state.screen !== 'reveal') return;
+    const { players, revealOrder, revealIndex } = state.game;
     const isLast = revealIndex >= revealOrder.length - 1;
     if (isLast) {
       els.btnNextPlayer.textContent = 'Ocultar y empezar el juego';
@@ -1446,32 +1518,55 @@
       const nextPlayer = players[revealOrder[revealIndex + 1]];
       els.btnNextPlayer.textContent = `Ocultar y pasar a ${nextPlayer.name}`;
     }
+    els.btnNextPlayer.disabled = false;
+    els.btnNextPlayer.classList.remove('hidden');
   }
 
   function handleSliderUnlocked() {
     if (!state.game) return;
-    const { players, revealOrder, revealIndex } = state.game;
+    const { players, revealOrder, revealIndex, config } = state.game;
     const currentPlayer = players[revealOrder[revealIndex]];
 
-    if (currentPlayer.role === 'liberal') {
-      els.revealSealed.classList.add('hidden');
-      els.revealOpen.classList.add('hidden');
-      els.revealLoading.classList.remove('hidden');
+    // Hide slider immediately once committed
+    els.revealSliderWrap.classList.add('hidden');
 
-      clearRevealTimer();
-      state.revealTimerId = setTimeout(() => {
-        state.revealTimerId = null;
-        if (state.screen === 'reveal' && state.game) {
-          showRoleCardNow(currentPlayer);
-        }
-      }, LIBERAL_REVEAL_DELAY_MS);
+    // Fascists (and 5-6p Hitler) have teammates to study -> fast flip (0.65s)
+    // Liberals & blind Hitler (7-10p) -> slow suspenseful multi-turn flip (3.1s) to camouflage read time!
+    const hasAlliesToStudy =
+      currentPlayer.role === 'fascist' ||
+      (currentPlayer.role === 'hitler' && config.hitlerKnowsFascists);
+
+    els.flipCard.classList.remove('snap-back', 'flip-fast', 'flip-slow');
+    void els.flipCard.offsetWidth;
+
+    if (hasAlliesToStudy) {
+      els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}`;
+      els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, state.game);
+      els.flipCard.classList.add('flip-fast');
+      els.flipCard.style.transform = 'rotateY(180deg)';
+
+      const doneId = setTimeout(() => finishFlipReveal(currentPlayer), 620);
+      revealExtraTimers.push(doneId);
     } else {
-      showRoleCardNow(currentPlayer);
+      // Start slow 1.5-turn spin (540deg) with front face initially blank so nothing peeks during spin 1
+      els.flipCard.classList.add('flip-slow');
+      els.flipCard.style.transform = 'rotateY(540deg)';
+
+      // Populate front content midway while card is facing away, before landing face-up at 540deg
+      const mountId = setTimeout(() => {
+        if (!state.game || state.screen !== 'reveal') return;
+        els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}`;
+        els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, state.game);
+      }, 1150);
+      revealExtraTimers.push(mountId);
+
+      const doneId = setTimeout(() => finishFlipReveal(currentPlayer), 3100);
+      revealExtraTimers.push(doneId);
     }
   }
 
   function advanceReveal() {
-    clearRevealTimer();
+    clearAllRevealTimers();
     if (!state.game) return;
     if (state.game.revealIndex + 1 < state.game.revealOrder.length) {
       state.game.revealIndex += 1;
@@ -1479,37 +1574,38 @@
     } else {
       state.game.rolesFinished = true;
       AudioEngine.playGameStartChime();
-      showScreen('table');
+      showScreen('president');
     }
   }
 
   // -----------------------------
-  // POST-REVEAL TABLE SCREEN
+  // FIRST PRESIDENT SCREEN & POST-REVEAL TABLE
   // -----------------------------
+  function renderPresidentScreen() {
+    if (!state.game) return showScreen('setup');
+    const firstPres = state.game.players[state.game.firstPresIdx];
+    els.presRevealName.textContent = firstPres.name;
+    els.presRevealName.style.color = firstPres.color;
+    els.presRevealAvatar.innerHTML = renderAvatarHtml(
+      firstPres.name,
+      firstPres.color,
+      firstPres.photo,
+      'avatar-pres-hero'
+    );
+  }
+
   function renderTableDashboard() {
     if (!state.game) return showScreen('setup');
-    const { players, firstPresIdx, config, gameOver, eliminatedHitlerName } = state.game;
-    const firstPres = players[firstPresIdx];
+    const { players, config, gameOver, eliminatedHitlerName } = state.game;
     const aliveCount = players.filter((p) => p.alive).length;
 
     els.screens.table.classList.toggle('is-gameover', Boolean(gameOver));
-    els.presHero.classList.toggle('hidden', Boolean(gameOver));
     els.gameoverHero.classList.toggle('hidden', !gameOver);
     els.tableFooter.classList.toggle('gameover-actions', Boolean(gameOver));
 
     if (gameOver) {
       els.gameoverDove.innerHTML = ROLE_EMBLEMS.liberal;
       els.gameoverSub.textContent = `Hitler (${eliminatedHitlerName}) fue eliminado. Inicia una nueva ronda.`;
-    } else {
-      els.tableFirstPres.textContent = firstPres.name;
-      els.tableFirstPres.style.color = firstPres.color;
-      if (firstPres.photo) {
-        els.tablePresAvatar.innerHTML = renderAvatarHtml(firstPres.name, firstPres.color, firstPres.photo, 'avatar-lg');
-        els.tablePresAvatar.classList.remove('hidden');
-      } else {
-        els.tablePresAvatar.innerHTML = '';
-        els.tablePresAvatar.classList.add('hidden');
-      }
     }
 
     els.tableMetaBar.innerHTML = `
@@ -1559,13 +1655,13 @@
     els.timerControls.classList.toggle('hidden', !hasTimer);
 
     if (!hasTimer) {
-      els.timerStatus.textContent = 'Ordena el debate con un tiempo límite';
+      els.timerStatus.textContent = 'Elige un tiempo';
     } else if (isDone) {
       els.timerStatus.textContent = '¡Tiempo terminado!';
       els.btnTimerToggle.innerHTML = PLAY_ICON;
       els.btnTimerToggle.setAttribute('aria-label', 'Repetir');
     } else if (state.timerRunning) {
-      els.timerStatus.textContent = 'Turno de palabra en curso...';
+      els.timerStatus.textContent = 'En curso...';
       els.btnTimerToggle.innerHTML = PAUSE_ICON;
       els.btnTimerToggle.setAttribute('aria-label', 'Pausar');
     } else {
@@ -1650,15 +1746,17 @@
   }
 
   // -----------------------------
-  // MODALS (FULL-SCREEN & SHEET + LOCK)
+  // MODALS (FULL-SCREEN, ZERO-SCROLL PHOTO PICKER & SHEET + LOCK)
   // -----------------------------
-  function openModal(title, bodyHtml, { locked = false, fullscreen = false } = {}) {
+  function openModal(title, bodyHtml, { locked = false, fullscreen = false, pickerMode = false, onCancel = null } = {}) {
     state.modalLocked = locked;
+    state.modalCancelFn = onCancel;
     els.modalTitle.textContent = title;
-    els.modalBody.innerHTML = fullscreen
+    els.modalBody.classList.toggle('picker-body', Boolean(pickerMode));
+    els.modalBody.innerHTML = fullscreen && !pickerMode
       ? `<div class="modal-centered-inner">${bodyHtml}</div>`
       : bodyHtml;
-    els.btnModalClose.classList.toggle('hidden', locked);
+    els.btnModalClose.classList.toggle('hidden', locked && !onCancel);
     els.modalOverlay.classList.toggle('fullscreen-modal', fullscreen);
     els.modalOverlay.classList.remove('hidden');
   }
@@ -1666,11 +1764,29 @@
   function closeModal(force = false) {
     if (state.modalLocked && !force) return;
     state.modalLocked = false;
+    state.modalCancelFn = null;
     els.modalOverlay.classList.add('hidden');
     els.modalOverlay.classList.remove('fullscreen-modal');
-    els.modalBody.classList.remove('align-top');
+    els.modalBody.classList.remove('align-top', 'picker-body');
     els.modalBody.innerHTML = '';
     els.btnModalClose.classList.remove('hidden');
+  }
+
+  function renderPhotoPickCardHtml(p, dataAttr, disabled, statusTag) {
+    const initial = escapeHtml((p.name || '?').trim().charAt(0).toUpperCase() || '?');
+    const mediaHtml = p.photo
+      ? `<img src="${p.photo}" alt="${escapeHtml(p.name)}" />`
+      : `<div class="photo-pick-fallback"><span class="photo-pick-initial" style="--player-color: ${p.color}">${initial}</span></div>`;
+    const badgeHtml = statusTag ? `<span class="photo-pick-status">${escapeHtml(statusTag)}</span>` : '';
+    return `
+      <button class="photo-pick-card" type="button" ${dataAttr}="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
+        ${mediaHtml}
+        ${badgeHtml}
+        <div class="photo-pick-footer">
+          <span class="photo-pick-name">${escapeHtml(p.name)}</span>
+        </div>
+      </button>
+    `;
   }
 
   function makeSliderMarkup(labelText) {
@@ -1691,36 +1807,32 @@
   }
 
   // -----------------------------
-  // TOOL 1: INVESTIGATE (DIRECT FULL-SCREEN, LOCKED + SUSPENSE)
+  // TOOL 1: INVESTIGATE (ZERO-SCROLL PHOTO PICKER, TOP-RIGHT X, LOCKED ON REVEAL)
   // -----------------------------
   function openInvestigateModal() {
     if (!state.game) return;
     stopDiscussionTimer();
     AudioEngine.startSuspense(1050);
 
-    const listHtml = state.game.players.map((p) => {
+    const cardsHtml = state.game.players.map((p) => {
       const disabled = p.investigated || !p.alive;
-      const tag = !p.alive ? 'Muerto' : (p.investigated ? 'Ya investigado' : '›');
-      return `
-        <button class="picker-btn" type="button" data-inv-target="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
-          <span class="picker-name-wrap">
-            ${renderAvatarHtml(p.name, p.color, p.photo, 'avatar-md')}
-            <span>${escapeHtml(p.name)}</span>
-          </span>
-          <small>${tag}</small>
-        </button>
-      `;
+      const tag = !p.alive ? 'Muerto' : (p.investigated ? 'Investigado' : '');
+      return renderPhotoPickCardHtml(p, 'data-inv-target', disabled, tag);
     }).join('');
 
     openModal('Investigar jugador', `
-      <p class="modal-note">Elige al jugador investigado. Solo se ve su bando (Liberal o Fascista, nunca Hitler). Solo 1 vez por jugador.</p>
-      <div class="picker-list">${listHtml}</div>
-      <button class="btn btn-secondary" type="button" id="btn-inv-cancel">Cancelar</button>
-    `, { locked: true, fullscreen: true });
-
-    document.getElementById('btn-inv-cancel').addEventListener('click', () => {
-      AudioEngine.stopSuspense(true);
-      closeModal(true);
+      <div class="picker-shell">
+        <p class="picker-note-compact">Toca al jugador. Solo verás su bando (1 vez por jugador).</p>
+        <div class="photo-picker-grid">${cardsHtml}</div>
+      </div>
+    `, {
+      locked: true,
+      fullscreen: true,
+      pickerMode: true,
+      onCancel: () => {
+        AudioEngine.stopSuspense(true);
+        closeModal(true);
+      }
     });
 
     els.modalBody.querySelectorAll('[data-inv-target]').forEach((btn) => {
@@ -1771,37 +1883,34 @@
   }
 
   // -----------------------------
-  // TOOL 2: FULL-SCREEN GUN EXECUTION (5s + FAKEOUT + BLACKOUT + FULL-SCREEN VICTORY)
+  // TOOL 2: FULL-SCREEN GUN EXECUTION (ZERO-SCROLL PHOTO PICKER + TOP-RIGHT X)
   // -----------------------------
   function openExecutePicker() {
     if (!state.game) return;
     stopDiscussionTimer();
     AudioEngine.startSuspense(1000);
 
-    const listHtml = state.game.players.map((p) => {
+    const cardsHtml = state.game.players.map((p) => {
       const disabled = !p.alive;
-      return `
-        <button class="picker-btn" type="button" data-exec-target="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
-          <span class="picker-name-wrap">
-            ${renderAvatarHtml(p.name, p.color, p.photo, 'avatar-md')}
-            <span>${escapeHtml(p.name)}</span>
-          </span>
-          <small>${disabled ? 'Muerto' : '›'}</small>
-        </button>
-      `;
+      const tag = disabled ? 'Muerto' : '';
+      return renderPhotoPickCardHtml(p, 'data-exec-target', disabled, tag);
     }).join('');
 
     openModal('Ejecutar jugador', `
-      <div class="exec-rule-callout">
-        Si ejecutas a <strong>Hitler</strong>, ganan los Liberales al instante. Si no es Hitler, <strong>queda fuera del juego</strong> (no puede hablar, votar ni postularse) y su bando permanece secreto.
+      <div class="picker-shell">
+        <div class="exec-rule-compact">
+          Si ejecutas a <strong>Hitler</strong>, ganan los Liberales. Si no, queda fuera y su bando sigue secreto.
+        </div>
+        <div class="photo-picker-grid">${cardsHtml}</div>
       </div>
-      <div class="picker-list">${listHtml}</div>
-      <button class="btn btn-secondary" type="button" id="btn-exec-cancel">Cancelar</button>
-    `, { locked: true, fullscreen: true });
-
-    document.getElementById('btn-exec-cancel').addEventListener('click', () => {
-      AudioEngine.stopSuspense(true);
-      closeModal(true);
+    `, {
+      locked: true,
+      fullscreen: true,
+      pickerMode: true,
+      onCancel: () => {
+        AudioEngine.stopSuspense(true);
+        closeModal(true);
+      }
     });
 
     els.modalBody.querySelectorAll('[data-exec-target]').forEach((btn) => {
@@ -2166,10 +2275,10 @@
     loadPrefs();
     updateTimerUI();
 
-    mainRoleSlider = createSliderController(els.roleSlider, handleSliderUnlocked);
+    mainRoleSlider = createSliderController(els.roleSlider, handleSliderUnlocked, handleSliderProgress);
 
     els.btnBack.addEventListener('click', () => {
-      if (state.screen === 'setup' || state.screen === 'table') showScreen('home');
+      if (state.screen === 'setup' || state.screen === 'table' || state.screen === 'president') showScreen('home');
       else if (state.screen === 'reveal') showScreen('setup');
     });
 
@@ -2252,7 +2361,7 @@
     els.btnDealRoles.addEventListener('click', startNewDeal);
     els.btnNextPlayer.addEventListener('click', advanceReveal);
 
-    // Table
+    // First President screen controls
     els.btnRerollPres.addEventListener('click', () => {
       if (!state.game) return;
       const alive = state.game.players.filter((p) => p.alive);
@@ -2262,7 +2371,11 @@
         nextIdx = alive[secureRandomInt(alive.length)].id;
       }
       state.game.firstPresIdx = nextIdx;
-      renderTableDashboard();
+      renderPresidentScreen();
+    });
+
+    els.btnGoTable.addEventListener('click', () => {
+      showScreen('table');
     });
 
     els.powersGrid.addEventListener('click', (e) => {
@@ -2290,8 +2403,16 @@
       else confirmSafeReset('new');
     });
 
-    // Modal dismiss
-    els.btnModalClose.addEventListener('click', () => closeModal(false));
+    // Modal dismiss (supports top-right X cancel on photo pickers)
+    els.btnModalClose.addEventListener('click', () => {
+      if (typeof state.modalCancelFn === 'function') {
+        const fn = state.modalCancelFn;
+        state.modalCancelFn = null;
+        fn();
+        return;
+      }
+      closeModal(false);
+    });
     els.modalOverlay.addEventListener('click', (e) => {
       if (e.target === els.modalOverlay) closeModal(false);
     });

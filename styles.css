@@ -2572,3 +2572,563 @@ body {
   border-color: #f0c265;
   box-shadow: 0 0 28px rgba(240, 194, 101, 0.45);
 }
+
+/* ===========================
+   UNIFIED 3D FLIPPABLE ROLE CARD
+   =========================== */
+.reveal-stage {
+  gap: 12px;
+}
+
+.pass-banner {
+  margin-top: 0;
+  transition: opacity 0.25s ease;
+}
+
+.pass-name {
+  font-size: 36px;
+}
+
+.flip-scene {
+  width: 100%;
+  max-width: 342px;
+  height: 432px;
+  margin: auto;
+  perspective: 1200px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.flip-card.snap-back {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fast crisp reveal for Fascists (and 5-6p Hitler with ally) */
+.flip-card.flip-fast {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Suspenseful slow multi-turn reveal for Liberals & blind Hitler (7-10p) */
+.flip-card.flip-slow {
+  transition: transform 3.1s cubic-bezier(0.16, 0.88, 0.22, 1);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Card Back (Hidden Role + Player Selfie) */
+.flip-back {
+  background: linear-gradient(160deg, #25201c 0%, #171412 100%);
+  border: 2px solid rgba(207, 160, 78, 0.48);
+  padding: 12px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+  display: flex;
+}
+
+.flip-back .card-back-inner {
+  position: relative;
+  flex: 1;
+  border: 1px solid rgba(239, 225, 198, 0.14);
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px;
+  overflow: hidden;
+}
+
+.card-back-watermark {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  pointer-events: none;
+}
+
+.back-photo-frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-back-hero {
+  width: 152px;
+  height: 152px;
+  font-size: 62px;
+  border-width: 3px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
+}
+
+.back-secret-tag {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(239, 225, 198, 0.52);
+  padding: 4px 12px;
+  border: 1px solid rgba(239, 225, 198, 0.16);
+  border-radius: 999px;
+  background: rgba(18, 15, 13, 0.65);
+}
+
+/* Card Front (Exact same size, starts rotated 180deg) */
+.flip-front.play-card {
+  transform: rotateY(180deg);
+  max-width: none;
+  margin: 0;
+  padding: 14px 16px 15px;
+  gap: 10px;
+  justify-content: space-between;
+  animation: none;
+}
+
+.reveal-bottom-slot {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Compact Header for Fascist / 5-6p Hitler Cards (leaves maximum room for Hero Team Photos!) */
+.role-header-compact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 0 4px;
+}
+
+.role-emblem-sm {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.role-emblem-sm svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.role-header-compact .role-name {
+  font-size: 27px;
+  line-height: 1;
+}
+
+/* Full Center Layout for Liberal & Blind Hitler */
+.role-center-full {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 6px;
+}
+
+.role-center-full .role-emblem {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 4px;
+}
+
+.role-center-full .role-name {
+  font-size: 38px;
+}
+
+/* ===========================
+   HERO FASCIST TEAM PHOTO GALLERY
+   =========================== */
+.team-gallery {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  justify-content: center;
+}
+
+.team-sub-row {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.team-sub-row.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+.team-sub-row.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Photo Card Tile with Name Overlay at Top */
+.photo-tile {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #141110;
+  border: 1.5px solid rgba(212, 68, 52, 0.55);
+  min-height: 108px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-tile-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 26px;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.35));
+}
+
+.photo-tile-initial {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--player-color, #9e8bb8);
+  color: #161412;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* Top Name Overlay Bar (keeps faces crisp & unobstructed!) */
+.photo-tile-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 7px 10px 14px;
+  background: linear-gradient(180deg, rgba(10, 8, 8, 0.88) 0%, rgba(10, 8, 8, 0.48) 65%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 2;
+}
+
+.photo-tile-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff6e8;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Distinctive Hero Treatment for HITLER */
+.photo-tile.tile-hitler {
+  border: 2px solid #f0c265;
+  box-shadow: 0 0 22px rgba(240, 194, 101, 0.28), inset 0 0 0 1px rgba(240, 194, 101, 0.3);
+  min-height: 132px;
+  flex: 1.25;
+}
+
+.photo-tile.tile-hitler .photo-tile-overlay {
+  background: linear-gradient(180deg, rgba(24, 15, 7, 0.92) 0%, rgba(24, 15, 7, 0.52) 68%, transparent 100%);
+}
+
+.photo-tile.tile-hitler .photo-tile-name {
+  font-size: 21px;
+  color: #ffe2a0;
+}
+
+.hitler-crown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #f3c86d 0%, #c89436 100%);
+  color: #161412;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.role-tip-compact {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: rgba(239, 225, 198, 0.72);
+}
+
+/* ===========================
+   DEDICATED FIRST PRESIDENT SCREEN
+   =========================== */
+.president-screen {
+  justify-content: space-between;
+}
+
+.pres-reveal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.pres-reveal-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.pres-reveal-avatar .avatar-pres-hero {
+  width: 156px;
+  height: 156px;
+  font-size: 64px;
+  border-width: 3px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6);
+}
+
+.pres-reveal-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1.02;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+/* ===========================
+   ZERO-SCROLL PHOTO PICKER GRID (INVESTIGAR & EJECUTAR)
+   Fits 5 to 10 players cleanly inside 100dvh with ZERO scroll!
+   =========================== */
+.modal-overlay.fullscreen-modal .modal-body.picker-body {
+  padding: 12px 14px 16px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.picker-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.picker-note-compact {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: rgba(239, 225, 198, 0.78);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.exec-rule-compact {
+  background: rgba(226, 76, 62, 0.13);
+  border-left: 3px solid #e24c3e;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.32;
+  color: rgba(239, 225, 198, 0.88);
+  flex-shrink: 0;
+}
+
+.photo-picker-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.photo-pick-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--player-color, rgba(239, 225, 198, 0.25));
+  background: #201c19;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.photo-pick-card:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.photo-pick-card:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  filter: grayscale(0.75);
+}
+
+.photo-pick-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-pick-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 18px;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.38));
+}
+
+.photo-pick-initial {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--player-color, #9e8bb8);
+  color: #161412;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-pick-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 8px 6px;
+  background: linear-gradient(0deg, rgba(10, 8, 8, 0.92) 0%, rgba(10, 8, 8, 0.55) 65%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  z-index: 2;
+}
+
+.photo-pick-name {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #f6ecd7;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-pick-status {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(14, 11, 10, 0.85);
+  color: #f48c80;
+  border: 1px solid rgba(244, 140, 128, 0.4);
+}
+
+/* Tighter Table Screen so Active Timer fits cleanly with ZERO scroll! */
+.table-screen {
+  padding: 12px 16px 14px;
+  gap: 0;
+}
+
+.table-screen .table-meta-bar {
+  margin-bottom: 10px;
+}
+
+.table-screen .section-block {
+  margin-bottom: 10px;
+}
+
+.table-screen .power-tile {
+  padding: 11px 8px;
+  gap: 3px;
+}
+
+.table-screen .power-ico {
+  width: 28px;
+  height: 28px;
+}
+
+.table-screen .timer-card.timer-active {
+  padding: 14px 14px;
+  gap: 10px;
+}
+
+.table-screen .timer-card.timer-active .timer-readout {
+  font-size: 46px;
+}
+
+.table-screen .safe-danger-footer {
+  padding-top: 10px;
+}
