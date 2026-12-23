@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Secret Hitler</title>
+
+  <!-- iOS Web App / PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Secret Hitler" />
+  <meta name="theme-color" content="#161412" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Bar (Back, Title, Ambience Gear, Rules ?) -->
+    <header class="topbar">
+      <button id="btn-back" class="icon-btn hidden" type="button" aria-label="Volver">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <div class="topbar-brand">
+        <span class="topbar-tag">SECRET HITLER</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Ambiente y ajustes" title="Ambiente">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button id="btn-rules" class="chip-btn" type="button" aria-label="Cómo jugar y reglas">?</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HOME MENU -->
+    <main id="screen-home" class="screen active">
+      <div class="home-hero">
+        <h1 class="hero-title">
+          <span class="title-secret">SECRET</span>
+          <span class="title-hitler">HITLER</span>
+        </h1>
+
+        <!-- Official Cover Icon Trio: Skull | Crossed Laurel & Dagger | Blue Dove -->
+        <div class="cover-trio" aria-hidden="true">
+          <svg class="trio-icon trio-skull" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M32 8 C19 8 11 17 11 29 C11 36 14 41 18 44 L19 52 C19 54 21 56 23 56 L41 56 C43 56 45 54 45 52 L46 44 C50 41 53 36 53 29 C53 17 45 8 32 8 Z M23 35 C19.5 35 17 32.5 17 29.5 C17 26.5 19.5 24 23 24 C26.5 24 29 26.5 29 29.5 C29 32.5 26.5 35 23 35 Z M32 43 L29 38 L35 38 Z M41 35 C37.5 35 35 32.5 35 29.5 C35 26.5 37.5 24 41 24 C44.5 24 47 26.5 47 29.5 C47 32.5 44.5 35 41 35 Z M25 53 L25 47 L28 47 L28 53 Z M30.5 53 L30.5 47 L33.5 47 L33.5 53 Z M36 53 L36 47 L39 47 L39 53 Z"/>
+          </svg>
+
+          <svg class="trio-icon trio-center" viewBox="0 0 100 100" fill="none">
+            <line x1="16" y1="16" x2="84" y2="84" stroke="#efe1c6" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="29" cy="21" rx="7" ry="3.2" transform="rotate(-15 29 21)" fill="#efe1c6"/>
+            <ellipse cx="21" cy="29" rx="7" ry="3.2" transform="rotate(-75 21 29)" fill="#efe1c6"/>
+            <ellipse cx="42" cy="34" rx="7.5" ry="3.4" transform="rotate(-15 42 34)" fill="#efe1c6"/>
+            <ellipse cx="34" cy="42" rx="7.5" ry="3.4" transform="rotate(-75 34 42)" fill="#efe1c6"/>
+            <ellipse cx="56" cy="48" rx="7.5" ry="3.4" transform="rotate(-15 56 48)" fill="#efe1c6"/>
+            <ellipse cx="48" cy="56" rx="7.5" ry="3.4" transform="rotate(-75 48 56)" fill="#efe1c6"/>
+            <ellipse cx="69" cy="61" rx="7" ry="3.2" transform="rotate(-15 69 61)" fill="#efe1c6"/>
+            <ellipse cx="61" cy="69" rx="7" ry="3.2" transform="rotate(-75 61 69)" fill="#efe1c6"/>
+            <ellipse cx="80" cy="74" rx="5.5" ry="2.6" transform="rotate(-15 80 74)" fill="#efe1c6"/>
+            <ellipse cx="74" cy="80" rx="5.5" ry="2.6" transform="rotate(-75 74 80)" fill="#efe1c6"/>
+            <polygon points="16,84 25,64 62,27 73,38 36,75" fill="#c83b2b" stroke="#efe1c6" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="75" x2="64" y2="36" stroke="#efe1c6" stroke-width="1.5" opacity="0.7"/>
+            <line x1="57" y1="22" x2="78" y2="43" stroke="#efe1c6" stroke-width="5" stroke-linecap="round"/>
+            <line x1="68" y1="32" x2="83" y2="17" stroke="#cfa04e" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="85" cy="15" r="4" fill="#efe1c6"/>
+          </svg>
+
+          <!-- Blue Dove -->
+          <svg class="trio-icon trio-dove" viewBox="0 0 64 64" fill="none">
+            <path d="M55 13 C45 17 38 23 33 30 C30 22 23 15 12 13 C17 21 19 28 23 34 C16 36 11 40 8 45 C16 46 22 44 27 42 C28 47 32 52 39 54 C39 48 41 43 45 39 C49 38 53 38 57 35 C52 32 49 29 48 26 C52 22 54 18 55 13 Z" fill="#3da1db"/>
+            <path d="M33 30 C27 25 21 20 15 16 C19 22 22 28 25 33 C28 32 31 31 33 30 Z" fill="#7fd0f8" opacity="0.65"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button id="btn-resume-game" class="btn btn-gold hidden" type="button">Continuar Partida</button>
+        <button id="btn-home-restart" class="btn btn-primary btn-lg hidden" type="button">Reiniciar</button>
+        <button id="btn-start-setup" class="btn btn-primary btn-lg" type="button">Nueva Partida</button>
+      </div>
+
+      <footer class="home-footer">
+        <p>CC BY-NC-SA 4.0 • Secret Hitler</p>
+      </footer>
+    </main>
+
+    <!-- SCREEN 2: PLAYER SETUP -->
+    <section id="screen-setup" class="screen">
+      <div class="screen-header">
+        <h2 class="screen-title">Jugadores</h2>
+      </div>
+
+      <form id="form-add-player" class="add-player-bar" autocomplete="off">
+        <input
+          id="input-player-name"
+          type="text"
+          maxlength="24"
+          placeholder="Nombre..."
+          enterkeyhint="done"
+        />
+        <button class="btn btn-primary btn-add" type="submit">+</button>
+      </form>
+      <p id="setup-error" class="inline-error hidden"></p>
+
+      <div class="roster-section">
+        <div class="roster-header">
+          <span class="roster-title">Lista</span>
+          <button id="btn-clear-players" class="text-btn hidden" type="button">Borrar</button>
+        </div>
+        <ul id="player-list" class="player-list"></ul>
+      </div>
+
+      <div class="sticky-footer">
+        <div class="setup-bar" id="setup-summary">
+          <div class="setup-bar-top">
+            <span class="summary-count" id="summary-count">0 / 10 jugadores</span>
+            <div class="mini-pills">
+              <span class="mini-pill mp-lib" id="count-liberals">— L</span>
+              <span class="mini-pill mp-fas" id="count-fascists">— F</span>
+              <span class="mini-pill mp-hit" id="count-hitler">— H</span>
+            </div>
+          </div>
+          <div class="setup-rule-line" id="intel-rule-banner"></div>
+        </div>
+
+        <button id="btn-deal-roles" class="btn btn-primary btn-lg" type="button" disabled>Empezar</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: PASS-THE-PHONE ROLE REVEAL -->
+    <section id="screen-reveal" class="screen">
+      <div class="reveal-progress">
+        <span id="reveal-counter" class="progress-text">1 / 6</span>
+        <div id="reveal-pips" class="progress-pips"></div>
+      </div>
+
+      <!-- STATE A: HIDDEN CARD -->
+      <div id="reveal-sealed" class="reveal-stage">
+        <div class="pass-banner">
+          <span class="pass-label">TURNO DE</span>
+          <h2 id="sealed-player-name" class="pass-name">PLAYER</h2>
+        </div>
+
+        <div class="card-back" aria-hidden="true">
+          <div class="card-back-inner">
+            <svg class="card-back-motif" viewBox="0 0 100 100" fill="none">
+              <line x1="18" y1="18" x2="82" y2="82" stroke="#d8c4a0" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+              <ellipse cx="32" cy="24" rx="6.5" ry="2.8" transform="rotate(-15 32 24)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="24" cy="32" rx="6.5" ry="2.8" transform="rotate(-75 24 32)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="47" cy="39" rx="7" ry="3" transform="rotate(-15 47 39)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="39" cy="47" rx="7" ry="3" transform="rotate(-75 39 47)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="62" cy="54" rx="6.5" ry="2.8" transform="rotate(-15 62 54)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="54" cy="62" rx="6.5" ry="2.8" transform="rotate(-75 54 62)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="74" cy="68" rx="5.5" ry="2.4" transform="rotate(-15 74 68)" fill="#d8c4a0" opacity="0.75"/>
+              <ellipse cx="68" cy="74" rx="5.5" ry="2.4" transform="rotate(-75 68 74)" fill="#d8c4a0" opacity="0.75"/>
+              <polygon points="18,82 26,64 60,30 70,40 36,74" fill="#c83b2b" stroke="#efe1c6" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="56" y1="26" x2="74" y2="44" stroke="#efe1c6" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="65" y1="35" x2="80" y2="20" stroke="#cfa04e" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="slider-wrapper">
+          <div id="role-slider" class="slide-track" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="slide-fill"></div>
+            <span class="slide-label">DESLIZA PARA VER</span>
+            <div class="slide-chevrons" aria-hidden="true">››</div>
+            <div class="slide-thumb">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+                <path d="M9 6l6 6-6 6"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE B: CAMOUFLAGE DELAY (LIBERALS ONLY) -->
+      <div id="reveal-loading" class="reveal-stage hidden">
+        <div class="play-card card-loading">
+          <div class="play-card-center loading-center">
+            <div class="loading-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+        <div class="sticky-footer reveal-footer">
+          <button class="btn btn-dark btn-lg" type="button" disabled>Espera...</button>
+        </div>
+      </div>
+
+      <!-- STATE C: DISCREET REVEALED CARD -->
+      <div id="reveal-open" class="reveal-stage hidden">
+        <div id="role-card" class="play-card card-liberal">
+          <div class="play-card-top">
+            <span class="card-player-wrap">
+              <span id="open-player-dot" class="player-dot"></span>
+              <span id="open-player-name" class="card-player-name">PLAYER</span>
+            </span>
+            <span class="card-dot" aria-hidden="true"></span>
+          </div>
+
+          <div class="play-card-center">
+            <div class="role-emblem" id="role-emblem"></div>
+            <h2 class="role-name" id="role-title">LIBERAL</h2>
+          </div>
+
+          <div class="allies-box hidden" id="allies-box"></div>
+
+          <p class="role-tip" id="role-tip"></p>
+        </div>
+
+        <div class="sticky-footer reveal-footer">
+          <button id="btn-next-player" class="btn btn-dark btn-lg" type="button">Ocultar y pasar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: POST-REVEAL TABLE -->
+    <section id="screen-table" class="screen table-screen">
+      <!-- Starting President Banner (hidden when game is over) -->
+      <div id="pres-hero" class="pres-hero">
+        <span class="eyebrow">PRIMER PRESIDENTE</span>
+        <h2 id="table-first-pres" class="pres-hero-name">PLAYER</h2>
+        <button id="btn-reroll-pres" class="mini-btn" type="button">Cambiar</button>
+      </div>
+
+      <!-- Game Over Banner (shown once Hitler is eliminated) -->
+      <div id="gameover-hero" class="gameover-hero hidden">
+        <div class="gameover-dove" id="gameover-dove" aria-hidden="true"></div>
+        <span class="eyebrow gameover-eyebrow">PARTIDA TERMINADA</span>
+        <h2 class="gameover-title">¡GANAN LOS LIBERALES!</h2>
+        <p id="gameover-sub" class="gameover-sub">Hitler fue eliminado. Inicia una nueva ronda.</p>
+      </div>
+
+      <div class="table-meta-bar" id="table-meta-bar"></div>
+
+      <!-- Presidential Powers 2x2 -->
+      <div class="section-block" id="powers-block">
+        <h3 class="block-title">PODERES PRESIDENCIALES</h3>
+        <div class="powers-grid" id="powers-grid">
+          <!-- TOP LEFT: INVESTIGATE (YELLOW, DIRECT TOOL) -->
+          <button class="power-tile power-investigate" type="button" data-power="investigate">
+            <svg class="power-ico ico-yellow" viewBox="0 0 48 48" fill="none">
+              <circle cx="20" cy="20" r="12.5" stroke="currentColor" stroke-width="4"/>
+              <circle cx="20" cy="20" r="7" stroke="currentColor" stroke-width="2"/>
+              <line x1="29.5" y1="29.5" x2="41" y2="41" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            </svg>
+            <strong>Investigar</strong>
+            <small>Ver bando en secreto</small>
+            <span class="power-badge badge-yellow">Herramienta</span>
+          </button>
+
+          <!-- TOP RIGHT: EXECUTE (RED, DIRECT TOOL) -->
+          <button class="power-tile power-execute" type="button" data-power="execute">
+            <svg class="power-ico ico-red" viewBox="0 0 48 48" fill="currentColor">
+              <g transform="rotate(-45 24 24)">
+                <path d="M18 17 C18 9 21 5 24 4 C27 5 30 9 30 17 Z"/>
+                <rect x="18" y="20" width="12" height="17" rx="1"/>
+                <rect x="16.5" y="39" width="15" height="4" rx="1"/>
+              </g>
+            </svg>
+            <strong>Ejecutar</strong>
+            <small>Apunta y elimina</small>
+            <span class="power-badge badge-red">Herramienta</span>
+          </button>
+
+          <!-- BOTTOM LEFT: SPECIAL ELECTION -->
+          <button class="power-tile" type="button" data-power="special">
+            <svg class="power-ico" viewBox="0 0 48 48" fill="currentColor">
+              <path d="M5 18 C11 11 19 9 24 9 C29 9 37 11 43 18 L39 27 C34 25 29 24 24 24 C19 24 14 25 9 27 Z"/>
+              <rect x="11" y="27" width="26" height="4.5" rx="1.5"/>
+              <path d="M9 32 C14 37.5 20 39.5 24 39.5 C28 39.5 34 37.5 39 32 C34 33.8 29 34.5 24 34.5 C19 34.5 14 33.8 9 32 Z"/>
+              <circle cx="24" cy="17.5" r="2.6" fill="#171412"/>
+            </svg>
+            <strong>Elección Especial</strong>
+            <small>Elige próximo Presidente</small>
+          </button>
+
+          <!-- BOTTOM RIGHT: POLICY PEEK -->
+          <button class="power-tile" type="button" data-power="peek">
+            <svg class="power-ico" viewBox="0 0 48 48" fill="currentColor">
+              <polygon points="24,6 42,14 24,22 6,14"/>
+              <polygon points="6,21 24,29 42,21 42,25.5 24,33.5 6,25.5"/>
+              <polygon points="6,30 24,38 42,30 42,34.5 24,42.5 6,34.5"/>
+            </svg>
+            <strong>Ver 3 Políticas</strong>
+            <small>Mira las 3 de arriba</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Discussion Timer Tool (1m / 1:30 / 2m / 3m / 5m quick actions) -->
+      <div class="section-block timer-card" id="timer-card">
+        <div class="timer-top">
+          <div>
+            <h3 class="block-title timer-heading">TEMPORIZADOR DE DISCUSIÓN</h3>
+            <p class="timer-sub" id="timer-status">Ordena el debate con un tiempo límite</p>
+          </div>
+          <div class="timer-readout" id="timer-readout">00:00</div>
+        </div>
+
+        <div class="timer-bar-track">
+          <div class="timer-bar-fill" id="timer-bar-fill"></div>
+        </div>
+
+        <div class="timer-presets">
+          <button class="preset-btn" type="button" data-seconds="60">1 min</button>
+          <button class="preset-btn" type="button" data-seconds="90">1:30</button>
+          <button class="preset-btn" type="button" data-seconds="120">2 min</button>
+          <button class="preset-btn" type="button" data-seconds="180">3 min</button>
+          <button class="preset-btn" type="button" data-seconds="300">5 min</button>
+        </div>
+
+        <div class="timer-controls hidden" id="timer-controls">
+          <button id="btn-timer-toggle" class="icon-ctrl-btn" type="button" aria-label="Pausar o reanudar" title="Pausar / Reanudar"></button>
+          <button id="btn-timer-restart" class="icon-ctrl-btn" type="button" aria-label="Reiniciar temporizador" title="Reiniciar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+          <button id="btn-timer-reset" class="icon-ctrl-btn" type="button" aria-label="Detener" title="Detener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Danger Footer (discreet during game, bold RED once Hitler dies) -->
+      <div id="table-footer" class="safe-danger-footer">
+        <button id="btn-restart-same" class="ghost-danger-btn" type="button">Reiniciar</button>
+        <span id="footer-sep" class="footer-sep" aria-hidden="true">•</span>
+        <button id="btn-play-again" class="ghost-danger-btn" type="button">Nueva Partida</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL OVERLAY (supports normal sheet & full-screen mode) -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="modal-sheet" class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Modal</h3>
+        <button id="btn-modal-close" class="icon-btn modal-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN GUN EXECUTION OVERLAY -->
+  <div id="exec-overlay" class="exec-overlay hidden" role="dialog" aria-modal="true">
+    <div class="exec-vignette" aria-hidden="true"></div>
+    <div id="exec-flash" class="exec-flash"></div>
+    <div id="exec-blackout" class="exec-blackout hidden"></div>
+
+    <!-- AIMING & SUSPENSE COUNTDOWN STAGE (No name shown until after execution!) -->
+    <div id="exec-aim-stage" class="exec-stage">
+      <div class="exec-top-bar">
+        <span class="exec-aim-label">APUNTA AL OBJETIVO</span>
+      </div>
+
+      <!-- Menacing 1932 Berlin Noir Luger P08 Pistol (pointing upward toward target) -->
+      <div id="exec-gun-wrap" class="exec-gun-wrap">
+        <div id="exec-countdown-badge" class="exec-countdown hidden">5</div>
+        <svg class="exec-gun-img" viewBox="0 0 320 460" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lugerSteel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4e535c"/>
+              <stop offset="30%" stop-color="#282b30"/>
+              <stop offset="68%" stop-color="#17191c"/>
+              <stop offset="100%" stop-color="#0b0c0e"/>
+            </linearGradient>
+            <linearGradient id="lugerBarrel" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0d0e10"/>
+              <stop offset="35%" stop-color="#3a3f47"/>
+              <stop offset="55%" stop-color="#5d6470"/>
+              <stop offset="80%" stop-color="#202226"/>
+              <stop offset="100%" stop-color="#090a0c"/>
+            </linearGradient>
+            <linearGradient id="walnutGrip" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4e2e1d"/>
+              <stop offset="50%" stop-color="#2d190f"/>
+              <stop offset="100%" stop-color="#170c07"/>
+            </linearGradient>
+            <linearGradient id="smokeGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#d8c4a0" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#d8c4a0" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="gunShadow" x="-20%" y="-10%" width="140%" height="130%">
+              <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.88"/>
+            </filter>
+          </defs>
+
+          <!-- Subtle rising barrel smoke wisp -->
+          <path d="M164 68 C154 46, 174 30, 162 12 C168 28, 178 44, 170 68 Z" fill="url(#smokeGrad)"/>
+
+          <!-- Classic 1932 Luger P08 angled sharply upward (-72 deg from horizontal) -->
+          <g transform="translate(158 242) rotate(-72) translate(-215 -115)" filter="url(#gunShadow)">
+            <!-- Front Blade Sight Base & Fin -->
+            <path d="M388 73 L400 73 L403 63 L394 64 L388 70 Z" fill="#3a3e46" stroke="#7a828f" stroke-width="1"/>
+            <!-- Tapered Luger Barrel -->
+            <path d="M242 73 L404 75 L404 94 L242 98 Z" fill="url(#lugerBarrel)" stroke="#58606c" stroke-width="1.3"/>
+            <!-- Barrel top specular steel edge -->
+            <line x1="246" y1="78" x2="401" y2="79" stroke="rgba(235,242,255,0.34)" stroke-width="1.6"/>
+            <!-- Muzzle crown notch -->
+            <rect x="403" y="76" width="4" height="17" rx="1" fill="#101114" stroke="#6c7482" stroke-width="1"/>
+
+            <!-- Receiver Extension & Under-barrel Frame -->
+            <path d="M126 70 L244 71 L248 106 L236 114 L182 114 L160 116 L124 106 Z" fill="url(#lugerSteel)" stroke="#5c6470" stroke-width="1.5"/>
+            <!-- Recoil lug & takedown lever -->
+            <rect x="218" y="99" width="22" height="11" rx="2" fill="#23262b" stroke="#6c7482" stroke-width="1.1"/>
+            <circle cx="229" cy="104.5" r="3" fill="#4f5661"/>
+
+            <!-- Iconic Luger Toggle-Lock Breech & Knurled Knobs -->
+            <path d="M134 65 H204 L210 73 H130 Z" fill="#2a2e35" stroke="#737c8a" stroke-width="1.2"/>
+            <!-- Round Knurled Toggle Knob -->
+            <circle cx="154" cy="70" r="11.5" fill="#1e2126" stroke="#7c8594" stroke-width="1.6"/>
+            <circle cx="154" cy="70" r="7.5" fill="none" stroke="rgba(239,225,198,0.28)" stroke-width="1.5" stroke-dasharray="2.2 2.2"/>
+            <circle cx="154" cy="70" r="2.8" fill="#5d6573"/>
+
+            <!-- Rear Tang & Safety Lever -->
+            <path d="M96 96 C110 92, 122 86, 128 74 L142 104 L112 116 Z" fill="#1e2126" stroke="#575f6b" stroke-width="1.3"/>
+            <rect x="113" y="92" width="16" height="6" rx="2" transform="rotate(-18 113 92)" fill="#4d5460" stroke="#858e9c" stroke-width="1"/>
+
+            <!-- Sideplate & Frame Screws -->
+            <path d="M174 96 L216 96 L212 114 L168 114 Z" fill="#1a1d21" stroke="#4c535e" stroke-width="1.2"/>
+            <circle cx="192" cy="104" r="2.4" fill="#6b7380"/>
+            <circle cx="136" cy="103" r="2.6" fill="#6b7380"/>
+
+            <!-- Curved Trigger Guard (hollow loop) -->
+            <path d="M156 113 C156 138, 174 152, 198 152 C218 152, 230 136, 232 114" fill="none" stroke="#3c424c" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M156 113 C156 138, 174 152, 198 152 C218 152, 230 136, 232 114" fill="none" stroke="#6f7887" stroke-width="1.3" stroke-linecap="round"/>
+
+            <!-- Crescent Trigger -->
+            <path d="M196 113 C196 127, 190 137, 180 142 C188 140, 199 133, 203 114 Z" fill="#8b94a3" stroke="#181a1e" stroke-width="1.2"/>
+
+            <!-- Sharply Raked Iconic Luger Grip -->
+            <path d="M104 106 L158 114 L124 232 L64 218 Z" fill="url(#lugerSteel)" stroke="#5d6573" stroke-width="1.6" stroke-linejoin="round"/>
+
+            <!-- Checkered Dark Walnut Wood Grip Panel -->
+            <path d="M108 117 L148 123 L121 218 L77 207 Z" fill="url(#walnutGrip)" stroke="#754930" stroke-width="1.4"/>
+            <!-- Fine diagonal checkering lines -->
+            <g stroke="rgba(10,5,3,0.55)" stroke-width="1.5">
+              <line x1="104" y1="128" x2="144" y2="136"/>
+              <line x1="100" y1="142" x2="140" y2="150"/>
+              <line x1="96" y1="156" x2="136" y2="164"/>
+              <line x1="92" y1="170" x2="132" y2="178"/>
+              <line x1="88" y1="184" x2="128" y2="192"/>
+              <line x1="84" y1="198" x2="124" y2="206"/>
+              <line x1="115" y1="120" x2="88" y2="209"/>
+              <line x1="128" y1="122" x2="101" y2="212"/>
+              <line x1="140" y1="124" x2="113" y2="215"/>
+            </g>
+            <!-- Grip screw -->
+            <circle cx="101" cy="196" r="3.2" fill="#3a3f47" stroke="#808996" stroke-width="1"/>
+
+            <!-- Metallic Magazine Baseplate & Luger Round Bottom Knob -->
+            <path d="M62 218 L124 232 L120 244 L58 229 Z" fill="#2e3239" stroke="#757e8c" stroke-width="1.4"/>
+            <circle cx="88" cy="233" r="6" fill="#4f5663" stroke="#9aa3b2" stroke-width="1.2"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="exec-controls" class="exec-controls">
+        <button id="btn-fire-exec" class="btn btn-primary btn-lg btn-fire" type="button">EJECUTAR</button>
+        <button id="btn-exec-change" class="ghost-danger-btn exec-back-btn" type="button">Cambiar objetivo</button>
+      </div>
+
+      <p id="exec-firing-note" class="exec-firing-note hidden">Apunta el teléfono al objetivo...</p>
+    </div>
+
+    <!-- RESULT STAGE (FULL-SCREEN VICTORY FOR HITLER vs PLAIN DEATH) -->
+    <div id="exec-result-stage" class="exec-stage exec-result-stage hidden">
+      <div id="exec-result-card" class="exec-result-card"></div>
+      <button id="btn-exec-finish" class="btn btn-dark btn-lg exec-finish-btn" type="button">Continuar</button>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

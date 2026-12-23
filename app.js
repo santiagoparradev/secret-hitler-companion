@@ -1,0 +1,2152 @@
+/* =========================================================
+   Secret Hitler — Tabletop Companion (Spanish)
+   Official 5–10 Player Rules + Anti-Repeat Weighting
+   + Subtle Ambience + Discussion Timer + Full-Screen Tools
+   ========================================================= */
+
+(() => {
+  'use strict';
+
+  const LIBERAL_REVEAL_DELAY_MS = 3600;
+  const ROLE_STREAK_MULTS = [1, 0.55, 0.16, 0.03];
+  const FASCIST_TEAM_ALPHA = 0.72;
+
+  // Curated muted palette for per-player colors (tasteful, low-saturation, team-neutral)
+  const PLAYER_PALETTE = [
+    '#7ea68f', // sage
+    '#7c9eb8', // dusty steel
+    '#c48d72', // terracotta
+    '#bfa76f', // warm ochre
+    '#9e8bb8', // muted lavender
+    '#6ea8a6', // dusty teal
+    '#c2998c', // warm rose-clay
+    '#8f9fb8', // slate blue
+    '#a3ad76', // soft olive
+    '#b88496'  // muted plum
+  ];
+
+  const ROLE_DISTRIBUTION = {
+    5:  { liberals: 3, fascists: 1, hitler: 1, hitlerKnowsFascists: true,  track: '5-6' },
+    6:  { liberals: 4, fascists: 1, hitler: 1, hitlerKnowsFascists: true,  track: '5-6' },
+    7:  { liberals: 4, fascists: 2, hitler: 1, hitlerKnowsFascists: false, track: '7-8' },
+    8:  { liberals: 5, fascists: 2, hitler: 1, hitlerKnowsFascists: false, track: '7-8' },
+    9:  { liberals: 5, fascists: 3, hitler: 1, hitlerKnowsFascists: false, track: '9-10' },
+    10: { liberals: 6, fascists: 3, hitler: 1, hitlerKnowsFascists: false, track: '9-10' }
+  };
+
+  const POWER_ICONS = {
+    special: `
+      <svg viewBox="0 0 48 48" fill="currentColor">
+        <path d="M5 18 C11 11 19 9 24 9 C29 9 37 11 43 18 L39 27 C34 25 29 24 24 24 C19 24 14 25 9 27 Z"/>
+        <rect x="11" y="27" width="26" height="4.5" rx="1.5"/>
+        <path d="M9 32 C14 37.5 20 39.5 24 39.5 C28 39.5 34 37.5 39 32 C34 33.8 29 34.5 24 34.5 C19 34.5 14 33.8 9 32 Z"/>
+        <circle cx="24" cy="17.5" r="2.6" fill="#171412"/>
+      </svg>
+    `,
+    peek: `
+      <svg viewBox="0 0 48 48" fill="currentColor">
+        <polygon points="24,6 42,14 24,22 6,14"/>
+        <polygon points="6,21 24,29 42,21 42,25.5 24,33.5 6,25.5"/>
+        <polygon points="6,30 24,38 42,30 42,34.5 24,42.5 6,34.5"/>
+      </svg>
+    `
+  };
+
+  // Blue Dove for Liberal, Skull for Fascist, Crowned Skull for Hitler
+  const ROLE_EMBLEMS = {
+    liberal: `
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M55 13 C45 17 38 23 33 30 C30 22 23 15 12 13 C17 21 19 28 23 34 C16 36 11 40 8 45 C16 46 22 44 27 42 C28 47 32 52 39 54 C39 48 41 43 45 39 C49 38 53 38 57 35 C52 32 49 29 48 26 C52 22 54 18 55 13 Z" fill="#3da1db"/>
+        <path d="M33 30 C27 25 21 20 15 16 C19 22 22 28 25 33 C28 32 31 31 33 30 Z" fill="#7fd0f8" opacity="0.68"/>
+      </svg>
+    `,
+    fascist: `
+      <svg viewBox="0 0 64 64" fill="#f06e60">
+        <path d="M32 8 C19 8 11 17 11 29 C11 36 14 41 18 44 L19 52 C19 54 21 56 23 56 L41 56 C43 56 45 54 45 52 L46 44 C50 41 53 36 53 29 C53 17 45 8 32 8 Z M23 35 C19.5 35 17 32.5 17 29.5 C17 26.5 19.5 24 23 24 C26.5 24 29 26.5 29 29.5 C29 32.5 26.5 35 23 35 Z M32 43 L29 38 L35 38 Z M41 35 C37.5 35 35 32.5 35 29.5 C35 26.5 37.5 24 41 24 C44.5 24 47 26.5 47 29.5 C47 32.5 44.5 35 41 35 Z M25 53 L25 47 L28 47 L28 53 Z M30.5 53 L30.5 47 L33.5 47 L33.5 53 Z M36 53 L36 47 L39 47 L39 53 Z"/>
+      </svg>
+    `,
+    hitler: `
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M18 16 L23 7 L32 13 L41 7 L46 16 Z" fill="#f0c265"/>
+        <path d="M32 19 C21 19 14 26 14 36 C14 42 16.5 46 20 48.5 L21 55 C21 56.5 22.5 58 24 58 L40 58 C41.5 58 43 56.5 43 55 L44 48.5 C47.5 46 50 42 50 36 C50 26 43 19 32 19 Z M24.5 40.5 C21.8 40.5 19.8 38.5 19.8 36 C19.8 33.5 21.8 31.5 24.5 31.5 C27.2 31.5 29.2 33.5 29.2 36 C29.2 38.5 27.2 40.5 24.5 40.5 Z M32 47 L29.5 43 L34.5 43 Z M39.5 40.5 C36.8 40.5 34.8 38.5 34.8 36 C34.8 33.5 36.8 31.5 39.5 31.5 C42.2 31.5 44.2 33.5 44.2 36 C44.2 38.5 42.2 40.5 39.5 40.5 Z" fill="#f0c265"/>
+      </svg>
+    `
+  };
+
+  const POWERS_DETAIL = {
+    special: {
+      title: 'Elección Especial',
+      body: 'El Presidente elige a cualquier otro jugador de la mesa como el próximo Candidato a Presidente entregándole la placa. Cualquier jugador puede ser elegido Presidente, incluso jugadores con límite de mandato.',
+      callout: 'No salta a nadie: después de la Elección Especial, la presidencia vuelve al jugador a la izquierda de quien activó este poder. Si el Presidente elige al siguiente jugador en la rotación, ese jugador será candidato dos veces seguidas (una por Elección Especial y otra por su turno normal).'
+    },
+    peek: {
+      title: 'Ver 3 Políticas',
+      body: 'El Presidente mira en secreto las 3 cartas superiores del mazo de Políticas y luego las devuelve arriba del mazo exactamente en el mismo orden. Puede decir la verdad o mentir.',
+      callout: 'Importante: si quedan menos de 3 cartas, se barajan primero las cartas necesarias según las reglas de reconstrucción del mazo y después se realiza la investigación.'
+    }
+  };
+
+  // -----------------------------
+  // STATE & STORAGE
+  // -----------------------------
+  const STORAGE_KEY = 'sh_companion_prefs_v4';
+
+  const state = {
+    screen: 'home',
+    playerNames: [],
+    playerColors: {}, // { [lowerName]: '#hex' }
+    roleHistory: {},  // { [lowerName]: { lastRole, roleStreak, lastTeam, teamStreak } }
+    ambienceTheme: 'rain', // 'off' | 'rain' | 'parlor'
+    ambienceVolume: 0.9,   // Default 90%
+    game: null,
+    revealTimerId: null,
+    modalLocked: false,
+    execStepTimers: [],
+    execTarget: null,
+    execFiring: false,
+    // Discussion timer
+    timerTotal: 0,
+    timerRemaining: 0,
+    timerRunning: false,
+    timerInterval: null
+  };
+
+  function loadPrefs() {
+    try {
+      const rawV4 = localStorage.getItem(STORAGE_KEY);
+      const raw = rawV4 || localStorage.getItem('sh_companion_prefs_v3') || localStorage.getItem('sh_companion_prefs_v2');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.playerNames)) {
+        state.playerNames = parsed.playerNames.filter((n) => typeof n === 'string' && n.trim()).slice(0, 10);
+      }
+      if (parsed.playerColors && typeof parsed.playerColors === 'object') {
+        state.playerColors = parsed.playerColors;
+      }
+      if (parsed.roleHistory && typeof parsed.roleHistory === 'object') {
+        state.roleHistory = parsed.roleHistory;
+      }
+      if (parsed.ambienceTheme === 'off' || parsed.ambienceTheme === 'rain' || parsed.ambienceTheme === 'parlor') {
+        state.ambienceTheme = parsed.ambienceTheme;
+      }
+      // Only load saved volume if already on v4 so new default 90% applies cleanly
+      if (rawV4 && typeof parsed.ambienceVolume === 'number' && parsed.ambienceVolume >= 0.1 && parsed.ambienceVolume <= 1) {
+        state.ambienceVolume = parsed.ambienceVolume;
+      }
+      state.playerNames.forEach((name) => ensurePlayerColor(name));
+    } catch (_) {}
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        playerNames: state.playerNames,
+        playerColors: state.playerColors,
+        roleHistory: state.roleHistory,
+        ambienceTheme: state.ambienceTheme,
+        ambienceVolume: state.ambienceVolume
+      }));
+    } catch (_) {}
+  }
+
+  function ensurePlayerColor(name) {
+    const key = name.toLowerCase();
+    if (state.playerColors[key]) return state.playerColors[key];
+
+    const used = new Set(
+      state.playerNames
+        .map((n) => state.playerColors[n.toLowerCase()])
+        .filter(Boolean)
+    );
+    const available = PLAYER_PALETTE.filter((c) => !used.has(c));
+    const pool = available.length > 0 ? available : PLAYER_PALETTE;
+    const chosen = pool[secureRandomInt(pool.length)];
+    state.playerColors[key] = chosen;
+    return chosen;
+  }
+
+  function getPlayerColor(name) {
+    return ensurePlayerColor(name);
+  }
+
+  function clearRevealTimer() {
+    if (state.revealTimerId !== null) {
+      clearTimeout(state.revealTimerId);
+      state.revealTimerId = null;
+    }
+  }
+
+  function clearExecTimers() {
+    state.execStepTimers.forEach((id) => clearTimeout(id));
+    state.execStepTimers = [];
+  }
+
+  // -----------------------------
+  // CRYPTO RANDOM & WEIGHTED ROLE ENGINE
+  // -----------------------------
+  function secureRandomFloat() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return arr[0] / 4294967296;
+    }
+    return Math.random();
+  }
+
+  function secureRandomInt(max) {
+    return Math.floor(secureRandomFloat() * max);
+  }
+
+  function shuffleArray(list) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = secureRandomInt(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function dealWeightedRoles(playerNames, config) {
+    const N = playerNames.length;
+    const histories = playerNames.map((name) => state.roleHistory[name.toLowerCase()] || null);
+
+    const assignments = [];
+    const current = new Array(N);
+
+    function enumerate(idx, remL, remF, remH) {
+      if (idx === N) {
+        assignments.push(current.slice());
+        return;
+      }
+      if (remL > 0) {
+        current[idx] = 'liberal';
+        enumerate(idx + 1, remL - 1, remF, remH);
+      }
+      if (remF > 0) {
+        current[idx] = 'fascist';
+        enumerate(idx + 1, remL, remF - 1, remH);
+      }
+      if (remH > 0) {
+        current[idx] = 'hitler';
+        enumerate(idx + 1, remL, remF, remH - 1);
+      }
+    }
+
+    enumerate(0, config.liberals, config.fascists, config.hitler);
+
+    let totalWeight = 0;
+    const weights = new Float64Array(assignments.length);
+
+    for (let a = 0; a < assignments.length; a++) {
+      const roles = assignments[a];
+      let w = 1;
+      for (let i = 0; i < N; i++) {
+        const hist = histories[i];
+        if (!hist) continue;
+        const role = roles[i];
+        const team = role === 'liberal' ? 'liberal' : 'fascist';
+
+        if (role === hist.lastRole) {
+          const streakIdx = Math.min(hist.roleStreak, ROLE_STREAK_MULTS.length - 1);
+          w *= ROLE_STREAK_MULTS[streakIdx];
+        } else if (team === 'fascist' && hist.lastTeam === 'fascist') {
+          w *= Math.pow(FASCIST_TEAM_ALPHA, hist.teamStreak);
+        }
+      }
+      weights[a] = w;
+      totalWeight += w;
+    }
+
+    let pick = secureRandomFloat() * totalWeight;
+    let chosen = assignments[assignments.length - 1];
+    for (let a = 0; a < assignments.length; a++) {
+      pick -= weights[a];
+      if (pick <= 0) {
+        chosen = assignments[a];
+        break;
+      }
+    }
+
+    return chosen;
+  }
+
+  function recordRoleHistory(players) {
+    players.forEach((p) => {
+      const key = p.name.toLowerCase();
+      const prev = state.roleHistory[key];
+      const roleStreak = prev && prev.lastRole === p.role ? prev.roleStreak + 1 : 1;
+      const teamStreak = prev && prev.lastTeam === p.party ? prev.teamStreak + 1 : 1;
+      state.roleHistory[key] = {
+        lastRole: p.role,
+        roleStreak,
+        lastTeam: p.party,
+        teamStreak
+      };
+    });
+    savePrefs();
+  }
+
+  // -----------------------------
+  // PROCEDURAL WEB AUDIO ENGINE (AMBIENCE + SUSPENSE + SFX)
+  // -----------------------------
+  const AudioEngine = (() => {
+    let ctx = null;
+    // Suspense
+    let suspenseNodes = null;
+    let beatTimer = null;
+    let beatIntervalMs = 1050;
+    let isSuspenseActive = false;
+    // Background Ambience
+    let ambienceNodes = null;
+    let activeAmbienceTheme = 'off';
+    let ambienceDucked = false;
+
+    function getCtx() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!ctx) ctx = new AudioContextClass();
+      if (ctx.state === 'suspended') {
+        try { ctx.resume(); } catch (_) {}
+      }
+      return ctx;
+    }
+
+    function createBrownNoiseBuffer(ac, seconds = 4) {
+      const length = Math.floor(ac.sampleRate * seconds);
+      const buffer = ac.createBuffer(1, length, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 2.8;
+      }
+      return buffer;
+    }
+
+    // Subtle background ambience (very soft, sits behind table conversation)
+    function startAmbience(theme, volume = state.ambienceVolume) {
+      if (theme === 'off') {
+        stopAmbience();
+        return;
+      }
+      if (ambienceNodes && activeAmbienceTheme === theme) {
+        setAmbienceVolume(volume);
+        return;
+      }
+      stopAmbience();
+
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const master = ac.createGain();
+        const targetGain = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20);
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(targetGain, now + 1.2);
+        master.connect(ac.destination);
+
+        const sources = [];
+
+        if (theme === 'rain') {
+          // Soft Berlin night rain against parlor window (warm low-passed brown noise)
+          const src = ac.createBufferSource();
+          src.buffer = createBrownNoiseBuffer(ac, 5);
+          src.loop = true;
+
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(520, now);
+
+          const hp = ac.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(95, now);
+
+          src.connect(lp);
+          lp.connect(hp);
+          hp.connect(master);
+          src.start(now);
+          sources.push(src);
+        } else if (theme === 'parlor') {
+          // Subtle noir 1932 parlor room tone + ultra-soft low dark pad
+          const noiseSrc = ac.createBufferSource();
+          noiseSrc.buffer = createBrownNoiseBuffer(ac, 4);
+          noiseSrc.loop = true;
+
+          const noiseFilter = ac.createBiquadFilter();
+          noiseFilter.type = 'lowpass';
+          noiseFilter.frequency.setValueAtTime(240, now);
+
+          const noiseGain = ac.createGain();
+          noiseGain.gain.setValueAtTime(0.45, now);
+
+          noiseSrc.connect(noiseFilter);
+          noiseFilter.connect(noiseGain);
+          noiseGain.connect(master);
+          noiseSrc.start(now);
+          sources.push(noiseSrc);
+
+          // Ultra-quiet minor fifth drone (A2 + E3 very softly filtered)
+          [110, 164.81].forEach((freq) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            const f = ac.createBiquadFilter();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            f.type = 'lowpass';
+            f.frequency.setValueAtTime(260, now);
+            g.gain.setValueAtTime(0.11, now);
+            osc.connect(f);
+            f.connect(g);
+            g.connect(master);
+            osc.start(now);
+            sources.push(osc);
+          });
+        }
+
+        ambienceNodes = { master, sources };
+        activeAmbienceTheme = theme;
+      } catch (_) {}
+    }
+
+    function setAmbienceVolume(volume) {
+      if (!ambienceNodes || !ctx) return;
+      try {
+        const target = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20);
+        ambienceNodes.master.gain.setTargetAtTime(target, ctx.currentTime, 0.2);
+      } catch (_) {}
+    }
+
+    function duckAmbience(duck) {
+      ambienceDucked = duck;
+      setAmbienceVolume(state.ambienceVolume);
+    }
+
+    function stopAmbience() {
+      activeAmbienceTheme = 'off';
+      if (!ambienceNodes) return;
+      const nodes = ambienceNodes;
+      ambienceNodes = null;
+      try {
+        if (ctx) {
+          const now = ctx.currentTime;
+          nodes.master.gain.cancelScheduledValues(now);
+          nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
+          nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+          setTimeout(() => {
+            nodes.sources.forEach((s) => { try { s.stop(); } catch (_) {} });
+            try { nodes.master.disconnect(); } catch (_) {}
+          }, 400);
+        }
+      } catch (_) {}
+    }
+
+    // Suspense thriller loop for Investigate & Execute
+    function playHeartbeatThump(ac, masterGain, intensity = 1) {
+      const now = ac.currentTime;
+      [0, 0.16].forEach((offset, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        const startFreq = idx === 0 ? 78 : 64;
+        osc.frequency.setValueAtTime(startFreq, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(32, now + offset + 0.14);
+
+        const peak = (idx === 0 ? 0.24 : 0.15) * intensity;
+        g.gain.setValueAtTime(0.0001, now + offset);
+        g.gain.linearRampToValueAtTime(peak, now + offset + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.2);
+      });
+    }
+
+    function scheduleNextBeat() {
+      if (!isSuspenseActive || !suspenseNodes) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const intensity = beatIntervalMs < 460 ? 1.4 : 1.0;
+      playHeartbeatThump(ac, suspenseNodes.master, intensity);
+      beatTimer = setTimeout(scheduleNextBeat, beatIntervalMs);
+    }
+
+    function startSuspense(initialIntervalMs = 1050) {
+      try {
+        stopSuspense();
+        duckAmbience(true);
+        const ac = getCtx();
+        if (!ac) return;
+
+        isSuspenseActive = true;
+        beatIntervalMs = initialIntervalMs;
+
+        const now = ac.currentTime;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.85, now + 0.4);
+        master.connect(ac.destination);
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(190, now);
+        filter.Q.setValueAtTime(3.2, now);
+        filter.connect(master);
+
+        const drone1 = ac.createOscillator();
+        const drone2 = ac.createOscillator();
+        const droneGain = ac.createGain();
+        drone1.type = 'sawtooth';
+        drone2.type = 'triangle';
+        drone1.frequency.setValueAtTime(55, now);
+        drone2.frequency.setValueAtTime(56.7, now);
+        droneGain.gain.setValueAtTime(0.075, now);
+
+        drone1.connect(droneGain);
+        drone2.connect(droneGain);
+        droneGain.connect(filter);
+
+        const eerie = ac.createOscillator();
+        const eerieGain = ac.createGain();
+        eerie.type = 'sine';
+        eerie.frequency.setValueAtTime(466.16, now);
+        eerieGain.gain.setValueAtTime(0.012, now);
+        eerie.connect(eerieGain);
+        eerieGain.connect(master);
+
+        drone1.start(now);
+        drone2.start(now);
+        eerie.start(now);
+
+        suspenseNodes = { master, drone1, drone2, eerie, filter };
+        scheduleNextBeat();
+      } catch (_) {}
+    }
+
+    function setSuspensePace(ms) {
+      beatIntervalMs = Math.max(220, ms);
+      if (suspenseNodes && ctx) {
+        try {
+          const targetCut = ms < 420 ? 360 : 230;
+          suspenseNodes.filter.frequency.setTargetAtTime(targetCut, ctx.currentTime, 0.2);
+        } catch (_) {}
+      }
+    }
+
+    function stopSuspense(restoreAmbience = true) {
+      isSuspenseActive = false;
+      if (beatTimer !== null) {
+        clearTimeout(beatTimer);
+        beatTimer = null;
+      }
+      if (restoreAmbience) duckAmbience(false);
+      if (!suspenseNodes) return;
+      const nodes = suspenseNodes;
+      suspenseNodes = null;
+      try {
+        if (ctx) {
+          const now = ctx.currentTime;
+          nodes.master.gain.cancelScheduledValues(now);
+          nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
+          nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          setTimeout(() => {
+            try {
+              nodes.drone1.stop();
+              nodes.drone2.stop();
+              nodes.eerie.stop();
+              nodes.master.disconnect();
+            } catch (_) {}
+          }, 220);
+        }
+      } catch (_) {}
+    }
+
+    function makeSoftClipCurve(amount = 40) {
+      const samples = 256;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    // Realistic 4-layer indoor pistol gunshot:
+    // 1) Metallic hammer/firing-pin snap -> 2) Supersonic clipped crack ->
+    // 3) Low-mid muzzle blast thump -> 4) Multi-tap room echo tail
+    function playGunshot() {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        const master = ac.createGain();
+        master.gain.setValueAtTime(1.0, now);
+        master.connect(ac.destination);
+
+        // Layer 1: Metallic hammer click (t = 0)
+        const clickBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.015), ac.sampleRate);
+        const clickData = clickBuf.getChannelData(0);
+        for (let i = 0; i < clickData.length; i++) {
+          clickData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.002));
+        }
+        const clickSrc = ac.createBufferSource();
+        clickSrc.buffer = clickBuf;
+        const clickHp = ac.createBiquadFilter();
+        clickHp.type = 'highpass';
+        clickHp.frequency.setValueAtTime(3200, now);
+        const clickGain = ac.createGain();
+        clickGain.gain.setValueAtTime(0.45, now);
+        clickSrc.connect(clickHp);
+        clickHp.connect(clickGain);
+        clickGain.connect(master);
+        clickSrc.start(now);
+
+        const blastAt = now + 0.014;
+
+        // Layer 2: Supersonic sharp ballistic CRACK (hard-clipped high-energy transient)
+        const crackLen = Math.floor(ac.sampleRate * 0.065);
+        const crackBuf = ac.createBuffer(1, crackLen, ac.sampleRate);
+        const crackData = crackBuf.getChannelData(0);
+        for (let i = 0; i < crackLen; i++) {
+          const env = i < 40 ? i / 40 : Math.exp(-(i - 40) / (ac.sampleRate * 0.011));
+          crackData[i] = (Math.random() * 2 - 1) * env;
+        }
+        const crackSrc = ac.createBufferSource();
+        crackSrc.buffer = crackBuf;
+        const shaper = ac.createWaveShaper();
+        shaper.curve = makeSoftClipCurve(75);
+        const crackBp = ac.createBiquadFilter();
+        crackBp.type = 'bandpass';
+        crackBp.frequency.setValueAtTime(1850, blastAt);
+        crackBp.Q.setValueAtTime(0.65, blastAt);
+        const crackGain = ac.createGain();
+        crackGain.gain.setValueAtTime(1.3, blastAt);
+        crackSrc.connect(shaper);
+        shaper.connect(crackBp);
+        crackBp.connect(crackGain);
+        crackGain.connect(master);
+        crackSrc.start(blastAt);
+
+        // Layer 3: Muzzle blast chest boom (saturated low-mid burst + sub punch)
+        const boomLen = Math.floor(ac.sampleRate * 0.35);
+        const boomBuf = ac.createBuffer(1, boomLen, ac.sampleRate);
+        const boomData = boomBuf.getChannelData(0);
+        for (let i = 0; i < boomLen; i++) {
+          boomData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.052));
+        }
+        const boomSrc = ac.createBufferSource();
+        boomSrc.buffer = boomBuf;
+        const boomLp = ac.createBiquadFilter();
+        boomLp.type = 'lowpass';
+        boomLp.frequency.setValueAtTime(680, blastAt);
+        boomLp.frequency.exponentialRampToValueAtTime(110, blastAt + 0.28);
+        const boomGain = ac.createGain();
+        boomGain.gain.setValueAtTime(1.15, blastAt);
+        boomSrc.connect(boomLp);
+        boomLp.connect(boomGain);
+        boomGain.connect(master);
+        boomSrc.start(blastAt);
+
+        const sub = ac.createOscillator();
+        const subGain = ac.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(175, blastAt);
+        sub.frequency.exponentialRampToValueAtTime(34, blastAt + 0.16);
+        subGain.gain.setValueAtTime(0.85, blastAt);
+        subGain.gain.exponentialRampToValueAtTime(0.001, blastAt + 0.22);
+        sub.connect(subGain);
+        subGain.connect(master);
+        sub.start(blastAt);
+        sub.stop(blastAt + 0.24);
+
+        // Layer 4: Indoor parlor wall reflection / reverberant echo tail
+        const tailLen = Math.floor(ac.sampleRate * 1.15);
+        const tailBuf = ac.createBuffer(1, tailLen, ac.sampleRate);
+        const tailData = tailBuf.getChannelData(0);
+        for (let i = 0; i < tailLen; i++) {
+          tailData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.28));
+        }
+        [0.035, 0.095, 0.18].forEach((delay, idx) => {
+          const tap = ac.createBufferSource();
+          tap.buffer = tailBuf;
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(1100 - idx * 280, blastAt + delay);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.32 / (idx + 1), blastAt + delay);
+          g.gain.exponentialRampToValueAtTime(0.001, blastAt + delay + 0.95);
+          tap.connect(lp);
+          lp.connect(g);
+          g.connect(master);
+          tap.start(blastAt + delay);
+        });
+      } catch (_) {}
+    }
+
+    function playHitlerVictory() {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const notes = [261.63, 329.63, 392.0, 523.25, 659.25];
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
+          gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.07 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 1.1);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 1.15);
+        });
+      } catch (_) {}
+    }
+
+    // Distinct Discussion Timer mechanical tick-tock (smoothly accelerates as time runs low)
+    let tickTimeout = null;
+    let tickToggle = false;
+    let tickActive = false;
+
+    function playSingleClockTick(urgentRatio) {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+
+        tickToggle = !tickToggle;
+        const baseFreq = tickToggle ? 880 : 710;
+        const freq = baseFreq + urgentRatio * 240;
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.032);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq * 1.15, now);
+        filter.Q.setValueAtTime(2.6, now);
+
+        const peak = 0.065 + urgentRatio * 0.075;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (_) {}
+    }
+
+    function startTimerTicks(getTimerSnapshot) {
+      stopTimerTicks();
+      tickActive = true;
+
+      function scheduleTick() {
+        if (!tickActive) return;
+        const snap = getTimerSnapshot();
+        if (!snap || !snap.running || snap.remaining <= 0 || snap.total <= 0) {
+          stopTimerTicks();
+          return;
+        }
+
+        const ratio = Math.max(0, Math.min(1, snap.remaining / snap.total));
+        // Smoothly accelerate from 1000ms down to 220ms as remaining fraction drops
+        // Noticeable speed-up once below 50% remaining and especially in final 15s
+        const urgency = Math.max(0, 1 - ratio);
+        const finalUrgency = snap.remaining <= 15 ? (15 - snap.remaining) / 15 : 0;
+        const combined = Math.min(1, Math.max(urgency * 0.72, finalUrgency));
+
+        playSingleClockTick(combined);
+
+        let nextDelay = 1000 - Math.round(620 * Math.pow(urgency, 1.5));
+        if (snap.remaining <= 15) {
+          nextDelay = Math.min(nextDelay, Math.round(520 - 300 * finalUrgency));
+        }
+        nextDelay = Math.max(210, nextDelay);
+
+        tickTimeout = setTimeout(scheduleTick, nextDelay);
+      }
+
+      scheduleTick();
+    }
+
+    function stopTimerTicks() {
+      tickActive = false;
+      if (tickTimeout !== null) {
+        clearTimeout(tickTimeout);
+        tickTimeout = null;
+      }
+    }
+
+    function playTimerBell() {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [0, 0.22].forEach((offset) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now + offset);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.16, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.55);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.6);
+        });
+      } catch (_) {}
+    }
+
+    function playGameStartChime() {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.setValueAtTime(440, now + 0.08);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (_) {}
+    }
+
+    return {
+      startAmbience,
+      setAmbienceVolume,
+      duckAmbience,
+      stopAmbience,
+      startSuspense,
+      setSuspensePace,
+      stopSuspense,
+      playGunshot,
+      playHitlerVictory,
+      startTimerTicks,
+      stopTimerTicks,
+      playTimerBell,
+      playGameStartChime
+    };
+  })();
+
+  function triggerHaptic(pattern = 12) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (_) {}
+    }
+  }
+
+  // -----------------------------
+  // DOM REFERENCES
+  // -----------------------------
+  const els = {
+    btnBack: document.getElementById('btn-back'),
+    btnSettings: document.getElementById('btn-settings'),
+    btnRules: document.getElementById('btn-rules'),
+    screens: {
+      home: document.getElementById('screen-home'),
+      setup: document.getElementById('screen-setup'),
+      reveal: document.getElementById('screen-reveal'),
+      table: document.getElementById('screen-table')
+    },
+    btnResumeGame: document.getElementById('btn-resume-game'),
+    btnHomeRestart: document.getElementById('btn-home-restart'),
+    btnStartSetup: document.getElementById('btn-start-setup'),
+    // Setup
+    formAddPlayer: document.getElementById('form-add-player'),
+    inputPlayerName: document.getElementById('input-player-name'),
+    setupError: document.getElementById('setup-error'),
+    summaryCount: document.getElementById('summary-count'),
+    countLiberals: document.getElementById('count-liberals'),
+    countFascists: document.getElementById('count-fascists'),
+    countHitler: document.getElementById('count-hitler'),
+    intelRuleBanner: document.getElementById('intel-rule-banner'),
+    playerList: document.getElementById('player-list'),
+    btnClearPlayers: document.getElementById('btn-clear-players'),
+    btnDealRoles: document.getElementById('btn-deal-roles'),
+    // Reveal
+    revealCounter: document.getElementById('reveal-counter'),
+    revealPips: document.getElementById('reveal-pips'),
+    revealSealed: document.getElementById('reveal-sealed'),
+    sealedPlayerName: document.getElementById('sealed-player-name'),
+    roleSlider: document.getElementById('role-slider'),
+    revealLoading: document.getElementById('reveal-loading'),
+    revealOpen: document.getElementById('reveal-open'),
+    roleCard: document.getElementById('role-card'),
+    openPlayerDot: document.getElementById('open-player-dot'),
+    openPlayerName: document.getElementById('open-player-name'),
+    roleEmblem: document.getElementById('role-emblem'),
+    roleTitle: document.getElementById('role-title'),
+    roleTip: document.getElementById('role-tip'),
+    alliesBox: document.getElementById('allies-box'),
+    btnNextPlayer: document.getElementById('btn-next-player'),
+    // Table
+    presHero: document.getElementById('pres-hero'),
+    tableFirstPres: document.getElementById('table-first-pres'),
+    btnRerollPres: document.getElementById('btn-reroll-pres'),
+    gameoverHero: document.getElementById('gameover-hero'),
+    gameoverDove: document.getElementById('gameover-dove'),
+    gameoverSub: document.getElementById('gameover-sub'),
+    tableMetaBar: document.getElementById('table-meta-bar'),
+    powersGrid: document.getElementById('powers-grid'),
+    tableFooter: document.getElementById('table-footer'),
+    btnRestartSame: document.getElementById('btn-restart-same'),
+    btnPlayAgain: document.getElementById('btn-play-again'),
+    // Timer
+    timerCard: document.getElementById('timer-card'),
+    timerStatus: document.getElementById('timer-status'),
+    timerReadout: document.getElementById('timer-readout'),
+    timerBarFill: document.getElementById('timer-bar-fill'),
+    timerControls: document.getElementById('timer-controls'),
+    btnTimerToggle: document.getElementById('btn-timer-toggle'),
+    btnTimerRestart: document.getElementById('btn-timer-restart'),
+    btnTimerReset: document.getElementById('btn-timer-reset'),
+    // Modal
+    modalOverlay: document.getElementById('modal-overlay'),
+    modalSheet: document.getElementById('modal-sheet'),
+    modalTitle: document.getElementById('modal-title'),
+    modalBody: document.getElementById('modal-body'),
+    btnModalClose: document.getElementById('btn-modal-close'),
+    // Full-screen Execution Gun Overlay
+    execOverlay: document.getElementById('exec-overlay'),
+    execFlash: document.getElementById('exec-flash'),
+    execBlackout: document.getElementById('exec-blackout'),
+    execAimStage: document.getElementById('exec-aim-stage'),
+    execGunWrap: document.getElementById('exec-gun-wrap'),
+    execCountdown: document.getElementById('exec-countdown-badge'),
+    execControls: document.getElementById('exec-controls'),
+    btnFireExec: document.getElementById('btn-fire-exec'),
+    btnExecChange: document.getElementById('btn-exec-change'),
+    execFiringNote: document.getElementById('exec-firing-note'),
+    execResultStage: document.getElementById('exec-result-stage'),
+    execResultCard: document.getElementById('exec-result-card'),
+    btnExecFinish: document.getElementById('btn-exec-finish')
+  };
+
+  // -----------------------------
+  // NAVIGATION & SAFE RESETS
+  // -----------------------------
+  function syncAmbienceForScreen() {
+    if (state.screen === 'table' && state.game && state.game.rolesFinished && state.ambienceTheme !== 'off') {
+      AudioEngine.startAmbience(state.ambienceTheme, state.ambienceVolume);
+    } else if (state.screen !== 'table') {
+      AudioEngine.stopAmbience();
+    }
+  }
+
+  function updateHomeButtons() {
+    const hasActive = Boolean(state.game && state.game.rolesFinished);
+    const hasSavedPlayers = state.playerNames.length > 0;
+    els.btnResumeGame.classList.toggle('hidden', !hasActive);
+    els.btnHomeRestart.classList.toggle('hidden', !hasSavedPlayers || hasActive);
+    els.btnStartSetup.classList.toggle('btn-primary', !hasSavedPlayers || hasActive);
+    els.btnStartSetup.classList.toggle('btn-secondary', hasSavedPlayers && !hasActive);
+  }
+
+  function showScreen(name) {
+    clearRevealTimer();
+    AudioEngine.stopSuspense(false);
+    state.screen = name;
+    Object.entries(els.screens).forEach(([key, el]) => {
+      el.classList.toggle('active', key === name);
+    });
+    els.btnBack.classList.toggle('hidden', name === 'home');
+    updateHomeButtons();
+    syncAmbienceForScreen();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (name === 'setup') renderSetup();
+    if (name === 'reveal') renderRevealStep();
+    if (name === 'table') renderTableDashboard();
+  }
+
+  function startFreshFromZero() {
+    clearRevealTimer();
+    stopDiscussionTimer();
+    AudioEngine.stopSuspense(false);
+    AudioEngine.stopAmbience();
+    state.playerNames = [];
+    state.playerColors = {};
+    state.roleHistory = {};
+    state.game = null;
+    savePrefs();
+    showSetupError('');
+    showScreen('setup');
+  }
+
+  function restartKeepingPlayers() {
+    clearRevealTimer();
+    stopDiscussionTimer();
+    AudioEngine.stopSuspense(false);
+    AudioEngine.stopAmbience();
+    state.game = null;
+    showSetupError('');
+    showScreen('setup');
+  }
+
+  function confirmSafeReset(mode) {
+    const isRestart = mode === 'restart';
+    openModal(
+      isRestart ? '¿Reiniciar partida?' : '¿Nueva partida desde 0?',
+      `
+        <p class="modal-note">${
+          isRestart
+            ? 'Se perderán los roles actuales, pero se mantendrán los jugadores (y el historial antirrepetición) para agregar o quitar personas.'
+            : 'Se perderá la partida actual y se borrará toda la lista de jugadores.'
+        }</p>
+        <button class="btn btn-primary" type="button" id="btn-confirm-danger">
+          ${isRestart ? 'Sí, reiniciar' : 'Sí, borrar todo'}
+        </button>
+        <button class="btn btn-secondary" type="button" id="btn-cancel-danger">Cancelar</button>
+      `,
+      { locked: false, fullscreen: false }
+    );
+
+    document.getElementById('btn-cancel-danger').addEventListener('click', () => closeModal(true));
+    document.getElementById('btn-confirm-danger').addEventListener('click', () => {
+      closeModal(true);
+      if (isRestart) restartKeepingPlayers();
+      else startFreshFromZero();
+    });
+  }
+
+  // -----------------------------
+  // SLIDE-TO-REVEAL CONTROLLER (SILENT)
+  // -----------------------------
+  function createSliderController(trackEl, onUnlock) {
+    const thumb = trackEl.querySelector('.slide-thumb');
+    const fill = trackEl.querySelector('.slide-fill');
+    const label = trackEl.querySelector('.slide-label');
+    const chevrons = trackEl.querySelector('.slide-chevrons');
+
+    let dragging = false;
+    let startX = 0;
+    let currentOffset = 0;
+    let maxTravel = 1;
+    let unlocked = false;
+
+    function measure() {
+      const trackWidth = trackEl.clientWidth;
+      const thumbWidth = thumb.offsetWidth || 52;
+      maxTravel = Math.max(1, trackWidth - thumbWidth - 10);
+    }
+
+    function updateVisual(offset) {
+      const clamped = Math.max(0, Math.min(offset, maxTravel));
+      currentOffset = clamped;
+      const progress = clamped / maxTravel;
+      thumb.style.transform = `translate3d(${clamped}px, 0, 0)`;
+      fill.style.width = `${clamped + 57}px`;
+      if (label) label.style.opacity = String(Math.max(0.12, 1 - progress * 1.2));
+      if (chevrons) chevrons.style.opacity = String(Math.max(0, 0.8 - progress * 1.5));
+      trackEl.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    }
+
+    function reset(animated = false) {
+      unlocked = false;
+      dragging = false;
+      measure();
+      trackEl.classList.toggle('snapping', animated);
+      updateVisual(0);
+      if (animated) setTimeout(() => trackEl.classList.remove('snapping'), 250);
+    }
+
+    function completeUnlock() {
+      if (unlocked) return;
+      unlocked = true;
+      dragging = false;
+      trackEl.classList.add('snapping');
+      updateVisual(maxTravel);
+      triggerHaptic(12);
+      setTimeout(() => {
+        trackEl.classList.remove('snapping');
+        onUnlock();
+      }, 130);
+    }
+
+    trackEl.addEventListener('pointerdown', (e) => {
+      if (unlocked) return;
+      measure();
+      dragging = true;
+      trackEl.classList.remove('snapping');
+      startX = e.clientX - currentOffset;
+      try { trackEl.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+
+    trackEl.addEventListener('pointermove', (e) => {
+      if (!dragging || unlocked) return;
+      updateVisual(e.clientX - startX);
+      if (currentOffset / maxTravel >= 0.84) completeUnlock();
+    });
+
+    const onEnd = () => {
+      if (!dragging || unlocked) return;
+      dragging = false;
+      if (currentOffset / maxTravel >= 0.8) completeUnlock();
+      else reset(true);
+    };
+
+    trackEl.addEventListener('pointerup', onEnd);
+    trackEl.addEventListener('pointercancel', onEnd);
+
+    trackEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        measure();
+        completeUnlock();
+      }
+    });
+
+    return { reset };
+  }
+
+  let mainRoleSlider = null;
+
+  // -----------------------------
+  // SETUP SCREEN
+  // -----------------------------
+  function showSetupError(msg) {
+    els.setupError.textContent = msg || '';
+    els.setupError.classList.toggle('hidden', !msg);
+  }
+
+  function addPlayer(rawName) {
+    const name = rawName.trim().replace(/\s+/g, ' ');
+    if (!name) return showSetupError('Escribe un nombre.');
+    if (state.playerNames.length >= 10) return showSetupError('Máximo 10 jugadores.');
+    if (state.playerNames.some((n) => n.toLowerCase() === name.toLowerCase())) {
+      return showSetupError('Ese nombre ya existe.');
+    }
+
+    showSetupError('');
+    state.playerNames.push(name);
+    ensurePlayerColor(name);
+    savePrefs();
+    els.inputPlayerName.value = '';
+    renderSetup();
+  }
+
+  function removePlayer(idx) {
+    state.playerNames.splice(idx, 1);
+    savePrefs();
+    showSetupError('');
+    renderSetup();
+  }
+
+  function renderSetup() {
+    const count = state.playerNames.length;
+    const valid = count >= 5 && count <= 10;
+    const cfg = ROLE_DISTRIBUTION[count];
+
+    els.summaryCount.textContent = `${count} / 10 jugadores`;
+    els.btnDealRoles.disabled = !valid;
+    els.btnClearPlayers.classList.toggle('hidden', count === 0);
+    els.formAddPlayer.classList.toggle('hidden', count >= 10);
+
+    if (cfg) {
+      els.countLiberals.textContent = `${cfg.liberals} L`;
+      els.countFascists.textContent = `${cfg.fascists} F`;
+      els.countHitler.textContent = `${cfg.hitler} H`;
+      if (count <= 6) els.intelRuleBanner.textContent = '5–6 jugadores: 1 Fascista + Hitler (se conocen entre sí).';
+      else if (count <= 8) els.intelRuleBanner.textContent = '7–8 jugadores: 2 Fascistas + Hitler (Hitler no sabe quiénes son).';
+      else els.intelRuleBanner.textContent = '9–10 jugadores: 3 Fascistas + Hitler (Hitler no sabe quiénes son).';
+    } else {
+      els.countLiberals.textContent = '— L';
+      els.countFascists.textContent = '— F';
+      els.countHitler.textContent = '— H';
+      const missing = Math.max(0, 5 - count);
+      els.intelRuleBanner.textContent = `Faltan ${missing} jugador${missing === 1 ? '' : 'es'} (mínimo 5).`;
+    }
+
+    if (count === 0) {
+      els.playerList.innerHTML = `<li class="empty-roster">Agrega de 5 a 10 jugadores.</li>`;
+    } else {
+      els.playerList.innerHTML = state.playerNames.map((name, idx) => {
+        const color = getPlayerColor(name);
+        return `
+          <li class="player-item" style="--player-color: ${color}">
+            <span class="player-dot" style="background: ${color}"></span>
+            <span class="player-item-name">${escapeHtml(name)}</span>
+            <button class="row-btn" type="button" data-remove="${idx}" aria-label="Eliminar">✕</button>
+          </li>
+        `;
+      }).join('');
+    }
+  }
+
+  // -----------------------------
+  // DEALING (WEIGHTED ANTI-REPEAT + RANDOM COLORS)
+  // -----------------------------
+  function startNewDeal() {
+    const count = state.playerNames.length;
+    const config = ROLE_DISTRIBUTION[count];
+    if (!config) return;
+
+    stopDiscussionTimer();
+    const dealtRoles = dealWeightedRoles(state.playerNames, config);
+
+    const players = state.playerNames.map((name, idx) => {
+      const role = dealtRoles[idx];
+      return {
+        id: idx,
+        name,
+        color: getPlayerColor(name),
+        role,
+        party: role === 'liberal' ? 'liberal' : 'fascist',
+        alive: true,
+        investigated: false
+      };
+    });
+
+    recordRoleHistory(players);
+
+    const revealOrder = shuffleArray(players.map((_, i) => i));
+    const firstPresIdx = secureRandomInt(players.length);
+
+    state.game = {
+      players,
+      revealOrder,
+      revealIndex: 0,
+      firstPresIdx,
+      config,
+      rolesFinished: false,
+      gameOver: false,
+      eliminatedHitlerName: null
+    };
+
+    showScreen('reveal');
+  }
+
+  function getRoleTitle(role) {
+    if (role === 'liberal') return 'LIBERAL';
+    if (role === 'fascist') return 'FASCISTA';
+    return 'HITLER';
+  }
+
+  function getRoleTip(player, config) {
+    if (player.role === 'liberal') {
+      return 'Aprueba 5 políticas liberales o elimina a Hitler.';
+    }
+    if (player.role === 'fascist') {
+      return config.hitlerKnowsFascists
+        ? 'Miente, engaña a la mesa y ayuda a Hitler. Él sabe que eres Fascista.'
+        : 'Miente, engaña a la mesa y ayuda a Hitler. Él NO sabe quién eres.';
+    }
+    return config.hitlerKnowsFascists
+      ? 'Ganan con 6 cartas rojas o si sales elegido Canciller tras 3 rojas.'
+      : 'Tus aliados fascistas saben quién eres, pero tú no sabes quiénes son. Ganan con 6 rojas o si sales Canciller tras 3 rojas.';
+  }
+
+  function buildAlliesHtml(player, game) {
+    const { players, config } = game;
+    const hitlerPlayer = players.find((p) => p.role === 'hitler');
+    const otherFascists = players.filter((p) => p.role === 'fascist' && p.id !== player.id);
+
+    const rows = [];
+
+    if (player.role === 'fascist') {
+      if (hitlerPlayer) {
+        rows.push(`
+          <div class="ally-row row-hitler">
+            <span class="ally-name">${escapeHtml(hitlerPlayer.name)}</span>
+            <span class="ally-tag tag-h">HITLER</span>
+          </div>
+        `);
+      }
+      otherFascists.forEach((ally) => {
+        rows.push(`
+          <div class="ally-row row-fascist">
+            <span class="ally-name">${escapeHtml(ally.name)}</span>
+          </div>
+        `);
+      });
+    } else if (player.role === 'hitler' && config.hitlerKnowsFascists) {
+      otherFascists.forEach((ally) => {
+        rows.push(`
+          <div class="ally-row row-fascist">
+            <span class="ally-name">${escapeHtml(ally.name)}</span>
+          </div>
+        `);
+      });
+    }
+
+    if (rows.length === 0) return '';
+    return `<div class="allies-heading">TU EQUIPO</div>${rows.join('')}`;
+  }
+
+  // -----------------------------
+  // REVEAL FLOW
+  // -----------------------------
+  function renderRevealStep() {
+    clearRevealTimer();
+    if (!state.game) return showScreen('setup');
+
+    const { players, revealOrder, revealIndex } = state.game;
+    const total = revealOrder.length;
+    const currentPlayer = players[revealOrder[revealIndex]];
+
+    els.revealCounter.textContent = `${revealIndex + 1} / ${total}`;
+    els.revealPips.innerHTML = revealOrder.map((_, idx) => {
+      const cls = idx < revealIndex ? 'done' : (idx === revealIndex ? 'current' : '');
+      return `<span class="pip ${cls}"></span>`;
+    }).join('');
+
+    els.revealSealed.classList.remove('hidden');
+    els.revealLoading.classList.add('hidden');
+    els.revealOpen.classList.add('hidden');
+    els.sealedPlayerName.textContent = currentPlayer.name;
+    els.sealedPlayerName.style.color = currentPlayer.color;
+
+    if (mainRoleSlider) mainRoleSlider.reset(false);
+  }
+
+  function showRoleCardNow(currentPlayer) {
+    const { players, revealOrder, revealIndex, config } = state.game;
+
+    els.revealSealed.classList.add('hidden');
+    els.revealLoading.classList.add('hidden');
+    els.revealOpen.classList.remove('hidden');
+
+    els.roleCard.className = `play-card card-${currentPlayer.role}`;
+    els.openPlayerDot.style.background = currentPlayer.color;
+    els.openPlayerName.textContent = currentPlayer.name;
+    els.openPlayerName.style.color = currentPlayer.color;
+    els.roleEmblem.innerHTML = ROLE_EMBLEMS[currentPlayer.role];
+    els.roleTitle.textContent = getRoleTitle(currentPlayer.role);
+    els.roleTip.textContent = getRoleTip(currentPlayer, config);
+
+    const alliesHtml = buildAlliesHtml(currentPlayer, state.game);
+    els.alliesBox.innerHTML = alliesHtml;
+    els.alliesBox.classList.toggle('hidden', !alliesHtml);
+
+    const isLast = revealIndex >= revealOrder.length - 1;
+    if (isLast) {
+      els.btnNextPlayer.textContent = 'Ocultar y empezar el juego';
+    } else {
+      const nextPlayer = players[revealOrder[revealIndex + 1]];
+      els.btnNextPlayer.textContent = `Ocultar y pasar a ${nextPlayer.name}`;
+    }
+  }
+
+  function handleSliderUnlocked() {
+    if (!state.game) return;
+    const { players, revealOrder, revealIndex } = state.game;
+    const currentPlayer = players[revealOrder[revealIndex]];
+
+    if (currentPlayer.role === 'liberal') {
+      els.revealSealed.classList.add('hidden');
+      els.revealOpen.classList.add('hidden');
+      els.revealLoading.classList.remove('hidden');
+
+      clearRevealTimer();
+      state.revealTimerId = setTimeout(() => {
+        state.revealTimerId = null;
+        if (state.screen === 'reveal' && state.game) {
+          showRoleCardNow(currentPlayer);
+        }
+      }, LIBERAL_REVEAL_DELAY_MS);
+    } else {
+      showRoleCardNow(currentPlayer);
+    }
+  }
+
+  function advanceReveal() {
+    clearRevealTimer();
+    if (!state.game) return;
+    if (state.game.revealIndex + 1 < state.game.revealOrder.length) {
+      state.game.revealIndex += 1;
+      renderRevealStep();
+    } else {
+      state.game.rolesFinished = true;
+      AudioEngine.playGameStartChime();
+      showScreen('table');
+    }
+  }
+
+  // -----------------------------
+  // POST-REVEAL TABLE SCREEN
+  // -----------------------------
+  function renderTableDashboard() {
+    if (!state.game) return showScreen('setup');
+    const { players, firstPresIdx, config, gameOver, eliminatedHitlerName } = state.game;
+    const firstPres = players[firstPresIdx];
+    const aliveCount = players.filter((p) => p.alive).length;
+
+    els.screens.table.classList.toggle('is-gameover', Boolean(gameOver));
+    els.presHero.classList.toggle('hidden', Boolean(gameOver));
+    els.gameoverHero.classList.toggle('hidden', !gameOver);
+    els.tableFooter.classList.toggle('gameover-actions', Boolean(gameOver));
+
+    if (gameOver) {
+      els.gameoverDove.innerHTML = ROLE_EMBLEMS.liberal;
+      els.gameoverSub.textContent = `Hitler (${eliminatedHitlerName}) fue eliminado. Inicia una nueva ronda.`;
+    } else {
+      els.tableFirstPres.textContent = firstPres.name;
+      els.tableFirstPres.style.color = firstPres.color;
+    }
+
+    els.tableMetaBar.innerHTML = `
+      <span class="meta-chip">${aliveCount}/${players.length} vivos • ${config.liberals}L / ${config.fascists}F / 1H</span>
+      <span class="meta-chip">Tablero ${config.track}j</span>
+      <span class="meta-chip">${config.hitlerKnowsFascists ? 'Hitler conoce al Fascista' : 'Hitler no sabe'}</span>
+    `;
+  }
+
+  // -----------------------------
+  // DISCUSSION TIMER (1m / 1:30 / 2m / 3m / 5m + ACCELERATING TICK)
+  // -----------------------------
+  const PAUSE_ICON = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6" y="4" width="4" height="16" rx="1"/>
+      <rect x="14" y="4" width="4" height="16" rx="1"/>
+    </svg>
+  `;
+  const PLAY_ICON = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="7,4 20,12 7,20"/>
+    </svg>
+  `;
+
+  function formatTime(secs) {
+    const s = Math.max(0, Math.ceil(secs));
+    const mins = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function updateTimerUI() {
+    els.timerReadout.textContent = formatTime(state.timerRemaining);
+
+    const hasTimer = state.timerTotal > 0;
+    const pct = hasTimer ? Math.max(0, (state.timerRemaining / state.timerTotal) * 100) : 0;
+    els.timerBarFill.style.width = `${pct}%`;
+
+    const isDone = hasTimer && state.timerRemaining <= 0;
+    const isWarn = hasTimer && state.timerRemaining > 0 && state.timerRemaining <= 15;
+    const isActive = hasTimer && !isDone;
+
+    els.timerCard.classList.toggle('timer-active', isActive);
+    els.timerCard.classList.toggle('timer-warn', isWarn);
+    els.timerCard.classList.toggle('timer-done', isDone);
+    els.screens.table.classList.toggle('timer-focus', isActive);
+    els.timerControls.classList.toggle('hidden', !hasTimer);
+
+    if (!hasTimer) {
+      els.timerStatus.textContent = 'Ordena el debate con un tiempo límite';
+    } else if (isDone) {
+      els.timerStatus.textContent = '¡Tiempo terminado!';
+      els.btnTimerToggle.innerHTML = PLAY_ICON;
+      els.btnTimerToggle.setAttribute('aria-label', 'Repetir');
+    } else if (state.timerRunning) {
+      els.timerStatus.textContent = 'Turno de palabra en curso...';
+      els.btnTimerToggle.innerHTML = PAUSE_ICON;
+      els.btnTimerToggle.setAttribute('aria-label', 'Pausar');
+    } else {
+      els.timerStatus.textContent = 'En pausa';
+      els.btnTimerToggle.innerHTML = PLAY_ICON;
+      els.btnTimerToggle.setAttribute('aria-label', 'Reanudar');
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-seconds')) === state.timerTotal && hasTimer);
+    });
+  }
+
+  function startDiscussionTimer(seconds) {
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+    }
+    AudioEngine.stopTimerTicks();
+
+    state.timerTotal = seconds;
+    state.timerRemaining = seconds;
+    state.timerRunning = true;
+    updateTimerUI();
+
+    AudioEngine.startTimerTicks(() => ({
+      running: state.timerRunning,
+      remaining: state.timerRemaining,
+      total: state.timerTotal
+    }));
+
+    state.timerInterval = setInterval(() => {
+      if (!state.timerRunning) return;
+      state.timerRemaining -= 1;
+      if (state.timerRemaining <= 0) {
+        state.timerRemaining = 0;
+        state.timerRunning = false;
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        AudioEngine.stopTimerTicks();
+        AudioEngine.playTimerBell();
+        triggerHaptic([35, 45, 35]);
+      }
+      updateTimerUI();
+    }, 1000);
+  }
+
+  function toggleDiscussionTimer() {
+    if (state.timerTotal <= 0) return;
+    if (state.timerRemaining <= 0) {
+      startDiscussionTimer(state.timerTotal);
+      return;
+    }
+    state.timerRunning = !state.timerRunning;
+    if (state.timerRunning) {
+      AudioEngine.startTimerTicks(() => ({
+        running: state.timerRunning,
+        remaining: state.timerRemaining,
+        total: state.timerTotal
+      }));
+    } else {
+      AudioEngine.stopTimerTicks();
+    }
+    updateTimerUI();
+  }
+
+  function restartDiscussionTimer() {
+    if (state.timerTotal <= 0) return;
+    startDiscussionTimer(state.timerTotal);
+  }
+
+  function stopDiscussionTimer() {
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+    }
+    AudioEngine.stopTimerTicks();
+    state.timerTotal = 0;
+    state.timerRemaining = 0;
+    state.timerRunning = false;
+    updateTimerUI();
+  }
+
+  // -----------------------------
+  // MODALS (FULL-SCREEN & SHEET + LOCK)
+  // -----------------------------
+  function openModal(title, bodyHtml, { locked = false, fullscreen = false } = {}) {
+    state.modalLocked = locked;
+    els.modalTitle.textContent = title;
+    els.modalBody.innerHTML = fullscreen
+      ? `<div class="modal-centered-inner">${bodyHtml}</div>`
+      : bodyHtml;
+    els.btnModalClose.classList.toggle('hidden', locked);
+    els.modalOverlay.classList.toggle('fullscreen-modal', fullscreen);
+    els.modalOverlay.classList.remove('hidden');
+  }
+
+  function closeModal(force = false) {
+    if (state.modalLocked && !force) return;
+    state.modalLocked = false;
+    els.modalOverlay.classList.add('hidden');
+    els.modalOverlay.classList.remove('fullscreen-modal');
+    els.modalBody.classList.remove('align-top');
+    els.modalBody.innerHTML = '';
+    els.btnModalClose.classList.remove('hidden');
+  }
+
+  function makeSliderMarkup(labelText) {
+    return `
+      <div class="slider-wrapper">
+        <div class="slide-track modal-slider" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="slide-fill"></div>
+          <span class="slide-label">${escapeHtml(labelText)}</span>
+          <div class="slide-chevrons" aria-hidden="true">››</div>
+          <div class="slide-thumb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+              <path d="M9 6l6 6-6 6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // -----------------------------
+  // TOOL 1: INVESTIGATE (DIRECT FULL-SCREEN, LOCKED + SUSPENSE)
+  // -----------------------------
+  function openInvestigateModal() {
+    if (!state.game) return;
+    stopDiscussionTimer();
+    AudioEngine.startSuspense(1050);
+
+    const listHtml = state.game.players.map((p) => {
+      const disabled = p.investigated || !p.alive;
+      const tag = !p.alive ? 'Muerto' : (p.investigated ? 'Ya investigado' : '›');
+      return `
+        <button class="picker-btn" type="button" data-inv-target="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
+          <span class="picker-name-wrap">
+            <span class="player-dot" style="background: ${p.color}"></span>
+            <span>${escapeHtml(p.name)}</span>
+          </span>
+          <small>${tag}</small>
+        </button>
+      `;
+    }).join('');
+
+    openModal('Investigar jugador', `
+      <p class="modal-note">Elige al jugador investigado. Solo se ve su bando (Liberal o Fascista, nunca Hitler). Solo 1 vez por jugador.</p>
+      <div class="picker-list">${listHtml}</div>
+      <button class="btn btn-secondary" type="button" id="btn-inv-cancel">Cancelar</button>
+    `, { locked: true, fullscreen: true });
+
+    document.getElementById('btn-inv-cancel').addEventListener('click', () => {
+      AudioEngine.stopSuspense(true);
+      closeModal(true);
+    });
+
+    els.modalBody.querySelectorAll('[data-inv-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-inv-target'));
+        const target = state.game.players.find((p) => p.id === id);
+        if (!target) return;
+
+        openModal('Investigar jugador', `
+          <div class="pass-banner">
+            <span class="pass-label">SOLO PRESIDENTE • INVESTIGANDO A</span>
+            <h2 class="pass-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+          </div>
+          ${makeSliderMarkup('DESLIZA PARA VER')}
+        `, { locked: true, fullscreen: true });
+
+        const sliderEl = els.modalBody.querySelector('.modal-slider');
+        createSliderController(sliderEl, () => {
+          target.investigated = true;
+          const resClass = target.party === 'liberal' ? 'res-liberal' : 'res-fascist';
+          const title = target.party === 'liberal' ? 'LIBERAL' : 'FASCISTA';
+          const note = target.party === 'liberal'
+            ? 'Pertenece al bando Liberal.'
+            : 'Pertenece al bando Fascista.';
+
+          openModal('Investigar jugador', `
+            <div class="result-banner ${resClass}">
+              <span class="inv-target-name" style="color: ${target.color}">${escapeHtml(target.name)}</span>
+              <h4>${title}</h4>
+              <p>${note}</p>
+            </div>
+            <button class="btn btn-dark btn-lg" type="button" id="btn-modal-done">Ocultar</button>
+          `, { locked: true, fullscreen: true });
+
+          document.getElementById('btn-modal-done').addEventListener('click', () => {
+            AudioEngine.stopSuspense(true);
+            closeModal(true);
+          });
+        });
+      });
+    });
+  }
+
+  // -----------------------------
+  // TOOL 2: FULL-SCREEN GUN EXECUTION (5s + FAKEOUT + BLACKOUT + FULL-SCREEN VICTORY)
+  // -----------------------------
+  function openExecutePicker() {
+    if (!state.game) return;
+    stopDiscussionTimer();
+    AudioEngine.startSuspense(1000);
+
+    const listHtml = state.game.players.map((p) => {
+      const disabled = !p.alive;
+      return `
+        <button class="picker-btn" type="button" data-exec-target="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
+          <span class="picker-name-wrap">
+            <span class="player-dot" style="background: ${p.color}"></span>
+            <span>${escapeHtml(p.name)}</span>
+          </span>
+          <small>${disabled ? 'Muerto' : '›'}</small>
+        </button>
+      `;
+    }).join('');
+
+    openModal('Ejecutar jugador', `
+      <div class="exec-rule-callout">
+        Si ejecutas a <strong>Hitler</strong>, ganan los Liberales al instante. Si no es Hitler, <strong>queda fuera del juego</strong> (no puede hablar, votar ni postularse) y su bando permanece secreto.
+      </div>
+      <div class="picker-list">${listHtml}</div>
+      <button class="btn btn-secondary" type="button" id="btn-exec-cancel">Cancelar</button>
+    `, { locked: true, fullscreen: true });
+
+    document.getElementById('btn-exec-cancel').addEventListener('click', () => {
+      AudioEngine.stopSuspense(true);
+      closeModal(true);
+    });
+
+    els.modalBody.querySelectorAll('[data-exec-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-exec-target'));
+        const target = state.game.players.find((p) => p.id === id);
+        if (!target) return;
+        closeModal(true);
+        openFullScreenGun(target);
+      });
+    });
+  }
+
+  function openFullScreenGun(target) {
+    clearExecTimers();
+    stopDiscussionTimer();
+    state.execTarget = target;
+    state.execFiring = false;
+
+    els.execOverlay.classList.remove('full-liberal-win', 'counting');
+    els.execAimStage.classList.remove('hidden');
+    els.execResultStage.classList.add('hidden');
+    els.execBlackout.classList.add('hidden');
+    els.execControls.classList.remove('hidden');
+    els.execFiringNote.classList.add('hidden');
+    els.execCountdown.classList.add('hidden');
+    els.execCountdown.classList.remove('fakeout', 'tick-pop');
+    els.execGunWrap.classList.remove('tense', 'tremor', 'recoil');
+    els.execFlash.classList.remove('bang');
+
+    els.execOverlay.classList.remove('hidden');
+    AudioEngine.setSuspensePace(900);
+  }
+
+  function startExecutionCountdown() {
+    if (!state.execTarget || state.execFiring) return;
+    state.execFiring = true;
+
+    els.execOverlay.classList.add('counting');
+    els.execControls.classList.add('hidden');
+    els.execFiringNote.classList.remove('hidden');
+    els.execGunWrap.classList.add('tense');
+
+    clearExecTimers();
+
+    // 5 seconds countdown + extra unpredictable fakeout suspense beat (1.6s–2.5s) before firing!
+    const fakeoutExtraMs = 1600 + secureRandomInt(900);
+    const schedule = [
+      { at: 0,    text: '5',   pace: 820, fakeout: false, tremor: false },
+      { at: 1000, text: '4',   pace: 680, fakeout: false, tremor: false },
+      { at: 2000, text: '3',   pace: 540, fakeout: false, tremor: false },
+      { at: 3000, text: '2',   pace: 410, fakeout: false, tremor: false },
+      { at: 4100, text: '1',   pace: 310, fakeout: false, tremor: true  },
+      { at: 5300, text: '...', pace: 230, fakeout: true,  tremor: true  }
+    ];
+
+    schedule.forEach((step) => {
+      const id = setTimeout(() => {
+        els.execCountdown.textContent = step.text;
+        els.execCountdown.classList.remove('hidden', 'tick-pop');
+        void els.execCountdown.offsetWidth;
+        if (!step.fakeout) els.execCountdown.classList.add('tick-pop');
+        els.execCountdown.classList.toggle('fakeout', step.fakeout);
+        els.execGunWrap.classList.toggle('tremor', step.tremor);
+        AudioEngine.setSuspensePace(step.pace);
+        triggerHaptic(step.fakeout ? [20, 40, 20] : 18);
+      }, step.at);
+      state.execStepTimers.push(id);
+    });
+
+    const fireAt = 5300 + fakeoutExtraMs;
+    const fireId = setTimeout(fireExecution, fireAt);
+    state.execStepTimers.push(fireId);
+  }
+
+  function fireExecution() {
+    const target = state.execTarget;
+    if (!target) return;
+
+    target.alive = false;
+    AudioEngine.stopSuspense(false);
+    AudioEngine.playGunshot();
+    triggerHaptic([45, 30, 90]);
+
+    // Recoil kick + muzzle flash
+    els.execGunWrap.classList.remove('tremor');
+    els.execGunWrap.classList.add('recoil');
+    els.execFlash.classList.remove('bang');
+    void els.execFlash.offsetWidth;
+    els.execFlash.classList.add('bang');
+
+    // Pitch-black blackout screen BEFORE revealing result for maximum suspense
+    const blackId = setTimeout(() => {
+      els.execBlackout.classList.remove('hidden');
+      els.execAimStage.classList.add('hidden');
+      els.execOverlay.classList.remove('counting');
+    }, 240);
+    state.execStepTimers.push(blackId);
+
+    // Reveal outcome after 1.5s of total blackness
+    const revealId = setTimeout(() => {
+      els.execBlackout.classList.add('hidden');
+      els.execResultStage.classList.remove('hidden');
+
+      if (target.role === 'hitler') {
+        state.game.gameOver = true;
+        state.game.eliminatedHitlerName = target.name;
+        stopDiscussionTimer();
+        AudioEngine.playHitlerVictory();
+        els.execOverlay.classList.add('full-liberal-win');
+        els.execResultCard.className = 'exec-result-card hitler-killed';
+        const particles = Array.from({ length: 18 }, (_, i) => {
+          const left = ((i * 37) % 94) + 3;
+          const dur = (4.5 + (i % 5) * 1.1).toFixed(1);
+          const del = ((i % 6) * 0.45).toFixed(2);
+          return `<span style="left:${left}%;animation-duration:${dur}s;animation-delay:${del}s"></span>`;
+        }).join('');
+        els.execResultCard.innerHTML = `
+          <div class="victory-particles" aria-hidden="true">${particles}</div>
+          <div class="victory-halo" aria-hidden="true"></div>
+          <div class="victory-content">
+            <div class="victory-dove-wrap">${ROLE_EMBLEMS.liberal}</div>
+            <span class="victory-eyebrow">ERA HITLER</span>
+            <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+            <div class="victory-rule-line"></div>
+            <h3>¡FELICIDADES,<br>EQUIPO LIBERAL!</h3>
+          </div>
+        `;
+      } else {
+        els.execOverlay.classList.remove('full-liberal-win');
+        els.execResultCard.className = 'exec-result-card';
+        els.execResultCard.innerHTML = `
+          <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+          <div class="exec-dead-status">HA MUERTO</div>
+          <p>Queda fuera de la partida (no puede hablar, votar ni postularse). Continúa el juego.</p>
+        `;
+      }
+
+      renderTableDashboard();
+    }, 1760);
+    state.execStepTimers.push(revealId);
+  }
+
+  function closeExecutionOverlay() {
+    clearExecTimers();
+    AudioEngine.stopSuspense(true);
+    state.execTarget = null;
+    state.execFiring = false;
+    els.execOverlay.classList.add('hidden');
+    els.execOverlay.classList.remove('full-liberal-win');
+    els.execBlackout.classList.add('hidden');
+  }
+
+  // -----------------------------
+  // POWER DETAILS, AMBIENCE GEAR & GUIDE MODAL
+  // -----------------------------
+  function openPowerDetailModal(powerKey) {
+    if (powerKey === 'investigate') {
+      openInvestigateModal();
+      return;
+    }
+    if (powerKey === 'execute') {
+      openExecutePicker();
+      return;
+    }
+
+    const info = POWERS_DETAIL[powerKey];
+    if (!info) return;
+
+    openModal(info.title, `
+      <div class="power-detail-box">
+        <div class="power-detail-ico">${POWER_ICONS[powerKey]}</div>
+        <p>${escapeHtml(info.body)}</p>
+        <div class="power-callout">${escapeHtml(info.callout)}</div>
+      </div>
+      <button class="btn btn-dark" type="button" id="btn-power-close">Cerrar</button>
+    `, { locked: false, fullscreen: false });
+
+    document.getElementById('btn-power-close').addEventListener('click', () => closeModal(true));
+  }
+
+  function openAmbienceModal() {
+    const options = [
+      {
+        id: 'off',
+        title: 'Desactivado',
+        desc: 'Sin ruido de fondo durante la partida'
+      },
+      {
+        id: 'rain',
+        title: 'Lluvia nocturna',
+        desc: 'Lluvia suave de fondo para ambientar la mesa'
+      },
+      {
+        id: 'parlor',
+        title: 'Salón de intriga',
+        desc: 'Ambiente grave y sutil estilo Berlín 1932'
+      }
+    ];
+
+    function renderAmbience() {
+      const listHtml = options.map((opt) => {
+        const active = state.ambienceTheme === opt.id;
+        return `
+          <button class="ambience-option ${active ? 'active' : ''}" type="button" data-ambience="${opt.id}">
+            <div>
+              <strong>${opt.title}</strong>
+              <small>${opt.desc}</small>
+            </div>
+            <span class="ambience-check">${active ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      const volPct = Math.round(state.ambienceVolume * 100);
+      openModal('Ambiente de fondo', `
+        <p class="modal-note">Sonido sutil de fondo mientras la partida está en curso (se atenúa automáticamente al Investigar o Ejecutar).</p>
+        <div class="ambience-list">${listHtml}</div>
+        <div class="volume-row ${state.ambienceTheme === 'off' ? 'hidden' : ''}">
+          <label for="ambience-vol">
+            <span>Volumen del ambiente</span>
+            <span id="ambience-vol-label">${volPct}%</span>
+          </label>
+          <input id="ambience-vol" type="range" min="10" max="100" value="${volPct}" />
+        </div>
+        <button class="btn btn-dark" type="button" id="btn-amb-close">Listo</button>
+      `, { locked: false, fullscreen: false });
+
+      els.modalBody.querySelectorAll('[data-ambience]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ambienceTheme = btn.getAttribute('data-ambience');
+          savePrefs();
+          if (state.ambienceTheme === 'off') {
+            AudioEngine.stopAmbience();
+          } else {
+            AudioEngine.startAmbience(state.ambienceTheme, state.ambienceVolume);
+          }
+          renderAmbience();
+        });
+      });
+
+      const volSlider = document.getElementById('ambience-vol');
+      if (volSlider) {
+        volSlider.addEventListener('input', () => {
+          state.ambienceVolume = Number(volSlider.value) / 100;
+          document.getElementById('ambience-vol-label').textContent = `${volSlider.value}%`;
+          AudioEngine.setAmbienceVolume(state.ambienceVolume);
+          savePrefs();
+        });
+      }
+
+      document.getElementById('btn-amb-close').addEventListener('click', () => {
+        closeModal(true);
+        syncAmbienceForScreen();
+      });
+    }
+
+    renderAmbience();
+  }
+
+  function buildIntroHtml() {
+    return `
+      <p class="intro-hint">Léelo en voz alta a la mesa antes de empezar</p>
+
+      <div class="intro-card">
+        <h4>1. Dos equipos secretos</h4>
+        <p>Todos tenemos un rol secreto: la mayoría somos <strong>Liberales</strong> (los buenos) y hay unos pocos <strong>Fascistas</strong> escondidos. Uno de los Fascistas es <strong>Hitler</strong>.</p>
+        <p>Los Liberales no saben quién es quién. Los Fascistas sí se conocen entre ellos y saben quién es Hitler (si somos 7 o más, Hitler no sabe quiénes son sus aliados).</p>
+      </div>
+
+      <div class="intro-card">
+        <h4>2. Cómo se gana</h4>
+        <p>En el centro hay cartas <strong>azules</strong> (Liberales) y <strong>rojas</strong> (Fascistas):</p>
+        <ul class="intro-steps">
+          <li><strong>Liberales ganan</strong> al poner <strong>5 cartas azules</strong> o al eliminar a Hitler.</li>
+          <li><strong>Fascistas ganan</strong> al poner <strong>6 cartas rojas</strong> o si Hitler sale elegido Canciller cuando ya haya <strong>3 o más cartas rojas</strong> en la mesa.</li>
+        </ul>
+      </div>
+
+      <div class="intro-card">
+        <h4>3. Qué pasa en cada turno</h4>
+        <ol class="intro-steps">
+          <li><strong>Elegir pareja:</strong> El Presidente elige a un compañero (Canciller) y todos votan <strong>Sí</strong> o <strong>No</strong>.</li>
+          <li><strong>Poner una carta:</strong> Si gana el Sí, el Presidente roba <strong>3 cartas</strong> en secreto, descarta 1 y pasa <strong>2</strong> al Canciller. El Canciller descarta 1 y pone la última en la mesa. ¡Se puede mentir sobre lo que salió!</li>
+          <li><strong>Poder (si aplica):</strong> Si esa carta roja tapa un poder, el <strong>Presidente actual</strong> lo usa antes de terminar el turno. Después, la presidencia pasa a la izquierda.</li>
+        </ol>
+      </div>
+
+      <div class="intro-card">
+        <h4>Solo 2 detalles más</h4>
+        <p>Si votan <strong>No</strong> 3 veces seguidas, se voltea la primera carta del mazo automáticamente. Y los dos que acaban de gobernar no pueden ser elegidos Canciller en la ronda siguiente.</p>
+      </div>
+    `;
+  }
+
+  function buildRulesOnlyHtml() {
+    return `
+      <div class="rules-section">
+        <h4>Reglas que siempre se olvidan</h4>
+        <ul>
+          <li><strong>Límites solo para Canciller:</strong> Los límites de mandato <em>solo</em> afectan las nominaciones a Canciller; <strong>cualquiera puede ser Presidente</strong>, incluso quien acaba de ser Canciller.</li>
+          <li><strong>Solo el último gobierno electo:</strong> Los límites aplican al último Presidente y Canciller <em>electos</em>, nunca a gobiernos rechazados.</li>
+          <li><strong>Con solo 5 jugadores vivos:</strong> Únicamente el último Canciller electo es inelegible para Canciller; <strong>el último Presidente SÍ puede ser nominado</strong>.</li>
+          <li><strong>Elección Especial no salta turnos:</strong> El Presidente elige a cualquier otro jugador (incluso con límite de mandato) como próximo Candidato a Presidente. Al terminar esa ronda, la presidencia vuelve al jugador a la izquierda de quien usó el poder. Si elige al siguiente en la rotación, ese jugador será candidato <strong>dos veces seguidas</strong> (Elección Especial + su turno normal).</li>
+          <li><strong>Ver 3 Políticas con pocas cartas:</strong> Si quedan menos de 3 cartas en el mazo, primero se barajan las cartas necesarias según las reglas de reconstrucción del mazo y después se realiza la investigación.</li>
+        </ul>
+      </div>
+
+      <div class="rules-section">
+        <h4>Caos y Poder de Veto</h4>
+        <ul>
+          <li><strong>3 elecciones fallidas seguidas:</strong> Se aprueba la carta superior del mazo (sin poder) y se borran todos los límites de mandato.</li>
+          <li><strong>Veto (tras la 5.ª política fascista):</strong> Si Canciller y Presidente acuerdan vetar, descartan las 2 políticas y el medidor electoral avanza 1.</li>
+        </ul>
+      </div>
+    `;
+  }
+
+  function openGuideModal(initialTab = 'intro') {
+    let activeTab = initialTab;
+
+    function renderGuide() {
+      const title = activeTab === 'intro' ? 'Cómo jugar (1 min)' : 'Reglas clave';
+      const content = activeTab === 'intro' ? buildIntroHtml() : buildRulesOnlyHtml();
+      openModal(title, `
+        <div class="modal-tabs" role="tablist">
+          <button class="modal-tab ${activeTab === 'intro' ? 'active' : ''}" type="button" data-tab="intro">Cómo jugar</button>
+          <button class="modal-tab ${activeTab === 'rules' ? 'active' : ''}" type="button" data-tab="rules">Reglas clave</button>
+        </div>
+        ${content}
+      `, { locked: false, fullscreen: false });
+
+      els.modalBody.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.getAttribute('data-tab');
+          renderGuide();
+        });
+      });
+    }
+
+    renderGuide();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // -----------------------------
+  // EVENT WIRING
+  // -----------------------------
+  function init() {
+    loadPrefs();
+    updateTimerUI();
+
+    mainRoleSlider = createSliderController(els.roleSlider, handleSliderUnlocked);
+
+    els.btnBack.addEventListener('click', () => {
+      if (state.screen === 'setup' || state.screen === 'table') showScreen('home');
+      else if (state.screen === 'reveal') showScreen('setup');
+    });
+
+    els.btnSettings.addEventListener('click', openAmbienceModal);
+    els.btnRules.addEventListener('click', () => openGuideModal('intro'));
+
+    // Home
+    els.btnStartSetup.addEventListener('click', () => {
+      if (state.game && state.game.rolesFinished) confirmSafeReset('new');
+      else startFreshFromZero();
+    });
+    els.btnHomeRestart.addEventListener('click', restartKeepingPlayers);
+    els.btnResumeGame.addEventListener('click', () => {
+      if (state.game && state.game.rolesFinished) showScreen('table');
+    });
+
+    // Setup
+    els.formAddPlayer.addEventListener('submit', (e) => {
+      e.preventDefault();
+      addPlayer(els.inputPlayerName.value);
+      els.inputPlayerName.focus();
+    });
+
+    els.playerList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-remove]');
+      if (!btn) return;
+      removePlayer(Number(btn.getAttribute('data-remove')));
+    });
+
+    els.btnClearPlayers.addEventListener('click', () => {
+      state.playerNames = [];
+      savePrefs();
+      showSetupError('');
+      renderSetup();
+    });
+
+    els.btnDealRoles.addEventListener('click', startNewDeal);
+    els.btnNextPlayer.addEventListener('click', advanceReveal);
+
+    // Table
+    els.btnRerollPres.addEventListener('click', () => {
+      if (!state.game) return;
+      const alive = state.game.players.filter((p) => p.alive);
+      if (alive.length <= 1) return;
+      let nextIdx = state.game.firstPresIdx;
+      for (let tries = 0; tries < 10 && nextIdx === state.game.firstPresIdx; tries++) {
+        nextIdx = alive[secureRandomInt(alive.length)].id;
+      }
+      state.game.firstPresIdx = nextIdx;
+      renderTableDashboard();
+    });
+
+    els.powersGrid.addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-power]');
+      if (!tile) return;
+      openPowerDetailModal(tile.getAttribute('data-power'));
+    });
+
+    // Discussion Timer presets & controls
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        startDiscussionTimer(Number(btn.getAttribute('data-seconds')));
+      });
+    });
+    els.btnTimerToggle.addEventListener('click', toggleDiscussionTimer);
+    els.btnTimerRestart.addEventListener('click', restartDiscussionTimer);
+    els.btnTimerReset.addEventListener('click', stopDiscussionTimer);
+
+    els.btnRestartSame.addEventListener('click', () => {
+      if (state.game && state.game.gameOver) restartKeepingPlayers();
+      else confirmSafeReset('restart');
+    });
+    els.btnPlayAgain.addEventListener('click', () => {
+      if (state.game && state.game.gameOver) startFreshFromZero();
+      else confirmSafeReset('new');
+    });
+
+    // Modal dismiss
+    els.btnModalClose.addEventListener('click', () => closeModal(false));
+    els.modalOverlay.addEventListener('click', (e) => {
+      if (e.target === els.modalOverlay) closeModal(false);
+    });
+
+    // Full-screen Execution Gun controls
+    els.btnFireExec.addEventListener('click', startExecutionCountdown);
+    els.btnExecChange.addEventListener('click', () => {
+      if (state.execFiring) return;
+      els.execOverlay.classList.add('hidden');
+      openExecutePicker();
+    });
+    els.btnExecFinish.addEventListener('click', closeExecutionOverlay);
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    showScreen('home');
+  }
+
+  init();
+})();
