@@ -73,6 +73,31 @@
     `
   };
 
+  // Classic Secret Hitler Reptilian / Lizard Crest SVG (slit-pupil eye + scaled lizard profile)
+  const REPTILIAN_ICON = `
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <!-- Reptilian scaled crest head -->
+      <path d="M32 7 L39 14 L49 14 L52 24 L57 32 L51 41 L46 50 L38 56 L32 58 L26 56 L18 50 L13 41 L7 32 L12 24 L15 14 L25 14 Z" fill="rgba(104, 178, 118, 0.22)" stroke="#88d48e" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- Ridge scales -->
+      <path d="M22 17 L32 11 L42 17 M17 26 L32 20 L47 26" stroke="#88d48e" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+      <!-- Glowing Reptilian Eye with Vertical Slit Pupil -->
+      <path d="M14 34 C20 25, 44 25, 50 34 C44 43, 20 43, 14 34 Z" fill="#d4b44b" stroke="#f0c265" stroke-width="2"/>
+      <ellipse cx="32" cy="34" rx="3.4" ry="8.5" fill="#121412"/>
+      <circle cx="30" cy="31" r="1.4" fill="#fff7d6"/>
+      <!-- Forked tongue hint at bottom -->
+      <path d="M32 48 L32 56 M32 55 L28 60 M32 55 L36 60" stroke="#e25d4c" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  `;
+
+  const DEAD_X_SVG = `
+    <svg class="dead-face-x" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <line x1="22" y1="22" x2="98" y2="98" stroke="#e23d2e" stroke-width="13" stroke-linecap="round"/>
+      <line x1="98" y1="22" x2="22" y2="98" stroke="#e23d2e" stroke-width="13" stroke-linecap="round"/>
+      <line x1="22" y1="22" x2="98" y2="98" stroke="#ff8b7d" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+      <line x1="98" y1="22" x2="22" y2="98" stroke="#ff8b7d" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    </svg>
+  `;
+
   const POWERS_DETAIL = {
     special: {
       title: 'Elección Especial',
@@ -108,6 +133,7 @@
     execStepTimers: [],
     execTarget: null,
     execFiring: false,
+    execCylinderLoaded: false,
     // Discussion timer
     timerTotal: 0,
     timerRemaining: 0,
@@ -390,25 +416,76 @@
       return ctx;
     }
 
-    async function loadFirearmBuffers() {
-      if (sfxLoaded) return;
+    let sfxLoadPromise = null;
+
+    function decodeAudioCompat(ac, arrayBuf) {
+      return new Promise((resolve, reject) => {
+        try {
+          const maybePromise = ac.decodeAudioData(
+            arrayBuf,
+            (decoded) => resolve(decoded),
+            (err) => reject(err)
+          );
+          if (maybePromise && typeof maybePromise.then === 'function') {
+            maybePromise.then(resolve, reject);
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function loadFirearmBuffers() {
+      if (sfxLoaded) return Promise.resolve();
+      if (sfxLoadPromise) return sfxLoadPromise;
       const ac = getCtx();
-      if (!ac) return;
+      if (!ac) return Promise.resolve();
       const map = {
         bullet: './audio/bullet-load.wav',
         snap: './audio/cylinder-snap.wav',
         cock: './audio/hammer-cock.wav',
         shot: './audio/revolver-shot.wav'
       };
-      await Promise.all(Object.entries(map).map(async ([key, url]) => {
+      sfxLoadPromise = Promise.all(Object.entries(map).map(async ([key, url]) => {
         try {
           const res = await fetch(url);
           if (!res.ok) return;
           const arr = await res.arrayBuffer();
-          sfxBuffers[key] = await ac.decodeAudioData(arr);
+          const decoded = await Promise.race([
+            decodeAudioCompat(ac, arr),
+            new Promise((resolve) => setTimeout(() => resolve(null), 2500))
+          ]);
+          if (decoded) sfxBuffers[key] = decoded;
         } catch (_) {}
-      }));
-      sfxLoaded = true;
+      })).then(() => {
+        sfxLoaded = true;
+      }).catch(() => {});
+      return sfxLoadPromise;
+    }
+
+    function playMetallicNoiseFallback(freq = 2800, dur = 0.035, vol = 0.25) {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * (dur * 0.25)));
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(freq, now);
+        bp.Q.setValueAtTime(2.2, now);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(vol, now);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+      } catch (_) {}
     }
 
     function playSample(key, { rate = 1.0, gain = 1.0, filterHz = null, duration = null } = {}) {
@@ -444,19 +521,27 @@
 
     function playBulletLoad(idx = 0) {
       const jitter = 0.93 + ((idx * 37) % 13) * 0.01;
-      playSample('bullet', { rate: jitter, gain: 0.92 });
+      if (!playSample('bullet', { rate: jitter, gain: 0.92 })) {
+        playMetallicNoiseFallback(2600 + idx * 60, 0.04, 0.28);
+      }
     }
 
     function playCylinderSnap() {
-      playSample('snap', { rate: 0.92, gain: 1.05 });
+      if (!playSample('snap', { rate: 0.92, gain: 1.05 })) {
+        playMetallicNoiseFallback(1500, 0.06, 0.45);
+      }
     }
 
     function playRatchetTick(vol = 0.44, rate = 1.65) {
-      playSample('cock', { rate, gain: vol, filterHz: 950, duration: 0.048 });
+      if (!playSample('cock', { rate, gain: vol, filterHz: 950, duration: 0.048 })) {
+        playMetallicNoiseFallback(3400, 0.018, vol * 0.6);
+      }
     }
 
     function playHammerCock() {
-      playSample('cock', { rate: 0.88, gain: 1.05 });
+      if (!playSample('cock', { rate: 0.88, gain: 1.05 })) {
+        playMetallicNoiseFallback(2900, 0.04, 0.42);
+      }
     }
 
     function createBrownNoiseBuffer(ac, seconds = 4) {
@@ -1119,7 +1204,7 @@
     execBarrelGlow: document.getElementById('exec-barrel-glow'),
     execCountdown: document.getElementById('exec-countdown-badge'),
     execControls: document.getElementById('exec-controls'),
-    btnFireExec: document.getElementById('btn-fire-exec'),
+    execSlider: document.getElementById('exec-slider'),
     btnExecChange: document.getElementById('btn-exec-change'),
     execFiringNote: document.getElementById('exec-firing-note'),
     execResultStage: document.getElementById('exec-result-stage'),
@@ -1313,6 +1398,7 @@
   }
 
   let mainRoleSlider = null;
+  let execSliderCtrl = null;
 
   // -----------------------------
   // SETUP SCREEN
@@ -1477,7 +1563,7 @@
       : `<div class="photo-tile-fallback"><span class="photo-tile-initial" style="--player-color: ${person.color}">${initial}</span></div>`;
 
     const badgeHtml = isHitler
-      ? `<span class="hitler-crown-pill">★ HITLER</span>`
+      ? `<span class="hitler-crown-pill">${REPTILIAN_ICON} HITLER</span>`
       : '';
 
     return `
@@ -1525,10 +1611,14 @@
     const { config } = game;
     const galleryHtml = buildTeamGalleryHtml(player, game);
     const hasGallery = Boolean(galleryHtml);
+    const hitlerBgHtml = player.role === 'hitler'
+      ? `<div class="hitler-reptile-bg" aria-hidden="true">${REPTILIAN_ICON}</div>`
+      : '';
 
     if (hasGallery) {
       // No player name inside card + compact header -> maximum hero space for team photos!
       return `
+        ${hitlerBgHtml}
         <div class="role-header-compact">
           <div class="role-emblem-sm">${ROLE_EMBLEMS[player.role]}</div>
           <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
@@ -1539,6 +1629,7 @@
     }
 
     return `
+      ${hitlerBgHtml}
       <div class="role-center-full">
         <div class="role-emblem">${ROLE_EMBLEMS[player.role]}</div>
         <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
@@ -1980,9 +2071,12 @@
   // -----------------------------
   // TOOL 2: FULL-SCREEN GUN EXECUTION (ZERO-SCROLL PHOTO PICKER + TOP-RIGHT X)
   // -----------------------------
-  function openExecutePicker() {
+  function openExecutePicker(keepLoaded = false) {
     if (!state.game) return;
     stopDiscussionTimer();
+    if (!keepLoaded) state.execCylinderLoaded = false;
+    // Start preloading real CC0 firearm WAVs in background (non-blocking for iOS Safari!)
+    AudioEngine.loadFirearmBuffers();
     AudioEngine.startSuspense(1000);
 
     const cardsHtml = state.game.players.map((p) => {
@@ -2003,6 +2097,7 @@
       fullscreen: true,
       pickerMode: true,
       onCancel: () => {
+        state.execCylinderLoaded = false;
         AudioEngine.stopSuspense(true);
         closeModal(true);
       }
@@ -2014,18 +2109,33 @@
         const target = state.game.players.find((p) => p.id === id);
         if (!target) return;
         closeModal(true);
-        openFullScreenGun(target);
+        openFullScreenGun(target, !state.execCylinderLoaded);
       });
     });
   }
 
-  async function openFullScreenGun(target) {
+  function showExecAimReady() {
+    els.execCylStage.classList.remove('visible');
+    els.execAimView.classList.add('visible');
+    els.execStatusLine.textContent = 'APUNTA EN LÍNEA RECTA AL OBJETIVO';
+    els.execControls.classList.remove('hidden');
+    if (execSliderCtrl) {
+      requestAnimationFrame(() => execSliderCtrl.reset(false));
+    }
+    AudioEngine.startSuspense(860);
+  }
+
+  function openFullScreenGun(target, playLoadAnim = true) {
     clearExecTimers();
     stopDiscussionTimer();
     AudioEngine.stopSuspense(false, true);
     AudioEngine.duckAmbience(true);
+    // Fire background preload without EVER blocking UI timers on iOS!
+    AudioEngine.loadFirearmBuffers();
+
     state.execTarget = target;
     state.execFiring = false;
+    state.execCylinderLoaded = true;
 
     els.execOverlay.classList.remove('full-liberal-win', 'counting');
     els.execAimStage.classList.remove('hidden');
@@ -2042,7 +2152,16 @@
     els.execMuzzleBlast.classList.remove('fire');
     els.execBarrelGlow.classList.remove('fire');
 
-    // Reset cylinder loader stage
+    els.execOverlay.classList.remove('hidden');
+
+    if (!playLoadAnim) {
+      // Changing target: cylinder is already loaded -> jump straight to aiming revolver!
+      AudioEngine.playRatchetTick(0.5, 1.35);
+      showExecAimReady();
+      return;
+    }
+
+    // First open of Ejecutar tool: play 6-bullet cylinder loading -> snap -> spin -> aim!
     els.execCylStage.classList.add('visible');
     els.execCylStage.classList.remove('locking');
     els.execAimView.classList.remove('visible');
@@ -2052,12 +2171,6 @@
     els.execStatusLine.textContent = 'CARGANDO REVÓLVER...';
     els.execCylCaption.textContent = 'CARGANDO 6 BALAS';
 
-    els.execOverlay.classList.remove('hidden');
-
-    await AudioEngine.loadFirearmBuffers();
-    if (!state.execTarget) return;
-
-    // Phase 1: Load 6 real brass rounds -> snap shut -> spin cylinder -> aim straight up!
     const bullets = Array.from(els.execCylStage.querySelectorAll('.exec-chamber-bullet'));
     bullets.forEach((b, idx) => {
       const id = setTimeout(() => {
@@ -2089,11 +2202,7 @@
     }, 1880));
 
     state.execStepTimers.push(setTimeout(() => {
-      els.execCylStage.classList.remove('visible');
-      els.execAimView.classList.add('visible');
-      els.execStatusLine.textContent = 'APUNTA EN LÍNEA RECTA AL OBJETIVO';
-      els.execControls.classList.remove('hidden');
-      AudioEngine.startSuspense(860);
+      showExecAimReady();
     }, 3000));
   }
 
@@ -2193,9 +2302,15 @@
       els.execBlackout.classList.add('hidden');
       els.execResultStage.classList.remove('hidden');
 
-      const deadPhotoHtml = target.photo
-        ? `<div class="exec-dead-avatar">${renderAvatarHtml(target.name, target.color, target.photo, 'avatar-xl')}</div>`
-        : '';
+      // ALWAYS show grayscale photo/avatar with a bold red X crossed over the face!
+      const deadFaceHtml = `
+        <div class="exec-dead-avatar">
+          <div class="dead-face-wrap">
+            ${renderAvatarHtml(target.name, target.color, target.photo, 'avatar-xl')}
+            ${DEAD_X_SVG}
+          </div>
+        </div>
+      `;
 
       if (target.role === 'hitler') {
         state.game.gameOver = true;
@@ -2213,9 +2328,13 @@
         els.execResultCard.innerHTML = `
           <div class="victory-particles" aria-hidden="true">${particles}</div>
           <div class="victory-halo" aria-hidden="true"></div>
+          <div class="victory-reptile-bg" aria-hidden="true">${REPTILIAN_ICON}</div>
           <div class="victory-content">
-            ${deadPhotoHtml || `<div class="victory-dove-wrap">${ROLE_EMBLEMS.liberal}</div>`}
-            <span class="victory-eyebrow">ERA HITLER</span>
+            ${deadFaceHtml}
+            <div class="reptile-badge-row">
+              <span class="reptile-crest-ico">${REPTILIAN_ICON}</span>
+              <span class="victory-eyebrow">ERA HITLER</span>
+            </div>
             <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
             <div class="victory-rule-line"></div>
             <h3>¡FELICIDADES,<br>EQUIPO LIBERAL!</h3>
@@ -2225,10 +2344,11 @@
         els.execOverlay.classList.remove('full-liberal-win');
         els.execResultCard.className = 'exec-result-card';
         els.execResultCard.innerHTML = `
-          ${deadPhotoHtml}
+          ${deadFaceHtml}
           <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
           <div class="exec-dead-status">HA MUERTO</div>
-          <p>Queda fuera de la partida (no puede hablar, votar ni postularse). Continúa el juego.</p>
+          <div class="exec-continue-big">CONTINÚA EL JUEGO</div>
+          <p>Queda fuera de la partida (no puede hablar, votar ni postularse).</p>
         `;
       }
 
@@ -2242,6 +2362,7 @@
     AudioEngine.stopSuspense(true);
     state.execTarget = null;
     state.execFiring = false;
+    state.execCylinderLoaded = false;
     els.execOverlay.classList.add('hidden');
     els.execOverlay.classList.remove('full-liberal-win');
     els.execBlackout.classList.add('hidden');
@@ -2454,6 +2575,7 @@
     updateTimerUI();
 
     mainRoleSlider = createSliderController(els.roleSlider, handleSliderUnlocked, handleSliderProgress);
+    execSliderCtrl = createSliderController(els.execSlider, startExecutionCountdown);
 
     els.btnBack.addEventListener('click', () => {
       if (state.screen === 'setup' || state.screen === 'table' || state.screen === 'president') showScreen('home');
@@ -2595,12 +2717,12 @@
       if (e.target === els.modalOverlay) closeModal(false);
     });
 
-    // Full-screen Execution Gun controls
-    els.btnFireExec.addEventListener('click', startExecutionCountdown);
+    // Full-screen Execution Gun controls (Slide-to-Execute + Change Target keeping cylinder loaded)
     els.btnExecChange.addEventListener('click', () => {
       if (state.execFiring) return;
+      clearExecTimers();
       els.execOverlay.classList.add('hidden');
-      openExecutePicker();
+      openExecutePicker(true);
     });
     els.btnExecFinish.addEventListener('click', closeExecutionOverlay);
 

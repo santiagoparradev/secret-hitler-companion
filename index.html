@@ -631,8 +631,19 @@
       </div>
 
       <div id="exec-controls" class="exec-controls hidden">
-        <button id="btn-fire-exec" class="btn btn-primary btn-lg btn-fire" type="button">EJECUTAR</button>
-        <button id="btn-exec-change" class="ghost-danger-btn exec-back-btn" type="button">Cambiar objetivo</button>
+        <div class="slider-wrapper">
+          <div id="exec-slider" class="slide-track slide-track-danger" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="slide-fill"></div>
+            <span class="slide-label">DESLIZA PARA EJECUTAR</span>
+            <div class="slide-chevrons" aria-hidden="true">››</div>
+            <div class="slide-thumb">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+                <path d="M9 6l6 6-6 6"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <button id="btn-exec-change" class="btn btn-secondary exec-change-btn" type="button">Cambiar objetivo</button>
       </div>
 
       <p id="exec-firing-note" class="exec-firing-note hidden">Apunta el teléfono en línea recta...</p>
