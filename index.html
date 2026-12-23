@@ -157,15 +157,10 @@
       </div>
 
       <div class="reveal-stage">
-        <div class="pass-banner" id="reveal-pass-banner">
-          <span class="pass-label">TURNO DE</span>
-          <h2 id="sealed-player-name" class="pass-name">PLAYER</h2>
-        </div>
-
         <!-- Unified 3D Flippable Card (exact same size before & after reveal) -->
         <div class="flip-scene">
           <div id="flip-card" class="flip-card">
-            <!-- BACK FACE (Hidden Role — shows player's photo + subtle motif) -->
+            <!-- BACK FACE (Hidden Role — shows "TURNO DE [Name]", player's photo + subtle motif) -->
             <div class="flip-face flip-back">
               <div class="card-back-inner">
                 <svg class="card-back-watermark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -180,6 +175,11 @@
                   <line x1="56" y1="26" x2="74" y2="44" stroke="#efe1c6" stroke-width="4" stroke-linecap="round" opacity="0.24"/>
                   <line x1="65" y1="35" x2="80" y2="20" stroke="#cfa04e" stroke-width="5.5" stroke-linecap="round" opacity="0.28"/>
                 </svg>
+
+                <div class="back-turn-header">
+                  <span class="back-turn-label">TURNO DE</span>
+                  <h2 id="sealed-player-name" class="back-turn-name">PLAYER</h2>
+                </div>
 
                 <div id="sealed-player-avatar" class="back-photo-frame"></div>
                 <span class="back-secret-tag">ROL OCULTO</span>
@@ -350,126 +350,292 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN GUN EXECUTION OVERLAY -->
+  <!-- FULL-SCREEN REVOLVER EXECUTION OVERLAY -->
   <div id="exec-overlay" class="exec-overlay hidden" role="dialog" aria-modal="true">
     <div class="exec-vignette" aria-hidden="true"></div>
-    <div id="exec-flash" class="exec-flash"></div>
     <div id="exec-blackout" class="exec-blackout hidden"></div>
 
-    <!-- AIMING & SUSPENSE COUNTDOWN STAGE (No name shown until after execution!) -->
+    <!-- AIMING, CYLINDER LOADING & SUSPENSE COUNTDOWN STAGE (No name shown until after execution!) -->
     <div id="exec-aim-stage" class="exec-stage">
-      <div class="exec-top-bar">
-        <span class="exec-aim-label">APUNTA AL OBJETIVO</span>
+      <div id="exec-camera-rig" class="exec-camera-rig">
+        <div class="exec-top-bar">
+          <span id="exec-status-line" class="exec-aim-label">CARGANDO REVÓLVER...</span>
+        </div>
+
+        <div class="exec-visual-viewport">
+          <!-- PHASE 1: 6-CHAMBER METALLIC CYLINDER LOADING & SPINNING -->
+          <div id="exec-cyl-stage" class="exec-cyl-stage visible">
+            <svg class="exec-cyl-svg" viewBox="0 0 300 300" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="execSteelBody" cx="38%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#5d6065"/>
+                  <stop offset="38%" stop-color="#313337"/>
+                  <stop offset="78%" stop-color="#1a1b1e"/>
+                  <stop offset="100%" stop-color="#0d0e10"/>
+                </radialGradient>
+                <radialGradient id="execChamberHole" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#050506"/>
+                  <stop offset="75%" stop-color="#0b0c0e"/>
+                  <stop offset="100%" stop-color="#222428"/>
+                </radialGradient>
+                <radialGradient id="execBrassRim" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fce19b"/>
+                  <stop offset="48%" stop-color="#c9953c"/>
+                  <stop offset="85%" stop-color="#7c5419"/>
+                  <stop offset="100%" stop-color="#4e330d"/>
+                </radialGradient>
+                <radialGradient id="execPrimerSilver" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#eef0f3"/>
+                  <stop offset="55%" stop-color="#9a9ea6"/>
+                  <stop offset="100%" stop-color="#4a4d54"/>
+                </radialGradient>
+              </defs>
+
+              <path d="M150 246 L150 288 C150 294 134 294 134 288 L134 236 Z" fill="#1b1c1f" stroke="#3c3f45" stroke-width="1.5"/>
+
+              <g id="exec-cyl-rotor">
+                <circle cx="150" cy="150" r="106" fill="url(#execSteelBody)" stroke="#6c7078" stroke-width="2"/>
+                <circle cx="150" cy="150" r="99" fill="none" stroke="#101114" stroke-width="3"/>
+
+                <g fill="#0c0d0f" opacity="0.88">
+                  <circle cx="150" cy="40" r="11"/>
+                  <circle cx="245.3" cy="95" r="11"/>
+                  <circle cx="245.3" cy="205" r="11"/>
+                  <circle cx="150" cy="260" r="11"/>
+                  <circle cx="54.7" cy="205" r="11"/>
+                  <circle cx="54.7" cy="95" r="11"/>
+                </g>
+
+                <g>
+                  <circle cx="198" cy="102" r="24" fill="url(#execChamberHole)" stroke="#4c5058" stroke-width="1.8"/>
+                  <g class="exec-chamber-bullet" data-bullet="0">
+                    <circle cx="198" cy="102" r="21.5" fill="url(#execBrassRim)" stroke="#452c0a" stroke-width="1.2"/>
+                    <circle cx="198" cy="102" r="15.5" fill="none" stroke="#855a1c" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="198" cy="102" r="7.2" fill="url(#execPrimerSilver)" stroke="#3d4046" stroke-width="1"/>
+                  </g>
+                </g>
+                <g>
+                  <circle cx="215" cy="166" r="24" fill="url(#execChamberHole)" stroke="#4c5058" stroke-width="1.8"/>
+                  <g class="exec-chamber-bullet" data-bullet="1">
+                    <circle cx="215" cy="166" r="21.5" fill="url(#execBrassRim)" stroke="#452c0a" stroke-width="1.2"/>
+                    <circle cx="215" cy="166" r="15.5" fill="none" stroke="#855a1c" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="215" cy="166" r="7.2" fill="url(#execPrimerSilver)" stroke="#3d4046" stroke-width="1"/>
+                  </g>
+                </g>
+                <g>
+                  <circle cx="167" cy="214" r="24" fill="url(#execChamberHole)" stroke="#4c5058" stroke-width="1.8"/>
+                  <g class="exec-chamber-bullet" data-bullet="2">
+                    <circle cx="167" cy="214" r="21.5" fill="url(#execBrassRim)" stroke="#452c0a" stroke-width="1.2"/>
+                    <circle cx="167" cy="214" r="15.5" fill="none" stroke="#855a1c" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="167" cy="214" r="7.2" fill="url(#execPrimerSilver)" stroke="#3d4046" stroke-width="1"/>
+                  </g>
+                </g>
+                <g>
+                  <circle cx="102" cy="198" r="24" fill="url(#execChamberHole)" stroke="#4c5058" stroke-width="1.8"/>
+                  <g class="exec-chamber-bullet" data-bullet="3">
+                    <circle cx="102" cy="198" r="21.5" fill="url(#execBrassRim)" stroke="#452c0a" stroke-width="1.2"/>
+                    <circle cx="102" cy="198" r="15.5" fill="none" stroke="#855a1c" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="102" cy="198" r="7.2" fill="url(#execPrimerSilver)" stroke="#3d4046" stroke-width="1"/>
+                  </g>
+                </g>
+                <g>
+                  <circle cx="85" cy="134" r="24" fill="url(#execChamberHole)" stroke="#4c5058" stroke-width="1.8"/>
+                  <g class="exec-chamber-bullet" data-bullet="4">
+                    <circle cx="85" cy="134" r="21.5" fill="url(#execBrassRim)" stroke="#452c0a" stroke-width="1.2"/>
+                    <circle cx="85" cy="134" r="15.5" fill="none" stroke="#855a1c" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="85" cy="134" r="7.2" fill="url(#execPrimerSilver)" stroke="#3d4046" stroke-width="1"/>
+                  </g>
+                </g>
+                <g>
+                  <circle cx="133" cy="86" r="24" fill="url(#execChamberHole)" stroke="#4c5058" stroke-width="1.8"/>
+                  <g class="exec-chamber-bullet" data-bullet="5">
+                    <circle cx="133" cy="86" r="21.5" fill="url(#execBrassRim)" stroke="#452c0a" stroke-width="1.2"/>
+                    <circle cx="133" cy="86" r="15.5" fill="none" stroke="#855a1c" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="133" cy="86" r="7.2" fill="url(#execPrimerSilver)" stroke="#3d4046" stroke-width="1"/>
+                  </g>
+                </g>
+
+                <circle cx="150" cy="150" r="24" fill="#18191c" stroke="#5d616b" stroke-width="1.8"/>
+                <path d="M150 130 L155 142 L167 140 L159 150 L167 160 L155 158 L150 170 L145 158 L133 160 L141 150 L133 140 L145 142 Z" fill="#41454d" stroke="#111214" stroke-width="1"/>
+                <circle cx="150" cy="150" r="8" fill="#0d0e10" stroke="#757a85" stroke-width="1.5"/>
+              </g>
+            </svg>
+            <span id="exec-cyl-caption" class="exec-cyl-caption">CARGANDO 6 BALAS</span>
+          </div>
+
+          <!-- PHASE 2: STRAIGHT-UP TOP-DOWN 1932 NOIR REVOLVER + DIRECTIONAL MUZZLE BLAST -->
+          <div id="exec-aim-view" class="exec-aim-view">
+            <div class="exec-sight-line" aria-hidden="true"></div>
+            <div id="exec-gun-wrap" class="exec-revolver-wrap">
+              <!-- Directional Muzzle Blast shooting straight UP from barrel crown -->
+              <div id="exec-muzzle-blast" class="exec-muzzle-blast" aria-hidden="true">
+                <svg viewBox="0 0 220 240" width="220" height="240" fill="none">
+                  <defs>
+                    <radialGradient id="execBlastCore" cx="50%" cy="85%" r="54%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                      <stop offset="28%" stop-color="#ffd570" stop-opacity="0.62"/>
+                      <stop offset="62%" stop-color="#ff6b1a" stop-opacity="0.22"/>
+                      <stop offset="100%" stop-color="#d83416" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="execFlameJet" x1="50%" y1="100%" x2="50%" y2="0%">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="28%" stop-color="#ffe78f"/>
+                      <stop offset="68%" stop-color="#ff6e1f" stop-opacity="0.88"/>
+                      <stop offset="100%" stop-color="#c82310" stop-opacity="0"/>
+                    </linearGradient>
+                    <filter id="execBlastGlow" x="-40%" y="-40%" width="180%" height="180%">
+                      <feGaussianBlur stdDeviation="5" result="b"/>
+                      <feMerge>
+                        <feMergeNode in="b"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  <ellipse cx="110" cy="140" rx="104" ry="120" fill="url(#execBlastCore)"/>
+                  <g filter="url(#execBlastGlow)">
+                    <path d="M110 232 L92 178 L66 154 L94 142 L84 84 L103 112 L110 12 L117 112 L136 84 L126 142 L154 154 L128 178 Z" fill="url(#execFlameJet)"/>
+                    <path d="M104 218 L48 188 L88 196 Z" fill="#ff9e3b" opacity="0.85"/>
+                    <path d="M116 218 L172 188 L132 196 Z" fill="#ff9e3b" opacity="0.85"/>
+                    <path d="M110 228 L101 174 L110 66 L119 174 Z" fill="#ffffff"/>
+                  </g>
+                  <g stroke="#ffe79c" stroke-linecap="round" opacity="0.95">
+                    <line x1="110" y1="68" x2="110" y2="4" stroke-width="2.5"/>
+                    <line x1="96" y1="108" x2="72" y2="28" stroke-width="1.8"/>
+                    <line x1="124" y1="108" x2="148" y2="28" stroke-width="1.8"/>
+                    <line x1="82" y1="146" x2="42" y2="96" stroke-width="1.5"/>
+                    <line x1="138" y1="146" x2="178" y2="96" stroke-width="1.5"/>
+                    <line x1="102" y1="92" x2="90" y2="18" stroke-width="1.4"/>
+                    <line x1="118" y1="92" x2="130" y2="18" stroke-width="1.4"/>
+                  </g>
+                </svg>
+              </div>
+              <div id="exec-barrel-glow" class="exec-barrel-glow" aria-hidden="true"></div>
+
+              <!-- Detailed Top-Down 1932 Heavy Revolver Pointing Straight Up (12 o'clock) -->
+              <svg class="exec-revolver-svg" viewBox="0 0 220 520" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="execRevBarrel" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#111215"/>
+                    <stop offset="22%" stop-color="#363940"/>
+                    <stop offset="44%" stop-color="#5c606a"/>
+                    <stop offset="56%" stop-color="#3e4149"/>
+                    <stop offset="82%" stop-color="#1e2024"/>
+                    <stop offset="100%" stop-color="#0b0c0e"/>
+                  </linearGradient>
+                  <linearGradient id="execRevCylinder" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0b0c0e"/>
+                    <stop offset="16%" stop-color="#2e3138"/>
+                    <stop offset="35%" stop-color="#5a5f69"/>
+                    <stop offset="52%" stop-color="#3a3d45"/>
+                    <stop offset="76%" stop-color="#1c1e22"/>
+                    <stop offset="100%" stop-color="#090a0c"/>
+                  </linearGradient>
+                  <linearGradient id="execRevRib" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1d1f23"/>
+                    <stop offset="50%" stop-color="#4c5059"/>
+                    <stop offset="100%" stop-color="#151619"/>
+                  </linearGradient>
+                  <linearGradient id="execWalnutGrip" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#20110b"/>
+                    <stop offset="28%" stop-color="#4e2a1b"/>
+                    <stop offset="50%" stop-color="#6b3b26"/>
+                    <stop offset="76%" stop-color="#3c2014"/>
+                    <stop offset="100%" stop-color="#190d08"/>
+                  </linearGradient>
+                  <linearGradient id="execBrassPeek" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#e5b85c"/>
+                    <stop offset="100%" stop-color="#7c5419"/>
+                  </linearGradient>
+                  <linearGradient id="execHammerSteel" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#26282d"/>
+                    <stop offset="50%" stop-color="#757a85"/>
+                    <stop offset="100%" stop-color="#1c1d21"/>
+                  </linearGradient>
+                </defs>
+
+                <rect x="94" y="16" width="32" height="10" rx="2.5" fill="url(#execRevBarrel)" stroke="#5b5f69" stroke-width="1"/>
+                <ellipse cx="110" cy="17" rx="9" ry="2.2" fill="#050506"/>
+
+                <path d="M95 24 L125 24 L128 216 L92 216 Z" fill="url(#execRevBarrel)" stroke="#111215" stroke-width="1.5"/>
+                <rect x="103" y="24" width="14" height="194" fill="url(#execRevRib)" stroke="#16171a" stroke-width="1"/>
+                <g stroke="#1b1d21" stroke-width="1.2" opacity="0.7">
+                  <line x1="104" y1="74" x2="116" y2="74"/><line x1="104" y1="84" x2="116" y2="84"/>
+                  <line x1="104" y1="94" x2="116" y2="94"/><line x1="104" y1="104" x2="116" y2="104"/>
+                  <line x1="104" y1="114" x2="116" y2="114"/><line x1="104" y1="124" x2="116" y2="124"/>
+                  <line x1="104" y1="134" x2="116" y2="134"/><line x1="104" y1="144" x2="116" y2="144"/>
+                  <line x1="104" y1="154" x2="116" y2="154"/><line x1="104" y1="164" x2="116" y2="164"/>
+                  <line x1="104" y1="174" x2="116" y2="174"/><line x1="104" y1="184" x2="116" y2="184"/>
+                  <line x1="104" y1="194" x2="116" y2="194"/>
+                </g>
+
+                <rect x="107.5" y="22" width="5" height="36" rx="1.5" fill="#17181c" stroke="#7d828e" stroke-width="0.9"/>
+                <rect x="108.5" y="24" width="3" height="12" rx="1" fill="#d94232"/>
+                <rect x="88" y="212" width="44" height="16" rx="3" fill="url(#execRevBarrel)" stroke="#555962" stroke-width="1"/>
+
+                <g id="exec-top-cylinder">
+                  <rect x="65" y="328" width="12" height="5" rx="1" fill="url(#execBrassPeek)"/>
+                  <rect x="143" y="328" width="12" height="5" rx="1" fill="url(#execBrassPeek)"/>
+                  <rect x="60" y="228" width="100" height="101" rx="14" fill="url(#execRevCylinder)" stroke="#4c505a" stroke-width="1.5"/>
+
+                  <g id="exec-top-cyl-flutes">
+                    <rect x="66" y="236" width="14" height="72" rx="7" fill="#121316" stroke="#363940" stroke-width="1"/>
+                    <rect x="87" y="234" width="17" height="76" rx="8.5" fill="#18191d" stroke="#535761" stroke-width="1"/>
+                    <rect x="116" y="234" width="17" height="76" rx="8.5" fill="#18191d" stroke="#535761" stroke-width="1"/>
+                    <rect x="140" y="236" width="14" height="72" rx="7" fill="#121316" stroke="#363940" stroke-width="1"/>
+                  </g>
+
+                  <rect x="75" y="317" width="10" height="5" rx="2" fill="#090a0c"/>
+                  <rect x="105" y="317" width="10" height="5" rx="2" fill="#090a0c"/>
+                  <rect x="135" y="317" width="10" height="5" rx="2" fill="#090a0c"/>
+
+                  <rect x="97" y="224" width="26" height="114" rx="2" fill="url(#execRevBarrel)" stroke="#555963" stroke-width="1.1"/>
+                  <rect x="106" y="228" width="8" height="104" fill="#111215"/>
+                </g>
+
+                <path d="M84 334 L136 334 L132 394 L88 394 Z" fill="url(#execRevBarrel)" stroke="#4c505a" stroke-width="1.2"/>
+                <path d="M93 335 L105 335 L105 344 L115 344 L115 335 L127 335 L127 348 L93 348 Z" fill="#141518" stroke="#6c707a" stroke-width="1"/>
+                <rect x="77" y="346" width="9" height="24" rx="2.5" fill="#3a3d45" stroke="#111214" stroke-width="1"/>
+
+                <g id="exec-top-hammer">
+                  <rect x="103" y="352" width="14" height="34" rx="3" fill="url(#execHammerSteel)" stroke="#111215" stroke-width="1.2"/>
+                  <rect x="101" y="370" width="18" height="18" rx="3" fill="#4c5059" stroke="#898e9b" stroke-width="1"/>
+                  <g stroke="#18191d" stroke-width="1.2">
+                    <line x1="103" y1="374" x2="117" y2="374"/>
+                    <line x1="103" y1="378" x2="117" y2="378"/>
+                    <line x1="103" y1="382" x2="117" y2="382"/>
+                    <line x1="103" y1="386" x2="117" y2="386"/>
+                  </g>
+                </g>
+
+                <path d="M87 390 L133 390 L141 488 C141 499 128 506 110 506 C92 506 79 499 79 488 Z" fill="url(#execWalnutGrip)" stroke="#180c07" stroke-width="1.6"/>
+                <rect x="103" y="390" width="14" height="114" rx="5" fill="url(#execRevBarrel)" stroke="#23252a" stroke-width="1"/>
+                <g stroke="#24130c" stroke-width="1.2" opacity="0.65">
+                  <line x1="88" y1="412" x2="100" y2="412"/><line x1="87" y1="422" x2="100" y2="422"/>
+                  <line x1="86" y1="432" x2="100" y2="432"/><line x1="86" y1="442" x2="100" y2="442"/>
+                  <line x1="85" y1="452" x2="100" y2="452"/><line x1="85" y1="462" x2="100" y2="462"/>
+                  <line x1="85" y1="472" x2="100" y2="472"/>
+                  <line x1="120" y1="412" x2="132" y2="412"/><line x1="120" y1="422" x2="133" y2="422"/>
+                  <line x1="120" y1="432" x2="134" y2="432"/><line x1="120" y1="442" x2="134" y2="442"/>
+                  <line x1="120" y1="452" x2="135" y2="452"/><line x1="120" y1="462" x2="135" y2="462"/>
+                  <line x1="120" y1="472" x2="135" y2="472"/>
+                </g>
+                <circle cx="94" cy="488" r="3.5" fill="#b48536" stroke="#301e0a" stroke-width="1"/>
+                <circle cx="126" cy="488" r="3.5" fill="#b48536" stroke="#301e0a" stroke-width="1"/>
+              </svg>
+            </div>
+          </div>
+
+          <div id="exec-countdown-badge" class="exec-countdown hidden">5</div>
+        </div>
       </div>
 
-      <!-- Menacing 1932 Berlin Noir Luger P08 Pistol (pointing upward toward target) -->
-      <div id="exec-gun-wrap" class="exec-gun-wrap">
-        <div id="exec-countdown-badge" class="exec-countdown hidden">5</div>
-        <svg class="exec-gun-img" viewBox="0 0 320 460" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="lugerSteel" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#4e535c"/>
-              <stop offset="30%" stop-color="#282b30"/>
-              <stop offset="68%" stop-color="#17191c"/>
-              <stop offset="100%" stop-color="#0b0c0e"/>
-            </linearGradient>
-            <linearGradient id="lugerBarrel" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#0d0e10"/>
-              <stop offset="35%" stop-color="#3a3f47"/>
-              <stop offset="55%" stop-color="#5d6470"/>
-              <stop offset="80%" stop-color="#202226"/>
-              <stop offset="100%" stop-color="#090a0c"/>
-            </linearGradient>
-            <linearGradient id="walnutGrip" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#4e2e1d"/>
-              <stop offset="50%" stop-color="#2d190f"/>
-              <stop offset="100%" stop-color="#170c07"/>
-            </linearGradient>
-            <linearGradient id="smokeGrad" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="#d8c4a0" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#d8c4a0" stop-opacity="0"/>
-            </linearGradient>
-            <filter id="gunShadow" x="-20%" y="-10%" width="140%" height="130%">
-              <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.88"/>
-            </filter>
-          </defs>
-
-          <!-- Subtle rising barrel smoke wisp -->
-          <path d="M164 68 C154 46, 174 30, 162 12 C168 28, 178 44, 170 68 Z" fill="url(#smokeGrad)"/>
-
-          <!-- Classic 1932 Luger P08 angled sharply upward (-72 deg from horizontal) -->
-          <g transform="translate(158 242) rotate(-72) translate(-215 -115)" filter="url(#gunShadow)">
-            <!-- Front Blade Sight Base & Fin -->
-            <path d="M388 73 L400 73 L403 63 L394 64 L388 70 Z" fill="#3a3e46" stroke="#7a828f" stroke-width="1"/>
-            <!-- Tapered Luger Barrel -->
-            <path d="M242 73 L404 75 L404 94 L242 98 Z" fill="url(#lugerBarrel)" stroke="#58606c" stroke-width="1.3"/>
-            <!-- Barrel top specular steel edge -->
-            <line x1="246" y1="78" x2="401" y2="79" stroke="rgba(235,242,255,0.34)" stroke-width="1.6"/>
-            <!-- Muzzle crown notch -->
-            <rect x="403" y="76" width="4" height="17" rx="1" fill="#101114" stroke="#6c7482" stroke-width="1"/>
-
-            <!-- Receiver Extension & Under-barrel Frame -->
-            <path d="M126 70 L244 71 L248 106 L236 114 L182 114 L160 116 L124 106 Z" fill="url(#lugerSteel)" stroke="#5c6470" stroke-width="1.5"/>
-            <!-- Recoil lug & takedown lever -->
-            <rect x="218" y="99" width="22" height="11" rx="2" fill="#23262b" stroke="#6c7482" stroke-width="1.1"/>
-            <circle cx="229" cy="104.5" r="3" fill="#4f5661"/>
-
-            <!-- Iconic Luger Toggle-Lock Breech & Knurled Knobs -->
-            <path d="M134 65 H204 L210 73 H130 Z" fill="#2a2e35" stroke="#737c8a" stroke-width="1.2"/>
-            <!-- Round Knurled Toggle Knob -->
-            <circle cx="154" cy="70" r="11.5" fill="#1e2126" stroke="#7c8594" stroke-width="1.6"/>
-            <circle cx="154" cy="70" r="7.5" fill="none" stroke="rgba(239,225,198,0.28)" stroke-width="1.5" stroke-dasharray="2.2 2.2"/>
-            <circle cx="154" cy="70" r="2.8" fill="#5d6573"/>
-
-            <!-- Rear Tang & Safety Lever -->
-            <path d="M96 96 C110 92, 122 86, 128 74 L142 104 L112 116 Z" fill="#1e2126" stroke="#575f6b" stroke-width="1.3"/>
-            <rect x="113" y="92" width="16" height="6" rx="2" transform="rotate(-18 113 92)" fill="#4d5460" stroke="#858e9c" stroke-width="1"/>
-
-            <!-- Sideplate & Frame Screws -->
-            <path d="M174 96 L216 96 L212 114 L168 114 Z" fill="#1a1d21" stroke="#4c535e" stroke-width="1.2"/>
-            <circle cx="192" cy="104" r="2.4" fill="#6b7380"/>
-            <circle cx="136" cy="103" r="2.6" fill="#6b7380"/>
-
-            <!-- Curved Trigger Guard (hollow loop) -->
-            <path d="M156 113 C156 138, 174 152, 198 152 C218 152, 230 136, 232 114" fill="none" stroke="#3c424c" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M156 113 C156 138, 174 152, 198 152 C218 152, 230 136, 232 114" fill="none" stroke="#6f7887" stroke-width="1.3" stroke-linecap="round"/>
-
-            <!-- Crescent Trigger -->
-            <path d="M196 113 C196 127, 190 137, 180 142 C188 140, 199 133, 203 114 Z" fill="#8b94a3" stroke="#181a1e" stroke-width="1.2"/>
-
-            <!-- Sharply Raked Iconic Luger Grip -->
-            <path d="M104 106 L158 114 L124 232 L64 218 Z" fill="url(#lugerSteel)" stroke="#5d6573" stroke-width="1.6" stroke-linejoin="round"/>
-
-            <!-- Checkered Dark Walnut Wood Grip Panel -->
-            <path d="M108 117 L148 123 L121 218 L77 207 Z" fill="url(#walnutGrip)" stroke="#754930" stroke-width="1.4"/>
-            <!-- Fine diagonal checkering lines -->
-            <g stroke="rgba(10,5,3,0.55)" stroke-width="1.5">
-              <line x1="104" y1="128" x2="144" y2="136"/>
-              <line x1="100" y1="142" x2="140" y2="150"/>
-              <line x1="96" y1="156" x2="136" y2="164"/>
-              <line x1="92" y1="170" x2="132" y2="178"/>
-              <line x1="88" y1="184" x2="128" y2="192"/>
-              <line x1="84" y1="198" x2="124" y2="206"/>
-              <line x1="115" y1="120" x2="88" y2="209"/>
-              <line x1="128" y1="122" x2="101" y2="212"/>
-              <line x1="140" y1="124" x2="113" y2="215"/>
-            </g>
-            <!-- Grip screw -->
-            <circle cx="101" cy="196" r="3.2" fill="#3a3f47" stroke="#808996" stroke-width="1"/>
-
-            <!-- Metallic Magazine Baseplate & Luger Round Bottom Knob -->
-            <path d="M62 218 L124 232 L120 244 L58 229 Z" fill="#2e3239" stroke="#757e8c" stroke-width="1.4"/>
-            <circle cx="88" cy="233" r="6" fill="#4f5663" stroke="#9aa3b2" stroke-width="1.2"/>
-          </g>
-        </svg>
-      </div>
-
-      <div id="exec-controls" class="exec-controls">
+      <div id="exec-controls" class="exec-controls hidden">
         <button id="btn-fire-exec" class="btn btn-primary btn-lg btn-fire" type="button">EJECUTAR</button>
         <button id="btn-exec-change" class="ghost-danger-btn exec-back-btn" type="button">Cambiar objetivo</button>
       </div>
 
-      <p id="exec-firing-note" class="exec-firing-note hidden">Apunta el teléfono al objetivo...</p>
+      <p id="exec-firing-note" class="exec-firing-note hidden">Apunta el teléfono en línea recta...</p>
     </div>
 
     <!-- RESULT STAGE (FULL-SCREEN VICTORY FOR HITLER vs PLAIN DEATH) -->

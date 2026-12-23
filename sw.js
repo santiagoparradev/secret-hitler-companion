@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sh-companion-v16';
+const CACHE_NAME = 'sh-companion-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,11 @@ const ASSETS = [
   './manifest.webmanifest',
   './icon.svg',
   './apple-touch-icon.png',
-  './icon-512.png'
+  './icon-512.png',
+  './audio/bullet-load.wav',
+  './audio/cylinder-snap.wav',
+  './audio/hammer-cock.wav',
+  './audio/revolver-shot.wav'
 ];
 
 self.addEventListener('install', (event) => {

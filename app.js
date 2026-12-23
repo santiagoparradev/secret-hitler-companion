@@ -343,14 +343,17 @@
   }
 
   // -----------------------------
-  // PROCEDURAL WEB AUDIO ENGINE (AMBIENCE + SUSPENSE + SFX)
+  // PROCEDURAL + REAL FIREARM WEB AUDIO ENGINE (AMBIENCE + SUSPENSE + SFX)
   // -----------------------------
   const AudioEngine = (() => {
     let ctx = null;
+    let reverbNode = null;
+    let sfxBuffers = {};
+    let sfxLoaded = false;
     // Suspense
     let suspenseNodes = null;
     let beatTimer = null;
-    let beatIntervalMs = 1050;
+    let beatIntervalMs = 880;
     let isSuspenseActive = false;
     // Background Ambience
     let ambienceNodes = null;
@@ -358,14 +361,102 @@
     let ambienceDucked = false;
     let ambienceMood = 'table'; // 'setup' | 'reveal' | 'table'
 
+    function buildHallReverb(ac) {
+      const len = Math.floor(ac.sampleRate * 1.9);
+      const ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          const t = i / ac.sampleRate;
+          const early = (t > 0.018 && t < 0.09) ? 0.65 : 0.38;
+          d[i] = (Math.random() * 2 - 1) * early * Math.exp(-t * 2.6);
+        }
+      }
+      const conv = ac.createConvolver();
+      conv.buffer = ir;
+      return conv;
+    }
+
     function getCtx() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
-      if (!ctx) ctx = new AudioContextClass();
+      if (!ctx) {
+        ctx = new AudioContextClass();
+        reverbNode = buildHallReverb(ctx);
+      }
       if (ctx.state === 'suspended') {
         try { ctx.resume(); } catch (_) {}
       }
       return ctx;
+    }
+
+    async function loadFirearmBuffers() {
+      if (sfxLoaded) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const map = {
+        bullet: './audio/bullet-load.wav',
+        snap: './audio/cylinder-snap.wav',
+        cock: './audio/hammer-cock.wav',
+        shot: './audio/revolver-shot.wav'
+      };
+      await Promise.all(Object.entries(map).map(async ([key, url]) => {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const arr = await res.arrayBuffer();
+          sfxBuffers[key] = await ac.decodeAudioData(arr);
+        } catch (_) {}
+      }));
+      sfxLoaded = true;
+    }
+
+    function playSample(key, { rate = 1.0, gain = 1.0, filterHz = null, duration = null } = {}) {
+      try {
+        const ac = getCtx();
+        const buf = sfxBuffers[key];
+        if (!ac || !buf) return false;
+        const now = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.setValueAtTime(rate, now);
+
+        const g = ac.createGain();
+        g.gain.setValueAtTime(gain, now);
+
+        if (filterHz) {
+          const hp = ac.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(filterHz, now);
+          src.connect(hp);
+          hp.connect(g);
+        } else {
+          src.connect(g);
+        }
+        g.connect(ac.destination);
+        src.start(now);
+        if (duration) src.stop(now + duration);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function playBulletLoad(idx = 0) {
+      const jitter = 0.93 + ((idx * 37) % 13) * 0.01;
+      playSample('bullet', { rate: jitter, gain: 0.92 });
+    }
+
+    function playCylinderSnap() {
+      playSample('snap', { rate: 0.92, gain: 1.05 });
+    }
+
+    function playRatchetTick(vol = 0.44, rate = 1.65) {
+      playSample('cock', { rate, gain: vol, filterHz: 950, duration: 0.048 });
+    }
+
+    function playHammerCock() {
+      playSample('cock', { rate: 0.88, gain: 1.05 });
     }
 
     function createBrownNoiseBuffer(ac, seconds = 4) {
@@ -522,26 +613,26 @@
       } catch (_) {}
     }
 
-    // Suspense thriller loop for Investigate & Execute
+    // Suspense thriller loop for Investigate & Execute (escalating heartbeat + dissonant strings)
     function playHeartbeatThump(ac, masterGain, intensity = 1) {
       const now = ac.currentTime;
-      [0, 0.16].forEach((offset, idx) => {
+      [0, 0.14].forEach((offset, idx) => {
         const osc = ac.createOscillator();
         const g = ac.createGain();
         osc.type = 'sine';
-        const startFreq = idx === 0 ? 78 : 64;
+        const startFreq = idx === 0 ? 84 : 66;
         osc.frequency.setValueAtTime(startFreq, now + offset);
-        osc.frequency.exponentialRampToValueAtTime(32, now + offset + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(29, now + offset + 0.14);
 
-        const peak = (idx === 0 ? 0.24 : 0.15) * intensity;
+        const peak = (idx === 0 ? 0.30 : 0.19) * intensity;
         g.gain.setValueAtTime(0.0001, now + offset);
-        g.gain.linearRampToValueAtTime(peak, now + offset + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+        g.gain.linearRampToValueAtTime(peak, now + offset + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.19);
 
         osc.connect(g);
         g.connect(masterGain);
         osc.start(now + offset);
-        osc.stop(now + offset + 0.2);
+        osc.stop(now + offset + 0.21);
       });
     }
 
@@ -549,14 +640,14 @@
       if (!isSuspenseActive || !suspenseNodes) return;
       const ac = getCtx();
       if (!ac) return;
-      const intensity = beatIntervalMs < 460 ? 1.4 : 1.0;
+      const intensity = beatIntervalMs < 380 ? 1.5 : 1.08;
       playHeartbeatThump(ac, suspenseNodes.master, intensity);
       beatTimer = setTimeout(scheduleNextBeat, beatIntervalMs);
     }
 
-    function startSuspense(initialIntervalMs = 1050) {
+    function startSuspense(initialIntervalMs = 950) {
       try {
-        stopSuspense();
+        stopSuspense(false, true);
         duckAmbience(true);
         const ac = getCtx();
         if (!ac) return;
@@ -567,56 +658,79 @@
         const now = ac.currentTime;
         const master = ac.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.85, now + 0.4);
+        master.gain.linearRampToValueAtTime(0.92, now + 0.35);
         master.connect(ac.destination);
 
         const filter = ac.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(190, now);
-        filter.Q.setValueAtTime(3.2, now);
+        filter.frequency.setValueAtTime(200, now);
+        filter.Q.setValueAtTime(4.0, now);
         filter.connect(master);
 
         const drone1 = ac.createOscillator();
         const drone2 = ac.createOscillator();
         const droneGain = ac.createGain();
         drone1.type = 'sawtooth';
-        drone2.type = 'triangle';
-        drone1.frequency.setValueAtTime(55, now);
-        drone2.frequency.setValueAtTime(56.7, now);
-        droneGain.gain.setValueAtTime(0.075, now);
+        drone2.type = 'sawtooth';
+        drone1.frequency.setValueAtTime(52, now);
+        drone2.frequency.setValueAtTime(54.6, now);
+        droneGain.gain.setValueAtTime(0.085, now);
 
         drone1.connect(droneGain);
         drone2.connect(droneGain);
         droneGain.connect(filter);
 
-        const eerie = ac.createOscillator();
-        const eerieGain = ac.createGain();
-        eerie.type = 'sine';
-        eerie.frequency.setValueAtTime(466.16, now);
-        eerieGain.gain.setValueAtTime(0.012, now);
-        eerie.connect(eerieGain);
-        eerieGain.connect(master);
+        // Creeping dissonant minor-2nd thriller strings
+        const riser1 = ac.createOscillator();
+        const riser2 = ac.createOscillator();
+        const riserFilter = ac.createBiquadFilter();
+        const riserGain = ac.createGain();
+        riser1.type = 'sawtooth';
+        riser2.type = 'triangle';
+        riser1.frequency.setValueAtTime(210, now);
+        riser2.frequency.setValueAtTime(222.5, now);
+        riserFilter.type = 'bandpass';
+        riserFilter.frequency.setValueAtTime(580, now);
+        riserFilter.Q.setValueAtTime(3.2, now);
+        riserGain.gain.setValueAtTime(0.008, now);
+
+        riser1.connect(riserFilter);
+        riser2.connect(riserFilter);
+        riserFilter.connect(riserGain);
+        riserGain.connect(master);
 
         drone1.start(now);
         drone2.start(now);
-        eerie.start(now);
+        riser1.start(now);
+        riser2.start(now);
 
-        suspenseNodes = { master, drone1, drone2, eerie, filter };
+        suspenseNodes = { master, drone1, drone2, riser1, riser2, riserFilter, riserGain, filter };
         scheduleNextBeat();
       } catch (_) {}
     }
 
-    function setSuspensePace(ms) {
-      beatIntervalMs = Math.max(220, ms);
+    function setSuspensePace(ms, level0to1 = null) {
+      beatIntervalMs = Math.max(210, ms);
       if (suspenseNodes && ctx) {
         try {
-          const targetCut = ms < 420 ? 360 : 230;
-          suspenseNodes.filter.frequency.setTargetAtTime(targetCut, ctx.currentTime, 0.2);
+          const now = ctx.currentTime;
+          if (typeof level0to1 === 'number') {
+            const f1 = 210 + level0to1 * 390;
+            const f2 = f1 * 1.062;
+            suspenseNodes.riser1.frequency.setTargetAtTime(f1, now, 0.32);
+            suspenseNodes.riser2.frequency.setTargetAtTime(f2, now, 0.32);
+            suspenseNodes.riserFilter.frequency.setTargetAtTime(580 + level0to1 * 1800, now, 0.32);
+            suspenseNodes.riserGain.gain.setTargetAtTime(0.015 + level0to1 * 0.095, now, 0.28);
+            suspenseNodes.filter.frequency.setTargetAtTime(200 + level0to1 * 320, now, 0.28);
+          } else {
+            const targetCut = ms < 420 ? 380 : 230;
+            suspenseNodes.filter.frequency.setTargetAtTime(targetCut, now, 0.2);
+          }
         } catch (_) {}
       }
     }
 
-    function stopSuspense(restoreAmbience = true) {
+    function stopSuspense(restoreAmbience = true, abrupt = false) {
       isSuspenseActive = false;
       if (beatTimer !== null) {
         clearTimeout(beatTimer);
@@ -630,33 +744,30 @@
         if (ctx) {
           const now = ctx.currentTime;
           nodes.master.gain.cancelScheduledValues(now);
-          nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
-          nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-          setTimeout(() => {
-            try {
-              nodes.drone1.stop();
-              nodes.drone2.stop();
-              nodes.eerie.stop();
-              nodes.master.disconnect();
-            } catch (_) {}
-          }, 220);
+          if (abrupt) {
+            nodes.master.gain.setValueAtTime(0.0001, now);
+            nodes.drone1.stop(now + 0.02);
+            nodes.drone2.stop(now + 0.02);
+            nodes.riser1.stop(now + 0.02);
+            nodes.riser2.stop(now + 0.02);
+          } else {
+            nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
+            nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+            setTimeout(() => {
+              try {
+                nodes.drone1.stop();
+                nodes.drone2.stop();
+                nodes.riser1.stop();
+                nodes.riser2.stop();
+                nodes.master.disconnect();
+              } catch (_) {}
+            }, 200);
+          }
         }
       } catch (_) {}
     }
 
-    function makeSoftClipCurve(amount = 40) {
-      const samples = 256;
-      const curve = new Float32Array(samples);
-      for (let i = 0; i < samples; i++) {
-        const x = (i * 2) / samples - 1;
-        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-      }
-      return curve;
-    }
-
-    // Realistic 4-layer indoor pistol gunshot:
-    // 1) Metallic hammer/firing-pin snap -> 2) Supersonic clipped crack ->
-    // 3) Low-mid muzzle blast thump -> 4) Multi-tap room echo tail
+    // Thunderous impactful real revolver gunshot (real CC0 shot + chest boost + sub punch + hall reverb)
     function playGunshot() {
       try {
         const ac = getCtx();
@@ -664,106 +775,87 @@
         const now = ac.currentTime;
 
         const master = ac.createGain();
-        master.gain.setValueAtTime(1.0, now);
-        master.connect(ac.destination);
+        master.gain.setValueAtTime(1.15, now);
 
-        // Layer 1: Metallic hammer click (t = 0)
-        const clickBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.015), ac.sampleRate);
-        const clickData = clickBuf.getChannelData(0);
-        for (let i = 0; i < clickData.length; i++) {
-          clickData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.002));
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-10, now);
+        comp.knee.setValueAtTime(12, now);
+        comp.ratio.setValueAtTime(8, now);
+        comp.attack.setValueAtTime(0.001, now);
+        comp.release.setValueAtTime(0.18, now);
+        master.connect(comp);
+        comp.connect(ac.destination);
+
+        if (sfxBuffers.shot) {
+          const dry = ac.createBufferSource();
+          dry.buffer = sfxBuffers.shot;
+          dry.playbackRate.setValueAtTime(0.92, now);
+
+          const lowBoost = ac.createBiquadFilter();
+          lowBoost.type = 'lowshelf';
+          lowBoost.frequency.setValueAtTime(280, now);
+          lowBoost.gain.setValueAtTime(8, now);
+
+          const presence = ac.createBiquadFilter();
+          presence.type = 'peaking';
+          presence.frequency.setValueAtTime(2400, now);
+          presence.Q.setValueAtTime(0.9, now);
+          presence.gain.setValueAtTime(4.5, now);
+
+          const dryGain = ac.createGain();
+          dryGain.gain.setValueAtTime(1.4, now);
+
+          dry.connect(lowBoost);
+          lowBoost.connect(presence);
+          presence.connect(dryGain);
+          dryGain.connect(master);
+
+          if (reverbNode) {
+            const wetGain = ac.createGain();
+            wetGain.gain.setValueAtTime(0.85, now);
+            const wetLp = ac.createBiquadFilter();
+            wetLp.type = 'lowpass';
+            wetLp.frequency.setValueAtTime(1600, now);
+            presence.connect(reverbNode);
+            reverbNode.connect(wetLp);
+            wetLp.connect(wetGain);
+            wetGain.connect(master);
+          }
+
+          dry.start(now);
         }
-        const clickSrc = ac.createBufferSource();
-        clickSrc.buffer = clickBuf;
-        const clickHp = ac.createBiquadFilter();
-        clickHp.type = 'highpass';
-        clickHp.frequency.setValueAtTime(3200, now);
-        const clickGain = ac.createGain();
-        clickGain.gain.setValueAtTime(0.45, now);
-        clickSrc.connect(clickHp);
-        clickHp.connect(clickGain);
-        clickGain.connect(master);
-        clickSrc.start(now);
 
-        const blastAt = now + 0.014;
-
-        // Layer 2: Supersonic sharp ballistic CRACK (hard-clipped high-energy transient)
-        const crackLen = Math.floor(ac.sampleRate * 0.065);
-        const crackBuf = ac.createBuffer(1, crackLen, ac.sampleRate);
-        const crackData = crackBuf.getChannelData(0);
-        for (let i = 0; i < crackLen; i++) {
-          const env = i < 40 ? i / 40 : Math.exp(-(i - 40) / (ac.sampleRate * 0.011));
-          crackData[i] = (Math.random() * 2 - 1) * env;
-        }
-        const crackSrc = ac.createBufferSource();
-        crackSrc.buffer = crackBuf;
-        const shaper = ac.createWaveShaper();
-        shaper.curve = makeSoftClipCurve(75);
-        const crackBp = ac.createBiquadFilter();
-        crackBp.type = 'bandpass';
-        crackBp.frequency.setValueAtTime(1850, blastAt);
-        crackBp.Q.setValueAtTime(0.65, blastAt);
-        const crackGain = ac.createGain();
-        crackGain.gain.setValueAtTime(1.3, blastAt);
-        crackSrc.connect(shaper);
-        shaper.connect(crackBp);
-        crackBp.connect(crackGain);
-        crackGain.connect(master);
-        crackSrc.start(blastAt);
-
-        // Layer 3: Muzzle blast chest boom (saturated low-mid burst + sub punch)
-        const boomLen = Math.floor(ac.sampleRate * 0.35);
-        const boomBuf = ac.createBuffer(1, boomLen, ac.sampleRate);
-        const boomData = boomBuf.getChannelData(0);
-        for (let i = 0; i < boomLen; i++) {
-          boomData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.052));
-        }
-        const boomSrc = ac.createBufferSource();
-        boomSrc.buffer = boomBuf;
-        const boomLp = ac.createBiquadFilter();
-        boomLp.type = 'lowpass';
-        boomLp.frequency.setValueAtTime(680, blastAt);
-        boomLp.frequency.exponentialRampToValueAtTime(110, blastAt + 0.28);
-        const boomGain = ac.createGain();
-        boomGain.gain.setValueAtTime(1.15, blastAt);
-        boomSrc.connect(boomLp);
-        boomLp.connect(boomGain);
-        boomGain.connect(master);
-        boomSrc.start(blastAt);
-
+        // Deep chest-rattling sub-bass shockwave thump
         const sub = ac.createOscillator();
-        const subGain = ac.createGain();
-        sub.type = 'triangle';
-        sub.frequency.setValueAtTime(175, blastAt);
-        sub.frequency.exponentialRampToValueAtTime(34, blastAt + 0.16);
-        subGain.gain.setValueAtTime(0.85, blastAt);
-        subGain.gain.exponentialRampToValueAtTime(0.001, blastAt + 0.22);
-        sub.connect(subGain);
-        subGain.connect(master);
-        sub.start(blastAt);
-        sub.stop(blastAt + 0.24);
+        const sg = ac.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(155, now);
+        sub.frequency.exponentialRampToValueAtTime(28, now + 0.24);
+        sg.gain.setValueAtTime(0.95, now);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        sub.connect(sg);
+        sg.connect(master);
+        sub.start(now);
+        sub.stop(now + 0.36);
 
-        // Layer 4: Indoor parlor wall reflection / reverberant echo tail
-        const tailLen = Math.floor(ac.sampleRate * 1.15);
-        const tailBuf = ac.createBuffer(1, tailLen, ac.sampleRate);
-        const tailData = tailBuf.getChannelData(0);
-        for (let i = 0; i < tailLen; i++) {
-          tailData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.28));
+        // Crisp initial supersonic muzzle crack
+        const snapLen = Math.floor(ac.sampleRate * 0.045);
+        const snapBuf = ac.createBuffer(1, snapLen, ac.sampleRate);
+        const sd = snapBuf.getChannelData(0);
+        for (let i = 0; i < snapLen; i++) {
+          sd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.008));
         }
-        [0.035, 0.095, 0.18].forEach((delay, idx) => {
-          const tap = ac.createBufferSource();
-          tap.buffer = tailBuf;
-          const lp = ac.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.setValueAtTime(1100 - idx * 280, blastAt + delay);
-          const g = ac.createGain();
-          g.gain.setValueAtTime(0.32 / (idx + 1), blastAt + delay);
-          g.gain.exponentialRampToValueAtTime(0.001, blastAt + delay + 0.95);
-          tap.connect(lp);
-          lp.connect(g);
-          g.connect(master);
-          tap.start(blastAt + delay);
-        });
+        const snapSrc = ac.createBufferSource();
+        snapSrc.buffer = snapBuf;
+        const snapHp = ac.createBiquadFilter();
+        snapHp.type = 'highpass';
+        snapHp.frequency.setValueAtTime(1600, now);
+        const snapG = ac.createGain();
+        snapG.gain.setValueAtTime(0.8, now);
+        snapSrc.connect(snapHp);
+        snapHp.connect(snapG);
+        snapG.connect(master);
+        snapSrc.start(now);
       } catch (_) {}
     }
 
@@ -910,6 +1002,11 @@
     }
 
     return {
+      loadFirearmBuffers,
+      playBulletLoad,
+      playCylinderSnap,
+      playRatchetTick,
+      playHammerCock,
       startAmbience,
       setAmbienceVolume,
       duckAmbience,
@@ -1005,12 +1102,21 @@
     modalTitle: document.getElementById('modal-title'),
     modalBody: document.getElementById('modal-body'),
     btnModalClose: document.getElementById('btn-modal-close'),
-    // Full-screen Execution Gun Overlay
+    // Full-screen Animated Revolver Execution Overlay
     execOverlay: document.getElementById('exec-overlay'),
-    execFlash: document.getElementById('exec-flash'),
     execBlackout: document.getElementById('exec-blackout'),
     execAimStage: document.getElementById('exec-aim-stage'),
+    execCameraRig: document.getElementById('exec-camera-rig'),
+    execStatusLine: document.getElementById('exec-status-line'),
+    execCylStage: document.getElementById('exec-cyl-stage'),
+    execCylRotor: document.getElementById('exec-cyl-rotor'),
+    execCylCaption: document.getElementById('exec-cyl-caption'),
+    execAimView: document.getElementById('exec-aim-view'),
     execGunWrap: document.getElementById('exec-gun-wrap'),
+    execTopHammer: document.getElementById('exec-top-hammer'),
+    execTopCylFlutes: document.getElementById('exec-top-cyl-flutes'),
+    execMuzzleBlast: document.getElementById('exec-muzzle-blast'),
+    execBarrelGlow: document.getElementById('exec-barrel-glow'),
     execCountdown: document.getElementById('exec-countdown-badge'),
     execControls: document.getElementById('exec-controls'),
     btnFireExec: document.getElementById('btn-fire-exec'),
@@ -1420,20 +1526,9 @@
     const galleryHtml = buildTeamGalleryHtml(player, game);
     const hasGallery = Boolean(galleryHtml);
 
-    const topBarHtml = `
-      <div class="play-card-top">
-        <span class="card-player-wrap">
-          <span class="mini-avatar">${renderAvatarHtml(player.name, player.color, player.photo, 'avatar-sm')}</span>
-          <span class="card-player-name" style="color: ${player.color}">${escapeHtml(player.name)}</span>
-        </span>
-        <span class="card-dot" aria-hidden="true"></span>
-      </div>
-    `;
-
     if (hasGallery) {
-      // Compact role header so team photos get maximum hero space!
+      // No player name inside card + compact header -> maximum hero space for team photos!
       return `
-        ${topBarHtml}
         <div class="role-header-compact">
           <div class="role-emblem-sm">${ROLE_EMBLEMS[player.role]}</div>
           <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
@@ -1444,7 +1539,6 @@
     }
 
     return `
-      ${topBarHtml}
       <div class="role-center-full">
         <div class="role-emblem">${ROLE_EMBLEMS[player.role]}</div>
         <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
@@ -1489,6 +1583,7 @@
 
     // Reset 3D card to back face (0deg) and KEEP front face completely empty until slide commits!
     els.flipCard.classList.remove('snap-back', 'flip-fast', 'flip-slow');
+    els.flipCard.style.transition = '';
     els.flipCard.style.transform = 'rotateY(0deg)';
     els.roleCard.className = 'flip-face flip-front play-card';
     els.roleCard.innerHTML = '';
@@ -1503,21 +1598,17 @@
   function handleSliderProgress(progress, snapping) {
     // Tilt the card up to 56deg as user slides — NEVER crossing 90deg and front face is empty!
     els.flipCard.classList.remove('flip-fast', 'flip-slow');
+    els.flipCard.style.transition = '';
     els.flipCard.classList.toggle('snap-back', Boolean(snapping));
     const tiltDeg = Math.round(progress * 56 * 10) / 10;
     els.flipCard.style.transform = `rotateY(${tiltDeg}deg)`;
   }
 
-  function finishFlipReveal(currentPlayer) {
+  function finishFlipReveal() {
     if (!state.game || state.screen !== 'reveal') return;
-    const { players, revealOrder, revealIndex } = state.game;
+    const { revealOrder, revealIndex } = state.game;
     const isLast = revealIndex >= revealOrder.length - 1;
-    if (isLast) {
-      els.btnNextPlayer.textContent = 'Ocultar y empezar el juego';
-    } else {
-      const nextPlayer = players[revealOrder[revealIndex + 1]];
-      els.btnNextPlayer.textContent = `Ocultar y pasar a ${nextPlayer.name}`;
-    }
+    els.btnNextPlayer.textContent = isLast ? 'Ocultar y empezar el juego' : 'Ocultar y pasar';
     els.btnNextPlayer.disabled = false;
     els.btnNextPlayer.classList.remove('hidden');
   }
@@ -1531,12 +1622,13 @@
     els.revealSliderWrap.classList.add('hidden');
 
     // Fascists (and 5-6p Hitler) have teammates to study -> fast flip (0.65s)
-    // Liberals & blind Hitler (7-10p) -> slow suspenseful multi-turn flip (3.1s) to camouflage read time!
+    // Liberals & blind Hitler (7-10p) -> random 3.0s–5.0s suspenseful multi-turn flip to camouflage read time!
     const hasAlliesToStudy =
       currentPlayer.role === 'fascist' ||
       (currentPlayer.role === 'hitler' && config.hitlerKnowsFascists);
 
     els.flipCard.classList.remove('snap-back', 'flip-fast', 'flip-slow');
+    els.flipCard.style.transition = '';
     void els.flipCard.offsetWidth;
 
     if (hasAlliesToStudy) {
@@ -1545,22 +1637,25 @@
       els.flipCard.classList.add('flip-fast');
       els.flipCard.style.transform = 'rotateY(180deg)';
 
-      const doneId = setTimeout(() => finishFlipReveal(currentPlayer), 620);
+      const doneId = setTimeout(() => finishFlipReveal(), 620);
       revealExtraTimers.push(doneId);
     } else {
-      // Start slow 1.5-turn spin (540deg) with front face initially blank so nothing peeks during spin 1
+      // Random duration between 3000ms and 5000ms
+      const slowDurationMs = 3000 + secureRandomInt(2001);
       els.flipCard.classList.add('flip-slow');
+      els.flipCard.style.transition = `transform ${slowDurationMs}ms cubic-bezier(0.16, 0.88, 0.22, 1)`;
       els.flipCard.style.transform = 'rotateY(540deg)';
 
       // Populate front content midway while card is facing away, before landing face-up at 540deg
+      const mountAt = Math.round(slowDurationMs * 0.37);
       const mountId = setTimeout(() => {
         if (!state.game || state.screen !== 'reveal') return;
         els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}`;
         els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, state.game);
-      }, 1150);
+      }, mountAt);
       revealExtraTimers.push(mountId);
 
-      const doneId = setTimeout(() => finishFlipReveal(currentPlayer), 3100);
+      const doneId = setTimeout(() => finishFlipReveal(), slowDurationMs);
       revealExtraTimers.push(doneId);
     }
   }
@@ -1924,9 +2019,11 @@
     });
   }
 
-  function openFullScreenGun(target) {
+  async function openFullScreenGun(target) {
     clearExecTimers();
     stopDiscussionTimer();
+    AudioEngine.stopSuspense(false, true);
+    AudioEngine.duckAmbience(true);
     state.execTarget = target;
     state.execFiring = false;
 
@@ -1934,15 +2031,70 @@
     els.execAimStage.classList.remove('hidden');
     els.execResultStage.classList.add('hidden');
     els.execBlackout.classList.add('hidden');
-    els.execControls.classList.remove('hidden');
+    els.execControls.classList.add('hidden');
     els.execFiringNote.classList.add('hidden');
     els.execCountdown.classList.add('hidden');
-    els.execCountdown.classList.remove('fakeout', 'tick-pop');
-    els.execGunWrap.classList.remove('tense', 'tremor', 'recoil');
-    els.execFlash.classList.remove('bang');
+    els.execCountdown.classList.remove('tick-pop');
+    els.execCameraRig.classList.remove('exec-blur-1', 'exec-blur-2', 'exec-blur-3', 'exec-shake-soft', 'exec-shake-hard', 'exec-snap-clear');
+    els.execGunWrap.classList.remove('tense', 'recoil');
+    els.execTopHammer.classList.remove('cocked');
+    els.execTopCylFlutes.style.transform = 'translateX(0px)';
+    els.execMuzzleBlast.classList.remove('fire');
+    els.execBarrelGlow.classList.remove('fire');
+
+    // Reset cylinder loader stage
+    els.execCylStage.classList.add('visible');
+    els.execCylStage.classList.remove('locking');
+    els.execAimView.classList.remove('visible');
+    els.execCylRotor.style.transition = 'none';
+    els.execCylRotor.style.transform = 'rotate(0deg)';
+    els.execCylStage.querySelectorAll('.exec-chamber-bullet').forEach((b) => b.classList.remove('loaded'));
+    els.execStatusLine.textContent = 'CARGANDO REVÓLVER...';
+    els.execCylCaption.textContent = 'CARGANDO 6 BALAS';
 
     els.execOverlay.classList.remove('hidden');
-    AudioEngine.setSuspensePace(900);
+
+    await AudioEngine.loadFirearmBuffers();
+    if (!state.execTarget) return;
+
+    // Phase 1: Load 6 real brass rounds -> snap shut -> spin cylinder -> aim straight up!
+    const bullets = Array.from(els.execCylStage.querySelectorAll('.exec-chamber-bullet'));
+    bullets.forEach((b, idx) => {
+      const id = setTimeout(() => {
+        b.classList.add('loaded');
+        AudioEngine.playBulletLoad(idx);
+        els.execCylRotor.style.transition = 'transform 0.14s ease-out';
+        els.execCylRotor.style.transform = `rotate(${(idx + 1) * 10}deg)`;
+        els.execCylCaption.textContent = `BALA ${idx + 1} / 6`;
+      }, 150 + idx * 215);
+      state.execStepTimers.push(id);
+    });
+
+    state.execStepTimers.push(setTimeout(() => {
+      els.execCylStage.classList.add('locking');
+      els.execCylCaption.textContent = 'CERRANDO TAMBOR';
+      AudioEngine.playCylinderSnap();
+    }, 1580));
+
+    state.execStepTimers.push(setTimeout(() => {
+      els.execCylCaption.textContent = 'GIRANDO TAMBOR';
+      els.execCylRotor.style.transition = 'transform 1.0s cubic-bezier(0.14, 0.85, 0.25, 1)';
+      els.execCylRotor.style.transform = 'rotate(780deg)';
+      const clickOffsets = [0, 58, 122, 195, 278, 375, 490, 625, 780];
+      clickOffsets.forEach((off, i) => {
+        state.execStepTimers.push(setTimeout(() => {
+          AudioEngine.playRatchetTick(0.45 - i * 0.02, 1.85 - i * 0.07);
+        }, off));
+      });
+    }, 1880));
+
+    state.execStepTimers.push(setTimeout(() => {
+      els.execCylStage.classList.remove('visible');
+      els.execAimView.classList.add('visible');
+      els.execStatusLine.textContent = 'APUNTA EN LÍNEA RECTA AL OBJETIVO';
+      els.execControls.classList.remove('hidden');
+      AudioEngine.startSuspense(860);
+    }, 3000));
   }
 
   function startExecutionCountdown() {
@@ -1953,37 +2105,58 @@
     els.execControls.classList.add('hidden');
     els.execFiringNote.classList.remove('hidden');
     els.execGunWrap.classList.add('tense');
+    els.execStatusLine.textContent = 'NO MUEVAS EL TELÉFONO...';
 
     clearExecTimers();
 
-    // 5 seconds countdown + extra unpredictable fakeout suspense beat (1.6s–2.5s) before firing!
-    const fakeoutExtraMs = 1600 + secureRandomInt(900);
+    // Clean 5 -> 4 -> 3 -> 2 -> 1 (NO "...") + progressive subtle blur/tremor + silent hold before shot!
     const schedule = [
-      { at: 0,    text: '5',   pace: 820, fakeout: false, tremor: false },
-      { at: 1000, text: '4',   pace: 680, fakeout: false, tremor: false },
-      { at: 2000, text: '3',   pace: 540, fakeout: false, tremor: false },
-      { at: 3000, text: '2',   pace: 410, fakeout: false, tremor: false },
-      { at: 4100, text: '1',   pace: 310, fakeout: false, tremor: true  },
-      { at: 5300, text: '...', pace: 230, fakeout: true,  tremor: true  }
+      { at: 0,    text: '5', pace: 740, lvl: 0.20, tickCyl: true,  cock: false, blur: '',            shake: '' },
+      { at: 1000, text: '4', pace: 600, lvl: 0.40, tickCyl: true,  cock: false, blur: '',            shake: '' },
+      { at: 2000, text: '3', pace: 460, lvl: 0.62, tickCyl: true,  cock: false, blur: 'exec-blur-1', shake: 'exec-shake-soft' },
+      { at: 3000, text: '2', pace: 340, lvl: 0.82, tickCyl: true,  cock: false, blur: 'exec-blur-2', shake: 'exec-shake-soft' },
+      { at: 4100, text: '1', pace: 245, lvl: 1.00, tickCyl: false, cock: true,  blur: 'exec-blur-3', shake: 'exec-shake-hard' }
     ];
 
-    schedule.forEach((step) => {
+    schedule.forEach((step, idx) => {
       const id = setTimeout(() => {
         els.execCountdown.textContent = step.text;
         els.execCountdown.classList.remove('hidden', 'tick-pop');
         void els.execCountdown.offsetWidth;
-        if (!step.fakeout) els.execCountdown.classList.add('tick-pop');
-        els.execCountdown.classList.toggle('fakeout', step.fakeout);
-        els.execGunWrap.classList.toggle('tremor', step.tremor);
-        AudioEngine.setSuspensePace(step.pace);
-        triggerHaptic(step.fakeout ? [20, 40, 20] : 18);
+        els.execCountdown.classList.add('tick-pop');
+
+        AudioEngine.setSuspensePace(step.pace, step.lvl);
+
+        els.execCameraRig.classList.remove('exec-blur-1', 'exec-blur-2', 'exec-blur-3', 'exec-shake-soft', 'exec-shake-hard');
+        if (step.blur) els.execCameraRig.classList.add(step.blur);
+        if (step.shake) els.execCameraRig.classList.add(step.shake);
+
+        if (step.tickCyl) {
+          AudioEngine.playRatchetTick(0.45, 1.45 + idx * 0.08);
+          els.execTopCylFlutes.style.transform = `translateX(${idx % 2 === 0 ? 4 : -4}px)`;
+        }
+        if (step.cock) {
+          els.execTopHammer.classList.add('cocked');
+          AudioEngine.playHammerCock();
+          els.execStatusLine.textContent = 'MARTILLO MONTADO';
+        }
+        triggerHaptic(step.cock ? [22, 30, 22] : 16);
       }, step.at);
       state.execStepTimers.push(id);
     });
 
-    const fireAt = 5300 + fakeoutExtraMs;
-    const fireId = setTimeout(fireExecution, fireAt);
-    state.execStepTimers.push(fireId);
+    // Unpredictable silent hold after "1" -> abrupt dead silence -> BANG!
+    const extraHoldMs = 1050 + secureRandomInt(650);
+    const silenceAt = 4100 + extraHoldMs;
+
+    state.execStepTimers.push(setTimeout(() => {
+      AudioEngine.stopSuspense(false, true);
+      els.execCountdown.classList.add('hidden');
+      els.execStatusLine.textContent = '';
+    }, silenceAt));
+
+    const fireAt = silenceAt + 420;
+    state.execStepTimers.push(setTimeout(fireExecution, fireAt));
   }
 
   function fireExecution() {
@@ -1991,26 +2164,31 @@
     if (!target) return;
 
     target.alive = false;
-    AudioEngine.stopSuspense(false);
+    AudioEngine.stopSuspense(false, true);
     AudioEngine.playGunshot();
-    triggerHaptic([45, 30, 90]);
+    triggerHaptic([45, 30, 95]);
 
-    // Recoil kick + muzzle flash
-    els.execGunWrap.classList.remove('tremor');
+    // Razor-sharp focus right on the directional muzzle blast + recoil kick!
+    els.execCameraRig.classList.remove('exec-blur-1', 'exec-blur-2', 'exec-blur-3', 'exec-shake-soft', 'exec-shake-hard');
+    els.execCameraRig.classList.add('exec-snap-clear');
+    els.execTopHammer.classList.remove('cocked');
     els.execGunWrap.classList.add('recoil');
-    els.execFlash.classList.remove('bang');
-    void els.execFlash.offsetWidth;
-    els.execFlash.classList.add('bang');
 
-    // Pitch-black blackout screen BEFORE revealing result for maximum suspense
+    els.execMuzzleBlast.classList.remove('fire');
+    els.execBarrelGlow.classList.remove('fire');
+    void els.execMuzzleBlast.offsetWidth;
+    els.execMuzzleBlast.classList.add('fire');
+    els.execBarrelGlow.classList.add('fire');
+
+    // ALWAYS pitch-black blackout immediately after the directional muzzle blast!
     const blackId = setTimeout(() => {
       els.execBlackout.classList.remove('hidden');
       els.execAimStage.classList.add('hidden');
       els.execOverlay.classList.remove('counting');
-    }, 240);
+    }, 235);
     state.execStepTimers.push(blackId);
 
-    // Reveal outcome after 1.5s of total blackness
+    // Extra suspenseful blackout (~2.25s of total darkness while gunshot reverb fades) before reveal!
     const revealId = setTimeout(() => {
       els.execBlackout.classList.add('hidden');
       els.execResultStage.classList.remove('hidden');
@@ -2055,7 +2233,7 @@
       }
 
       renderTableDashboard();
-    }, 1760);
+    }, 2485);
     state.execStepTimers.push(revealId);
   }
 
