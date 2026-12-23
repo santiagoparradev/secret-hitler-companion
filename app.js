@@ -95,6 +95,9 @@
     screen: 'home',
     playerNames: [],
     playerColors: {}, // { [lowerName]: '#hex' }
+    playerPhotos: {}, // { [lowerName]: 'data:image/jpeg;base64,...' }
+    pendingPhoto: null,
+    photoEditTarget: null, // existing player name when editing photo from list
     roleHistory: {},  // { [lowerName]: { lastRole, roleStreak, lastTeam, teamStreak } }
     ambienceTheme: 'rain', // 'off' | 'rain' | 'parlor'
     ambienceVolume: 0.9,   // Default 90%
@@ -123,6 +126,9 @@
       if (parsed.playerColors && typeof parsed.playerColors === 'object') {
         state.playerColors = parsed.playerColors;
       }
+      if (parsed.playerPhotos && typeof parsed.playerPhotos === 'object') {
+        state.playerPhotos = parsed.playerPhotos;
+      }
       if (parsed.roleHistory && typeof parsed.roleHistory === 'object') {
         state.roleHistory = parsed.roleHistory;
       }
@@ -142,11 +148,60 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         playerNames: state.playerNames,
         playerColors: state.playerColors,
+        playerPhotos: state.playerPhotos,
         roleHistory: state.roleHistory,
         ambienceTheme: state.ambienceTheme,
         ambienceVolume: state.ambienceVolume
       }));
-    } catch (_) {}
+    } catch (_) {
+      // If storage quota is exceeded, save without photos so core prefs never fail
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          playerNames: state.playerNames,
+          playerColors: state.playerColors,
+          roleHistory: state.roleHistory,
+          ambienceTheme: state.ambienceTheme,
+          ambienceVolume: state.ambienceVolume
+        }));
+      } catch (_) {}
+    }
+  }
+
+  function getPlayerPhoto(name) {
+    return state.playerPhotos[name.toLowerCase()] || null;
+  }
+
+  function renderAvatarHtml(name, color, photo, sizeClass = 'avatar-sm') {
+    const initial = escapeHtml((name || '?').trim().charAt(0).toUpperCase() || '?');
+    const inner = photo
+      ? `<img src="${photo}" alt="${escapeHtml(name)}" />`
+      : `<span>${initial}</span>`;
+    return `<span class="avatar-circle ${sizeClass}" style="--player-color: ${color}">${inner}</span>`;
+  }
+
+  function compressPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read_failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('img_failed'));
+        img.onload = () => {
+          const size = 180;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   function ensurePlayerColor(name) {
@@ -870,6 +925,11 @@
     btnStartSetup: document.getElementById('btn-start-setup'),
     // Setup
     formAddPlayer: document.getElementById('form-add-player'),
+    btnTakePhoto: document.getElementById('btn-take-photo'),
+    cameraBtnIcon: document.getElementById('camera-btn-icon'),
+    cameraBtnPreview: document.getElementById('camera-btn-preview'),
+    inputPlayerPhoto: document.getElementById('input-player-photo'),
+    photoHintLine: document.getElementById('photo-hint-line'),
     inputPlayerName: document.getElementById('input-player-name'),
     setupError: document.getElementById('setup-error'),
     summaryCount: document.getElementById('summary-count'),
@@ -884,12 +944,13 @@
     revealCounter: document.getElementById('reveal-counter'),
     revealPips: document.getElementById('reveal-pips'),
     revealSealed: document.getElementById('reveal-sealed'),
+    sealedPlayerAvatar: document.getElementById('sealed-player-avatar'),
     sealedPlayerName: document.getElementById('sealed-player-name'),
     roleSlider: document.getElementById('role-slider'),
     revealLoading: document.getElementById('reveal-loading'),
     revealOpen: document.getElementById('reveal-open'),
     roleCard: document.getElementById('role-card'),
-    openPlayerDot: document.getElementById('open-player-dot'),
+    openPlayerAvatar: document.getElementById('open-player-avatar'),
     openPlayerName: document.getElementById('open-player-name'),
     roleEmblem: document.getElementById('role-emblem'),
     roleTitle: document.getElementById('role-title'),
@@ -898,6 +959,7 @@
     btnNextPlayer: document.getElementById('btn-next-player'),
     // Table
     presHero: document.getElementById('pres-hero'),
+    tablePresAvatar: document.getElementById('table-pres-avatar'),
     tableFirstPres: document.getElementById('table-first-pres'),
     btnRerollPres: document.getElementById('btn-reroll-pres'),
     gameoverHero: document.getElementById('gameover-hero'),
@@ -983,9 +1045,13 @@
     AudioEngine.stopAmbience();
     state.playerNames = [];
     state.playerColors = {};
+    state.playerPhotos = {};
+    state.pendingPhoto = null;
+    state.photoEditTarget = null;
     state.roleHistory = {};
     state.game = null;
     savePrefs();
+    updatePendingPhotoUI();
     showSetupError('');
     showScreen('setup');
   }
@@ -1127,6 +1193,14 @@
     els.setupError.classList.toggle('hidden', !msg);
   }
 
+  function updatePendingPhotoUI() {
+    const hasPhoto = Boolean(state.pendingPhoto);
+    els.btnTakePhoto.classList.toggle('has-photo', hasPhoto);
+    els.cameraBtnIcon.classList.toggle('hidden', hasPhoto);
+    els.cameraBtnPreview.classList.toggle('hidden', !hasPhoto);
+    els.cameraBtnPreview.src = hasPhoto ? state.pendingPhoto : '';
+  }
+
   function addPlayer(rawName) {
     const name = rawName.trim().replace(/\s+/g, ' ');
     if (!name) return showSetupError('Escribe un nombre.');
@@ -1138,13 +1212,21 @@
     showSetupError('');
     state.playerNames.push(name);
     ensurePlayerColor(name);
+    if (state.pendingPhoto) {
+      state.playerPhotos[name.toLowerCase()] = state.pendingPhoto;
+      state.pendingPhoto = null;
+      updatePendingPhotoUI();
+    }
     savePrefs();
     els.inputPlayerName.value = '';
     renderSetup();
   }
 
   function removePlayer(idx) {
-    state.playerNames.splice(idx, 1);
+    const removed = state.playerNames.splice(idx, 1)[0];
+    if (removed) {
+      delete state.playerPhotos[removed.toLowerCase()];
+    }
     savePrefs();
     showSetupError('');
     renderSetup();
@@ -1159,6 +1241,7 @@
     els.btnDealRoles.disabled = !valid;
     els.btnClearPlayers.classList.toggle('hidden', count === 0);
     els.formAddPlayer.classList.toggle('hidden', count >= 10);
+    els.photoHintLine.classList.toggle('hidden', count >= 10);
 
     if (cfg) {
       els.countLiberals.textContent = `${cfg.liberals} L`;
@@ -1180,9 +1263,12 @@
     } else {
       els.playerList.innerHTML = state.playerNames.map((name, idx) => {
         const color = getPlayerColor(name);
+        const photo = getPlayerPhoto(name);
         return `
           <li class="player-item" style="--player-color: ${color}">
-            <span class="player-dot" style="background: ${color}"></span>
+            <button class="avatar-btn" type="button" data-photo-idx="${idx}" aria-label="Cambiar foto de ${escapeHtml(name)}">
+              ${renderAvatarHtml(name, color, photo, 'avatar-md')}
+            </button>
             <span class="player-item-name">${escapeHtml(name)}</span>
             <button class="row-btn" type="button" data-remove="${idx}" aria-label="Eliminar">✕</button>
           </li>
@@ -1208,6 +1294,7 @@
         id: idx,
         name,
         color: getPlayerColor(name),
+        photo: getPlayerPhoto(name),
         role,
         party: role === 'liberal' ? 'liberal' : 'fascist',
         alive: true,
@@ -1265,7 +1352,10 @@
       if (hitlerPlayer) {
         rows.push(`
           <div class="ally-row row-hitler">
-            <span class="ally-name">${escapeHtml(hitlerPlayer.name)}</span>
+            <span class="ally-person">
+              ${renderAvatarHtml(hitlerPlayer.name, hitlerPlayer.color, hitlerPlayer.photo, 'avatar-ally')}
+              <span class="ally-name">${escapeHtml(hitlerPlayer.name)}</span>
+            </span>
             <span class="ally-tag tag-h">HITLER</span>
           </div>
         `);
@@ -1273,7 +1363,10 @@
       otherFascists.forEach((ally) => {
         rows.push(`
           <div class="ally-row row-fascist">
-            <span class="ally-name">${escapeHtml(ally.name)}</span>
+            <span class="ally-person">
+              ${renderAvatarHtml(ally.name, ally.color, ally.photo, 'avatar-ally')}
+              <span class="ally-name">${escapeHtml(ally.name)}</span>
+            </span>
           </div>
         `);
       });
@@ -1281,7 +1374,10 @@
       otherFascists.forEach((ally) => {
         rows.push(`
           <div class="ally-row row-fascist">
-            <span class="ally-name">${escapeHtml(ally.name)}</span>
+            <span class="ally-person">
+              ${renderAvatarHtml(ally.name, ally.color, ally.photo, 'avatar-ally')}
+              <span class="ally-name">${escapeHtml(ally.name)}</span>
+            </span>
           </div>
         `);
       });
@@ -1313,6 +1409,13 @@
     els.revealOpen.classList.add('hidden');
     els.sealedPlayerName.textContent = currentPlayer.name;
     els.sealedPlayerName.style.color = currentPlayer.color;
+    if (currentPlayer.photo) {
+      els.sealedPlayerAvatar.innerHTML = renderAvatarHtml(currentPlayer.name, currentPlayer.color, currentPlayer.photo, 'avatar-lg');
+      els.sealedPlayerAvatar.classList.remove('hidden');
+    } else {
+      els.sealedPlayerAvatar.innerHTML = '';
+      els.sealedPlayerAvatar.classList.add('hidden');
+    }
 
     if (mainRoleSlider) mainRoleSlider.reset(false);
   }
@@ -1325,7 +1428,7 @@
     els.revealOpen.classList.remove('hidden');
 
     els.roleCard.className = `play-card card-${currentPlayer.role}`;
-    els.openPlayerDot.style.background = currentPlayer.color;
+    els.openPlayerAvatar.innerHTML = renderAvatarHtml(currentPlayer.name, currentPlayer.color, currentPlayer.photo, 'avatar-sm');
     els.openPlayerName.textContent = currentPlayer.name;
     els.openPlayerName.style.color = currentPlayer.color;
     els.roleEmblem.innerHTML = ROLE_EMBLEMS[currentPlayer.role];
@@ -1400,6 +1503,13 @@
     } else {
       els.tableFirstPres.textContent = firstPres.name;
       els.tableFirstPres.style.color = firstPres.color;
+      if (firstPres.photo) {
+        els.tablePresAvatar.innerHTML = renderAvatarHtml(firstPres.name, firstPres.color, firstPres.photo, 'avatar-lg');
+        els.tablePresAvatar.classList.remove('hidden');
+      } else {
+        els.tablePresAvatar.innerHTML = '';
+        els.tablePresAvatar.classList.add('hidden');
+      }
     }
 
     els.tableMetaBar.innerHTML = `
@@ -1594,7 +1704,7 @@
       return `
         <button class="picker-btn" type="button" data-inv-target="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
           <span class="picker-name-wrap">
-            <span class="player-dot" style="background: ${p.color}"></span>
+            ${renderAvatarHtml(p.name, p.color, p.photo, 'avatar-md')}
             <span>${escapeHtml(p.name)}</span>
           </span>
           <small>${tag}</small>
@@ -1619,9 +1729,14 @@
         const target = state.game.players.find((p) => p.id === id);
         if (!target) return;
 
+        const invAvatar = target.photo
+          ? `<div class="inv-avatar-wrap">${renderAvatarHtml(target.name, target.color, target.photo, 'avatar-lg')}</div>`
+          : '';
+
         openModal('Investigar jugador', `
           <div class="pass-banner">
             <span class="pass-label">SOLO PRESIDENTE • INVESTIGANDO A</span>
+            ${invAvatar}
             <h2 class="pass-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
           </div>
           ${makeSliderMarkup('DESLIZA PARA VER')}
@@ -1638,6 +1753,7 @@
 
           openModal('Investigar jugador', `
             <div class="result-banner ${resClass}">
+              ${invAvatar}
               <span class="inv-target-name" style="color: ${target.color}">${escapeHtml(target.name)}</span>
               <h4>${title}</h4>
               <p>${note}</p>
@@ -1667,7 +1783,7 @@
       return `
         <button class="picker-btn" type="button" data-exec-target="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
           <span class="picker-name-wrap">
-            <span class="player-dot" style="background: ${p.color}"></span>
+            ${renderAvatarHtml(p.name, p.color, p.photo, 'avatar-md')}
             <span>${escapeHtml(p.name)}</span>
           </span>
           <small>${disabled ? 'Muerto' : '›'}</small>
@@ -1790,6 +1906,10 @@
       els.execBlackout.classList.add('hidden');
       els.execResultStage.classList.remove('hidden');
 
+      const deadPhotoHtml = target.photo
+        ? `<div class="exec-dead-avatar">${renderAvatarHtml(target.name, target.color, target.photo, 'avatar-xl')}</div>`
+        : '';
+
       if (target.role === 'hitler') {
         state.game.gameOver = true;
         state.game.eliminatedHitlerName = target.name;
@@ -1807,7 +1927,7 @@
           <div class="victory-particles" aria-hidden="true">${particles}</div>
           <div class="victory-halo" aria-hidden="true"></div>
           <div class="victory-content">
-            <div class="victory-dove-wrap">${ROLE_EMBLEMS.liberal}</div>
+            ${deadPhotoHtml || `<div class="victory-dove-wrap">${ROLE_EMBLEMS.liberal}</div>`}
             <span class="victory-eyebrow">ERA HITLER</span>
             <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
             <div class="victory-rule-line"></div>
@@ -1818,6 +1938,7 @@
         els.execOverlay.classList.remove('full-liberal-win');
         els.execResultCard.className = 'exec-result-card';
         els.execResultCard.innerHTML = `
+          ${deadPhotoHtml}
           <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
           <div class="exec-dead-status">HA MUERTO</div>
           <p>Queda fuera de la partida (no puede hablar, votar ni postularse). Continúa el juego.</p>
@@ -2066,6 +2187,32 @@
     });
 
     // Setup
+    els.btnTakePhoto.addEventListener('click', () => {
+      state.photoEditTarget = null;
+      els.inputPlayerPhoto.value = '';
+      els.inputPlayerPhoto.click();
+    });
+
+    els.inputPlayerPhoto.addEventListener('change', async () => {
+      const file = els.inputPlayerPhoto.files && els.inputPlayerPhoto.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressPhotoFile(file);
+        if (state.photoEditTarget) {
+          state.playerPhotos[state.photoEditTarget.toLowerCase()] = dataUrl;
+          state.photoEditTarget = null;
+          savePrefs();
+          renderSetup();
+        } else {
+          state.pendingPhoto = dataUrl;
+          updatePendingPhotoUI();
+        }
+      } catch (_) {
+        showSetupError('No se pudo procesar la foto.');
+      }
+      els.inputPlayerPhoto.value = '';
+    });
+
     els.formAddPlayer.addEventListener('submit', (e) => {
       e.preventDefault();
       addPlayer(els.inputPlayerName.value);
@@ -2073,6 +2220,17 @@
     });
 
     els.playerList.addEventListener('click', (e) => {
+      const photoBtn = e.target.closest('button[data-photo-idx]');
+      if (photoBtn) {
+        const idx = Number(photoBtn.getAttribute('data-photo-idx'));
+        const targetName = state.playerNames[idx];
+        if (targetName) {
+          state.photoEditTarget = targetName;
+          els.inputPlayerPhoto.value = '';
+          els.inputPlayerPhoto.click();
+        }
+        return;
+      }
       const btn = e.target.closest('button[data-remove]');
       if (!btn) return;
       removePlayer(Number(btn.getAttribute('data-remove')));
@@ -2080,7 +2238,13 @@
 
     els.btnClearPlayers.addEventListener('click', () => {
       state.playerNames = [];
+      state.playerColors = {};
+      state.playerPhotos = {};
+      state.pendingPhoto = null;
+      state.photoEditTarget = null;
+      state.roleHistory = {};
       savePrefs();
+      updatePendingPhotoUI();
       showSetupError('');
       renderSetup();
     });

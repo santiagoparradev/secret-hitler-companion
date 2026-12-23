@@ -104,6 +104,14 @@
       </div>
 
       <form id="form-add-player" class="add-player-bar" autocomplete="off">
+        <button id="btn-take-photo" class="photo-capture-btn" type="button" aria-label="Tomar selfie opcional" title="Selfie opcional">
+          <svg id="camera-btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <img id="camera-btn-preview" class="camera-preview-img hidden" alt="Selfie" />
+        </button>
+        <input id="input-player-photo" type="file" accept="image/*" capture="user" class="hidden" />
         <input
           id="input-player-name"
           type="text"
@@ -113,6 +121,7 @@
         />
         <button class="btn btn-primary btn-add" type="submit">+</button>
       </form>
+      <p class="photo-hint-line" id="photo-hint-line">Foto opcional — toca la cámara o el avatar en la lista</p>
       <p id="setup-error" class="inline-error hidden"></p>
 
       <div class="roster-section">
@@ -151,6 +160,7 @@
       <div id="reveal-sealed" class="reveal-stage">
         <div class="pass-banner">
           <span class="pass-label">TURNO DE</span>
+          <div id="sealed-player-avatar" class="pass-avatar hidden"></div>
           <h2 id="sealed-player-name" class="pass-name">PLAYER</h2>
         </div>
 
@@ -206,7 +216,7 @@
         <div id="role-card" class="play-card card-liberal">
           <div class="play-card-top">
             <span class="card-player-wrap">
-              <span id="open-player-dot" class="player-dot"></span>
+              <span id="open-player-avatar" class="mini-avatar"></span>
               <span id="open-player-name" class="card-player-name">PLAYER</span>
             </span>
             <span class="card-dot" aria-hidden="true"></span>
@@ -233,6 +243,7 @@
       <!-- Starting President Banner (hidden when game is over) -->
       <div id="pres-hero" class="pres-hero">
         <span class="eyebrow">PRIMER PRESIDENTE</span>
+        <div id="table-pres-avatar" class="pres-avatar hidden"></div>
         <h2 id="table-first-pres" class="pres-hero-name">PLAYER</h2>
         <button id="btn-reroll-pres" class="mini-btn" type="button">Cambiar</button>
       </div>
