@@ -559,8 +559,8 @@
     }
 
     function getMoodMultiplier() {
-      if (ambienceMood === 'setup') return 0.72;
-      if (ambienceMood === 'reveal') return 0.88;
+      if (ambienceMood === 'setup') return 0.68;
+      if (ambienceMood === 'reveal') return 0.92;
       return 1.0;
     }
 
@@ -568,24 +568,29 @@
       if (!ambienceNodes || !ctx || !ambienceNodes.toneFilter) return;
       const now = ctx.currentTime;
       let freq = 520;
-      if (activeAmbienceTheme === 'rain') {
-        freq = ambienceMood === 'setup' ? 350 : (ambienceMood === 'reveal' ? 460 : 560);
-      } else if (activeAmbienceTheme === 'parlor') {
-        freq = ambienceMood === 'setup' ? 180 : (ambienceMood === 'reveal' ? 245 : 290);
+      if (activeAmbienceTheme.startsWith('reveal:')) {
+        freq = 360;
+      } else if (activeAmbienceTheme.startsWith('rain:')) {
+        freq = ambienceMood === 'setup' ? 350 : 560;
+      } else if (activeAmbienceTheme.startsWith('parlor:')) {
+        freq = ambienceMood === 'setup' ? 185 : 290;
       }
       try {
         ambienceNodes.toneFilter.frequency.setTargetAtTime(freq, now, 0.5);
       } catch (_) {}
     }
 
-    // Subtle background ambience (very soft, shifts gently between setup, reveal, and table)
+    // Distinct background ambience:
+    // - Role Reveal phase ('reveal'): mysterious secret-dossier noir pad + gentle breathing pulse
+    // - Live Game phase ('table'/'president'): user-selected Rain or Parlor ambience
     function startAmbience(theme, volume = state.ambienceVolume, mood = ambienceMood) {
       ambienceMood = mood;
       if (theme === 'off') {
         stopAmbience();
         return;
       }
-      if (ambienceNodes && activeAmbienceTheme === theme) {
+      const modeKey = mood === 'reveal' ? `reveal:${theme}` : `${theme}:game`;
+      if (ambienceNodes && activeAmbienceTheme === modeKey) {
         applyAmbienceMoodFilter();
         setAmbienceVolume(volume);
         return;
@@ -599,13 +604,63 @@
         const master = ac.createGain();
         const targetGain = ambienceDucked ? 0.0001 : Math.max(0.006, volume * 0.20 * getMoodMultiplier());
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(targetGain, now + 1.1);
+        master.gain.linearRampToValueAtTime(targetGain, now + 0.95);
         master.connect(ac.destination);
 
         const sources = [];
         let toneFilter = null;
 
-        if (theme === 'rain') {
+        if (mood === 'reveal') {
+          // Dedicated Role-Reveal Ambience: hushed mysterious minor-chord briefing pad + soft air texture
+          const airSrc = ac.createBufferSource();
+          airSrc.buffer = createBrownNoiseBuffer(ac, 4);
+          airSrc.loop = true;
+
+          const airBp = ac.createBiquadFilter();
+          airBp.type = 'bandpass';
+          airBp.frequency.setValueAtTime(360, now);
+          airBp.Q.setValueAtTime(0.9, now);
+          toneFilter = airBp;
+
+          const airGain = ac.createGain();
+          airGain.gain.setValueAtTime(0.24, now);
+          airSrc.connect(airBp);
+          airBp.connect(airGain);
+          airGain.connect(master);
+          airSrc.start(now);
+          sources.push(airSrc);
+
+          // Slow breathing LFO modulating a warm dark D-minor intrigue pad (D3, F3, A3)
+          const padGain = ac.createGain();
+          padGain.gain.setValueAtTime(0.18, now);
+          const padFilter = ac.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.setValueAtTime(340, now);
+          padFilter.connect(padGain);
+          padGain.connect(master);
+
+          const lfo = ac.createOscillator();
+          const lfoDepth = ac.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(0.22, now); // slow ~4.5s breath
+          lfoDepth.gain.setValueAtTime(0.055, now);
+          lfo.connect(lfoDepth);
+          lfoDepth.connect(padGain.gain);
+          lfo.start(now);
+          sources.push(lfo);
+
+          [146.83, 174.61, 220.0].forEach((freq, idx) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(idx === 0 ? 0.42 : (idx === 1 ? 0.24 : 0.26), now);
+            osc.connect(g);
+            g.connect(padFilter);
+            osc.start(now);
+            sources.push(osc);
+          });
+        } else if (theme === 'rain') {
           const src = ac.createBufferSource();
           src.buffer = createBrownNoiseBuffer(ac, 5);
           src.loop = true;
@@ -661,7 +716,7 @@
         }
 
         ambienceNodes = { master, sources, toneFilter };
-        activeAmbienceTheme = theme;
+        activeAmbienceTheme = modeKey;
         applyAmbienceMoodFilter();
       } catch (_) {}
     }
@@ -1067,136 +1122,127 @@
       } catch (_) {}
     }
 
-    // Interactive Slide-Charging Sound (pitch & gain track slider progress forward/backward)
-    let chargeNodes = null;
+    // Tactile Mechanical Click Detents on Slide Drag (forward = rising clicks, backward = softer falling clicks)
+    let lastSlideDetent = 0;
 
-    function updateSlideCharge(progress) {
-      const p = Math.max(0, Math.min(1, progress));
-      if (p <= 0.025) {
-        stopSlideCharge();
-        return;
-      }
+    function playMechanicalClick(freq = 1600, vol = 0.22) {
       try {
         const ac = getCtx();
         if (!ac) return;
         const now = ac.currentTime;
 
-        if (!chargeNodes) {
-          const master = ac.createGain();
-          master.gain.setValueAtTime(0.0001, now);
-          master.connect(ac.destination);
-
-          const filter = ac.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(280, now);
-          filter.Q.setValueAtTime(3.6, now);
-          filter.connect(master);
-
-          const osc1 = ac.createOscillator();
-          const osc2 = ac.createOscillator();
-          osc1.type = 'triangle';
-          osc2.type = 'sine';
-          osc1.frequency.setValueAtTime(135, now);
-          osc2.frequency.setValueAtTime(270, now);
-
-          const g2 = ac.createGain();
-          g2.gain.setValueAtTime(0.45, now);
-
-          osc1.connect(filter);
-          osc2.connect(g2);
-          g2.connect(filter);
-
-          osc1.start(now);
-          osc2.start(now);
-
-          chargeNodes = { master, filter, osc1, osc2 };
+        // Short crisp percussive click transient
+        const len = Math.floor(ac.sampleRate * 0.018);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.0028));
         }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
 
-        const targetGain = 0.015 + Math.pow(p, 1.35) * 0.21;
-        const baseFreq = 130 + p * 215;
-        const cutoff = 280 + Math.pow(p, 1.4) * 1850;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(freq, now);
+        bp.Q.setValueAtTime(2.6, now);
 
-        chargeNodes.master.gain.setTargetAtTime(targetGain, now, 0.045);
-        chargeNodes.osc1.frequency.setTargetAtTime(baseFreq, now, 0.045);
-        chargeNodes.osc2.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.045);
-        chargeNodes.filter.frequency.setTargetAtTime(cutoff, now, 0.05);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(vol, now);
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+
+        // Subtle wooden/metallic body knock
+        const knock = ac.createOscillator();
+        const kg = ac.createGain();
+        knock.type = 'triangle';
+        knock.frequency.setValueAtTime(freq * 0.28, now);
+        knock.frequency.exponentialRampToValueAtTime(110, now + 0.022);
+        kg.gain.setValueAtTime(vol * 0.45, now);
+        kg.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        knock.connect(kg);
+        kg.connect(ac.destination);
+        knock.start(now);
+        knock.stop(now + 0.028);
       } catch (_) {}
+    }
+
+    function updateSlideCharge(progress) {
+      const p = Math.max(0, Math.min(1, progress));
+      const detent = Math.floor(p * 8);
+      if (detent === lastSlideDetent) return;
+      const goingForward = detent > lastSlideDetent;
+      lastSlideDetent = detent;
+      if (detent <= 0) return;
+
+      const freq = 1150 + detent * 165;
+      const vol = goingForward ? (0.14 + detent * 0.022) : (0.08 + detent * 0.012);
+      playMechanicalClick(freq, vol);
     }
 
     function stopSlideCharge() {
-      if (!chargeNodes) return;
-      const nodes = chargeNodes;
-      chargeNodes = null;
-      try {
-        if (ctx) {
-          const now = ctx.currentTime;
-          nodes.master.gain.cancelScheduledValues(now);
-          nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
-          nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-          setTimeout(() => {
-            try {
-              nodes.osc1.stop();
-              nodes.osc2.stop();
-              nodes.master.disconnect();
-            } catch (_) {}
-          }, 150);
-        }
-      } catch (_) {}
+      lastSlideDetent = 0;
     }
 
-    // Identical fixed-duration (1.35s) commit reveal sound for EVERY player (zero audio tell!)
+    // Identical fixed-duration (0.70s) tactile lock-click + card flip sound for EVERY role (zero audio tell!)
     function playRevealCommitSound(bright = false) {
       stopSlideCharge();
       try {
         const ac = getCtx();
         if (!ac) return;
         const now = ac.currentTime;
-        const duration = 1.35;
 
-        const master = ac.createGain();
-        master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.24, now + 0.06);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        master.connect(ac.destination);
+        // Crisp double mechanical latch click
+        playMechanicalClick(bright ? 2400 : 2100, 0.34);
+        setTimeout(() => playMechanicalClick(bright ? 3100 : 2750, 0.38), 75);
 
-        const lp = ac.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(bright ? 1900 : 1400, now);
-        lp.frequency.exponentialRampToValueAtTime(360, now + duration);
-        lp.connect(master);
-
-        const freqs = bright ? [220, 329.63, 440] : [196, 293.66, 392];
-        freqs.forEach((f, idx) => {
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = idx === 0 ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(f * 0.96, now);
-          osc.frequency.exponentialRampToValueAtTime(f, now + 0.14);
-          g.gain.setValueAtTime(idx === 0 ? 0.52 : (idx === 1 ? 0.34 : 0.22), now);
-          osc.connect(g);
-          g.connect(lp);
-          osc.start(now);
-          osc.stop(now + duration + 0.04);
-        });
+        // Subtle fixed-duration crisp card-turn air swish (0.60s, identical for every player)
+        const swishLen = Math.floor(ac.sampleRate * 0.42);
+        const swishBuf = ac.createBuffer(1, swishLen, ac.sampleRate);
+        const sd = swishBuf.getChannelData(0);
+        for (let i = 0; i < swishLen; i++) {
+          const env = Math.sin((i / swishLen) * Math.PI);
+          sd[i] = (Math.random() * 2 - 1) * env * 0.35;
+        }
+        const swishSrc = ac.createBufferSource();
+        swishSrc.buffer = swishBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(900, now + 0.08);
+        bp.frequency.exponentialRampToValueAtTime(1900, now + 0.28);
+        bp.frequency.exponentialRampToValueAtTime(700, now + 0.50);
+        bp.Q.setValueAtTime(1.4, now + 0.08);
+        const sg = ac.createGain();
+        sg.gain.setValueAtTime(0.18, now + 0.08);
+        swishSrc.connect(bp);
+        bp.connect(sg);
+        sg.connect(ac.destination);
+        swishSrc.start(now + 0.08);
       } catch (_) {}
     }
 
+    // Distinct Game-Start Cue when transitioning from Role Reveal into Live Game
     function playGameStartChime() {
       try {
         const ac = getCtx();
         if (!ac) return;
         const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(330, now);
-        osc.frequency.setValueAtTime(440, now + 0.08);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.25);
+        const notes = [196.0, 293.66, 392.0, 493.88];
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+          g.gain.setValueAtTime(0.0001, now + idx * 0.075);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.09, now + idx * 0.075 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.95);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now + idx * 0.075);
+          osc.stop(now + idx * 0.075 + 1.0);
+        });
       } catch (_) {}
     }
 
