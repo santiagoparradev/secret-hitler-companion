@@ -3578,8 +3578,12 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 12px;
+}
+
+.exec-controls .slider-wrapper {
+  width: 100%;
 }
 
 .slide-track-danger {
