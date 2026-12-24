@@ -2602,11 +2602,6 @@ body {
 }
 
 /* Reptilian Hitler Motif (Card Watermark + Victory Crest + Badge) */
-.card-hitler {
-  position: relative;
-  overflow: hidden;
-}
-
 .hitler-reptile-bg {
   position: absolute;
   inset: 0;
@@ -2667,10 +2662,20 @@ body {
 }
 
 /* ===========================
-   UNIFIED 3D FLIPPABLE ROLE CARD
+   UNIFIED 3D FLIPPABLE ROLE & INVESTIGATE CARD
+   (Safari / iOS / Small-Viewport Safe)
    =========================== */
+#screen-reveal {
+  height: calc(100dvh - 58px);
+  min-height: 0;
+  overflow: hidden;
+}
+
 .reveal-stage {
-  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+  overflow: hidden;
 }
 
 .pass-banner {
@@ -2683,11 +2688,22 @@ body {
 }
 
 .flip-scene {
+  position: relative;
   width: 100%;
   max-width: 356px;
-  height: min(65dvh, 520px);
-  margin: auto;
+  flex: 1 1 auto;
+  min-height: 260px;
+  max-height: 500px;
+  margin: 0 auto;
   perspective: 1200px;
+  -webkit-perspective: 1200px;
+}
+
+.flip-scene.inv-flip-scene {
+  flex: 0 0 auto;
+  height: min(56dvh, 420px);
+  min-height: 280px;
+  max-height: 420px;
 }
 
 .flip-card {
@@ -2695,21 +2711,12 @@ body {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   will-change: transform;
 }
 
 .flip-card.snap-back {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Fast crisp reveal for Fascists (and 5-6p Hitler with ally) */
-.flip-card.flip-fast {
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Suspenseful slow multi-turn reveal for Liberals & blind Hitler (7-10p) */
-.flip-card.flip-slow {
-  transition: transform 3.1s cubic-bezier(0.16, 0.88, 0.22, 1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .flip-face {
@@ -2723,13 +2730,48 @@ body {
   overflow: hidden;
 }
 
-/* Card Back (Hidden Role + Player Selfie) */
+/* Explicit 3D plane separation + JS-enforced face lock (prevents Safari mirrored bleed-through!) */
 .flip-back {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
   background: linear-gradient(160deg, #25201c 0%, #171412 100%);
   border: 2px solid rgba(207, 160, 78, 0.48);
   padding: 12px;
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
   display: flex;
+}
+
+.flip-front.play-card {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+  max-width: none;
+  margin: 0;
+  padding: 14px 16px 15px;
+  gap: 10px;
+  justify-content: space-between;
+  animation: none;
+}
+
+.flip-card.face-back-active .flip-back {
+  visibility: visible;
+  opacity: 1;
+}
+
+.flip-card.face-back-active .flip-front {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flip-card.face-front-active .flip-back {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flip-card.face-front-active .flip-front {
+  visibility: visible;
+  opacity: 1;
 }
 
 .flip-back .card-back-inner {
@@ -2740,9 +2782,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 26px 18px 22px;
+  justify-content: space-evenly;
+  gap: 10px;
+  padding: 16px 14px;
   overflow: hidden;
 }
 
@@ -2753,14 +2795,14 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .back-turn-label {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   color: var(--gold);
   text-transform: uppercase;
 }
@@ -2768,7 +2810,7 @@ body {
 .back-turn-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: clamp(28px, 5.5dvh, 40px);
   line-height: 1.02;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -2777,8 +2819,8 @@ body {
 
 .card-back-watermark {
   position: absolute;
-  width: 210px;
-  height: 210px;
+  width: 200px;
+  height: 200px;
   pointer-events: none;
 }
 
@@ -2791,9 +2833,9 @@ body {
 }
 
 .avatar-back-hero {
-  width: 152px;
-  height: 152px;
-  font-size: 62px;
+  width: clamp(92px, 19dvh, 148px);
+  height: clamp(92px, 19dvh, 148px);
+  font-size: clamp(38px, 7.5dvh, 62px);
   border-width: 3px;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
 }
@@ -2812,22 +2854,56 @@ body {
   background: rgba(18, 15, 13, 0.65);
 }
 
-/* Card Front (Exact same size, starts rotated 180deg) */
-.flip-front.play-card {
-  transform: rotateY(180deg);
-  max-width: none;
-  margin: 0;
-  padding: 14px 16px 15px;
-  gap: 10px;
-  justify-content: space-between;
-  animation: none;
-}
-
 .reveal-bottom-slot {
-  min-height: 68px;
+  flex-shrink: 0;
+  min-height: 64px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+/* Powers Grid Dynamic Counts & Exhausted State */
+.powers-grid.powers-count-3 .power-tile:not(.hidden):last-of-type {
+  grid-column: 1 / -1;
+}
+
+.power-tile:disabled {
+  opacity: 0.36;
+  filter: grayscale(0.65);
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.power-badge.badge-used {
+  background: rgba(239, 225, 198, 0.12);
+  color: rgba(239, 225, 198, 0.55);
+}
+
+/* Compact adjustments on short mobile browser screens (e.g. Safari/Chrome with address bar) */
+@media (max-height: 700px) {
+  .reveal-progress {
+    margin-bottom: 4px;
+  }
+  .flip-front.play-card {
+    padding: 10px 12px 11px;
+    gap: 6px;
+  }
+  .role-header-compact .role-name {
+    font-size: 22px;
+  }
+  .role-emblem-sm {
+    width: 28px;
+    height: 28px;
+  }
+  .photo-tile {
+    min-height: 76px;
+  }
+  .photo-tile.tile-hitler {
+    min-height: 92px;
+  }
+  .role-tip-compact {
+    font-size: 11.5px;
+  }
 }
 
 /* Compact Header for Fascist / 5-6p Hitler Cards (leaves maximum room for Hero Team Photos!) */

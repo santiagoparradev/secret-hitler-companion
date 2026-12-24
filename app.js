@@ -1067,6 +1067,120 @@
       } catch (_) {}
     }
 
+    // Interactive Slide-Charging Sound (pitch & gain track slider progress forward/backward)
+    let chargeNodes = null;
+
+    function updateSlideCharge(progress) {
+      const p = Math.max(0, Math.min(1, progress));
+      if (p <= 0.025) {
+        stopSlideCharge();
+        return;
+      }
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        if (!chargeNodes) {
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.connect(ac.destination);
+
+          const filter = ac.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(280, now);
+          filter.Q.setValueAtTime(3.6, now);
+          filter.connect(master);
+
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(135, now);
+          osc2.frequency.setValueAtTime(270, now);
+
+          const g2 = ac.createGain();
+          g2.gain.setValueAtTime(0.45, now);
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+
+          osc1.start(now);
+          osc2.start(now);
+
+          chargeNodes = { master, filter, osc1, osc2 };
+        }
+
+        const targetGain = 0.015 + Math.pow(p, 1.35) * 0.21;
+        const baseFreq = 130 + p * 215;
+        const cutoff = 280 + Math.pow(p, 1.4) * 1850;
+
+        chargeNodes.master.gain.setTargetAtTime(targetGain, now, 0.045);
+        chargeNodes.osc1.frequency.setTargetAtTime(baseFreq, now, 0.045);
+        chargeNodes.osc2.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.045);
+        chargeNodes.filter.frequency.setTargetAtTime(cutoff, now, 0.05);
+      } catch (_) {}
+    }
+
+    function stopSlideCharge() {
+      if (!chargeNodes) return;
+      const nodes = chargeNodes;
+      chargeNodes = null;
+      try {
+        if (ctx) {
+          const now = ctx.currentTime;
+          nodes.master.gain.cancelScheduledValues(now);
+          nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
+          nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          setTimeout(() => {
+            try {
+              nodes.osc1.stop();
+              nodes.osc2.stop();
+              nodes.master.disconnect();
+            } catch (_) {}
+          }, 150);
+        }
+      } catch (_) {}
+    }
+
+    // Identical fixed-duration (1.35s) commit reveal sound for EVERY player (zero audio tell!)
+    function playRevealCommitSound(bright = false) {
+      stopSlideCharge();
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const duration = 1.35;
+
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.24, now + 0.06);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        master.connect(ac.destination);
+
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(bright ? 1900 : 1400, now);
+        lp.frequency.exponentialRampToValueAtTime(360, now + duration);
+        lp.connect(master);
+
+        const freqs = bright ? [220, 329.63, 440] : [196, 293.66, 392];
+        freqs.forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(f * 0.96, now);
+          osc.frequency.exponentialRampToValueAtTime(f, now + 0.14);
+          g.gain.setValueAtTime(idx === 0 ? 0.52 : (idx === 1 ? 0.34 : 0.22), now);
+          osc.connect(g);
+          g.connect(lp);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        });
+      } catch (_) {}
+    }
+
     function playGameStartChime() {
       try {
         const ac = getCtx();
@@ -1104,6 +1218,9 @@
       startTimerTicks,
       stopTimerTicks,
       playTimerBell,
+      updateSlideCharge,
+      stopSlideCharge,
+      playRevealCommitSound,
       playGameStartChime
     };
   })();
@@ -1308,7 +1425,7 @@
   // -----------------------------
   // SLIDE-TO-REVEAL CONTROLLER (SILENT)
   // -----------------------------
-  function createSliderController(trackEl, onUnlock, onProgress = null) {
+  function createSliderController(trackEl, onUnlock, onProgress = null, onCancel = null) {
     const thumb = trackEl.querySelector('.slide-thumb');
     const fill = trackEl.querySelector('.slide-fill');
     const label = trackEl.querySelector('.slide-label');
@@ -1379,8 +1496,12 @@
     const onEnd = () => {
       if (!dragging || unlocked) return;
       dragging = false;
-      if (currentOffset / maxTravel >= 0.8) completeUnlock();
-      else reset(true);
+      if (currentOffset / maxTravel >= 0.8) {
+        completeUnlock();
+      } else {
+        reset(true);
+        if (onCancel) onCancel();
+      }
     };
 
     trackEl.addEventListener('pointerup', onEnd);
@@ -1522,6 +1643,8 @@
     const revealOrder = shuffleArray(players.map((_, i) => i));
     const firstPresIdx = secureRandomInt(players.length);
 
+    const investigateMax = count <= 6 ? 0 : (count <= 8 ? 1 : 2);
+
     state.game = {
       players,
       revealOrder,
@@ -1530,7 +1653,11 @@
       config,
       rolesFinished: false,
       gameOver: false,
-      eliminatedHitlerName: null
+      eliminatedHitlerName: null,
+      investigateMax,
+      investigateUsed: 0,
+      executeMax: 2,
+      executeUsed: 0
     };
 
     showScreen('reveal');
@@ -1639,14 +1766,65 @@
   }
 
   // -----------------------------
-  // REVEAL FLOW (3D SLIDE-TILT + COMMIT FLIP)
+  // BULLETPROOF 3D FLIP ENGINE (Safari/iOS-Safe, Zero Mirrored Text)
   // -----------------------------
   let revealExtraTimers = [];
+  let activeFlipRaf = null;
+  let invFlipRaf = null;
 
   function clearAllRevealTimers() {
     clearRevealTimer();
     revealExtraTimers.forEach((id) => clearTimeout(id));
     revealExtraTimers = [];
+    if (activeFlipRaf !== null) {
+      cancelAnimationFrame(activeFlipRaf);
+      activeFlipRaf = null;
+    }
+    AudioEngine.stopSlideCharge();
+  }
+
+  function animateFlipCard(cardEl, { fromDeg = 0, toDeg = 180, durationMs = 650, mountAtDeg = 90, onMountFront = null, onDone = null, storeRaf = null } = {}) {
+    let mounted = false;
+    const startTime = performance.now();
+
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 3.6);
+    }
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / Math.max(1, durationMs));
+      const eased = easeOutQuart(t);
+      const deg = fromDeg + (toDeg - fromDeg) * eased;
+
+      if (!mounted && deg >= mountAtDeg) {
+        mounted = true;
+        if (onMountFront) onMountFront();
+      }
+
+      const norm = ((deg % 360) + 360) % 360;
+      const showFront = mounted && norm > 90 && norm < 270;
+      cardEl.classList.toggle('face-front-active', showFront);
+      cardEl.classList.toggle('face-back-active', !showFront);
+      cardEl.style.transform = `rotateY(${deg.toFixed(2)}deg)`;
+
+      if (t < 1) {
+        const rafId = requestAnimationFrame(step);
+        if (storeRaf) storeRaf(rafId);
+      } else {
+        if (!mounted && onMountFront) onMountFront();
+        // Settle cleanly at normalized 180deg with back face locked hidden -> ZERO bleed-through or mirroring!
+        cardEl.classList.add('face-front-active');
+        cardEl.classList.remove('face-back-active');
+        cardEl.style.transform = 'rotateY(180deg)';
+        if (storeRaf) storeRaf(null);
+        if (onDone) onDone();
+      }
+    }
+
+    cardEl.classList.remove('snap-back');
+    cardEl.style.transition = 'none';
+    const rafId = requestAnimationFrame(step);
+    if (storeRaf) storeRaf(rafId);
   }
 
   function renderRevealStep() {
@@ -1672,8 +1850,9 @@
       'avatar-back-hero'
     );
 
-    // Reset 3D card to back face (0deg) and KEEP front face completely empty until slide commits!
-    els.flipCard.classList.remove('snap-back', 'flip-fast', 'flip-slow');
+    // Reset 3D card to back face (0deg) and lock front face completely hidden & empty until commit!
+    els.flipCard.classList.remove('snap-back', 'face-front-active');
+    els.flipCard.classList.add('face-back-active');
     els.flipCard.style.transition = '';
     els.flipCard.style.transform = 'rotateY(0deg)';
     els.roleCard.className = 'flip-face flip-front play-card';
@@ -1686,13 +1865,19 @@
     if (mainRoleSlider) mainRoleSlider.reset(false);
   }
 
+  let currentRoleTiltDeg = 0;
+
   function handleSliderProgress(progress, snapping) {
-    // Tilt the card up to 56deg as user slides — NEVER crossing 90deg and front face is empty!
-    els.flipCard.classList.remove('flip-fast', 'flip-slow');
+    // Tilt the card up to 54deg as user slides — NEVER crossing 90deg and front face stays hidden & empty!
+    els.flipCard.classList.remove('face-front-active');
+    els.flipCard.classList.add('face-back-active');
     els.flipCard.style.transition = '';
     els.flipCard.classList.toggle('snap-back', Boolean(snapping));
-    const tiltDeg = Math.round(progress * 56 * 10) / 10;
-    els.flipCard.style.transform = `rotateY(${tiltDeg}deg)`;
+    currentRoleTiltDeg = Math.round(progress * 54 * 10) / 10;
+    els.flipCard.style.transform = `rotateY(${currentRoleTiltDeg}deg)`;
+
+    if (snapping) AudioEngine.stopSlideCharge();
+    else AudioEngine.updateSlideCharge(progress);
   }
 
   function finishFlipReveal() {
@@ -1709,8 +1894,9 @@
     const { players, revealOrder, revealIndex, config } = state.game;
     const currentPlayer = players[revealOrder[revealIndex]];
 
-    // Hide slider immediately once committed
+    // Hide slider immediately once committed and play IDENTICAL fixed-duration reveal sound for ALL roles!
     els.revealSliderWrap.classList.add('hidden');
+    AudioEngine.playRevealCommitSound(false);
 
     // Fascists (and 5-6p Hitler) have teammates to study -> fast flip (0.65s)
     // Liberals & blind Hitler (7-10p) -> random 3.0s–5.0s suspenseful multi-turn flip to camouflage read time!
@@ -1718,36 +1904,34 @@
       currentPlayer.role === 'fascist' ||
       (currentPlayer.role === 'hitler' && config.hitlerKnowsFascists);
 
-    els.flipCard.classList.remove('snap-back', 'flip-fast', 'flip-slow');
-    els.flipCard.style.transition = '';
-    void els.flipCard.offsetWidth;
-
-    if (hasAlliesToStudy) {
+    const mountRoleFront = () => {
+      if (!state.game || state.screen !== 'reveal') return;
       els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}`;
       els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, state.game);
-      els.flipCard.classList.add('flip-fast');
-      els.flipCard.style.transform = 'rotateY(180deg)';
+    };
 
-      const doneId = setTimeout(() => finishFlipReveal(), 620);
-      revealExtraTimers.push(doneId);
+    if (hasAlliesToStudy) {
+      animateFlipCard(els.flipCard, {
+        fromDeg: currentRoleTiltDeg,
+        toDeg: 180,
+        durationMs: 640,
+        mountAtDeg: 90,
+        onMountFront: mountRoleFront,
+        onDone: finishFlipReveal,
+        storeRaf: (id) => { activeFlipRaf = id; }
+      });
     } else {
-      // Random duration between 3000ms and 5000ms
       const slowDurationMs = 3000 + secureRandomInt(2001);
-      els.flipCard.classList.add('flip-slow');
-      els.flipCard.style.transition = `transform ${slowDurationMs}ms cubic-bezier(0.16, 0.88, 0.22, 1)`;
-      els.flipCard.style.transform = 'rotateY(540deg)';
-
-      // Populate front content midway while card is facing away, before landing face-up at 540deg
-      const mountAt = Math.round(slowDurationMs * 0.37);
-      const mountId = setTimeout(() => {
-        if (!state.game || state.screen !== 'reveal') return;
-        els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}`;
-        els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, state.game);
-      }, mountAt);
-      revealExtraTimers.push(mountId);
-
-      const doneId = setTimeout(() => finishFlipReveal(), slowDurationMs);
-      revealExtraTimers.push(doneId);
+      els.flipCard.dataset.lastFlipMs = String(slowDurationMs);
+      animateFlipCard(els.flipCard, {
+        fromDeg: currentRoleTiltDeg,
+        toDeg: 540,
+        durationMs: slowDurationMs,
+        mountAtDeg: 450,
+        onMountFront: mountRoleFront,
+        onDone: finishFlipReveal,
+        storeRaf: (id) => { activeFlipRaf = id; }
+      });
     }
   }
 
@@ -1782,7 +1966,11 @@
 
   function renderTableDashboard() {
     if (!state.game) return showScreen('setup');
-    const { players, config, gameOver, eliminatedHitlerName } = state.game;
+    const {
+      players, config, gameOver, eliminatedHitlerName,
+      investigateMax, investigateUsed, executeMax, executeUsed
+    } = state.game;
+    const count = players.length;
     const aliveCount = players.filter((p) => p.alive).length;
 
     els.screens.table.classList.toggle('is-gameover', Boolean(gameOver));
@@ -1793,6 +1981,44 @@
       els.gameoverDove.innerHTML = ROLE_EMBLEMS.liberal;
       els.gameoverSub.textContent = `Hitler (${eliminatedHitlerName}) fue eliminado. Inicia una nueva ronda.`;
     }
+
+    // Dynamic Powers Visibility & Usage Limits by Player Count:
+    // 5-6 players: ONLY Execute (2 uses) + Policy Peek (hide Investigate & Special Election)
+    // 7-8 players: Investigate (1 use) + Execute (2 uses) + Special Election (hide Policy Peek)
+    // 9-10 players: Investigate (2 uses) + Execute (2 uses) + Special Election (hide Policy Peek)
+    const isSmallGame = count <= 6;
+    const invTile = els.powersGrid.querySelector('[data-power="investigate"]');
+    const execTile = els.powersGrid.querySelector('[data-power="execute"]');
+    const specTile = els.powersGrid.querySelector('[data-power="special"]');
+    const peekTile = els.powersGrid.querySelector('[data-power="peek"]');
+
+    if (invTile) {
+      invTile.classList.toggle('hidden', isSmallGame);
+      const invRem = Math.max(0, investigateMax - investigateUsed);
+      invTile.disabled = invRem <= 0;
+      const badge = invTile.querySelector('.power-badge');
+      if (badge) {
+        badge.textContent = invRem > 0 ? `${invRem} ${invRem === 1 ? 'uso' : 'usos'}` : 'Agotado';
+        badge.classList.toggle('badge-used', invRem <= 0);
+        badge.classList.toggle('badge-yellow', invRem > 0);
+      }
+    }
+
+    if (execTile) {
+      const execRem = Math.max(0, executeMax - executeUsed);
+      execTile.disabled = execRem <= 0;
+      const badge = execTile.querySelector('.power-badge');
+      if (badge) {
+        badge.textContent = execRem > 0 ? `${execRem} ${execRem === 1 ? 'uso' : 'usos'}` : 'Agotado';
+        badge.classList.toggle('badge-used', execRem <= 0);
+        badge.classList.toggle('badge-red', execRem > 0);
+      }
+    }
+
+    if (specTile) specTile.classList.toggle('hidden', isSmallGame);
+    if (peekTile) peekTile.classList.toggle('hidden', !isSmallGame);
+
+    els.powersGrid.classList.toggle('powers-count-3', !isSmallGame);
 
     els.tableMetaBar.innerHTML = `
       <span class="meta-chip">${aliveCount}/${players.length} vivos • ${config.liberals}L / ${config.fascists}F / 1H</span>
@@ -1993,22 +2219,26 @@
   }
 
   // -----------------------------
-  // TOOL 1: INVESTIGATE (ZERO-SCROLL PHOTO PICKER, TOP-RIGHT X, LOCKED ON REVEAL)
+  // TOOL 1: INVESTIGATE (ZERO-SCROLL PHOTO PICKER + 3D FLIP CARD + SOUND)
+  // Max 1 use (7-8p) / 2 uses (9-10p); CAN be used on the same living player!
   // -----------------------------
   function openInvestigateModal() {
     if (!state.game) return;
+    if (state.game.investigateUsed >= state.game.investigateMax) return;
+
     stopDiscussionTimer();
     AudioEngine.startSuspense(1050);
 
+    const rem = state.game.investigateMax - state.game.investigateUsed;
     const cardsHtml = state.game.players.map((p) => {
-      const disabled = p.investigated || !p.alive;
+      const disabled = !p.alive;
       const tag = !p.alive ? 'Muerto' : (p.investigated ? 'Investigado' : '');
       return renderPhotoPickCardHtml(p, 'data-inv-target', disabled, tag);
     }).join('');
 
     openModal('Investigar jugador', `
       <div class="picker-shell">
-        <p class="picker-note-compact">Toca al jugador. Solo verás su bando (1 vez por jugador).</p>
+        <p class="picker-note-compact">Toca al jugador. Solo verás su bando (Liberal o Fascista) • Restan ${rem} ${rem === 1 ? 'uso' : 'usos'}.</p>
         <div class="photo-picker-grid">${cardsHtml}</div>
       </div>
     `, {
@@ -2025,60 +2255,125 @@
       btn.addEventListener('click', () => {
         const id = Number(btn.getAttribute('data-inv-target'));
         const target = state.game.players.find((p) => p.id === id);
-        if (!target) return;
+        if (!target || !target.alive) return;
 
-        const invAvatar = target.photo
-          ? `<div class="inv-avatar-wrap">${renderAvatarHtml(target.name, target.color, target.photo, 'avatar-lg')}</div>`
-          : '';
+        if (invFlipRaf !== null) {
+          cancelAnimationFrame(invFlipRaf);
+          invFlipRaf = null;
+        }
+
+        const backAvatarHtml = renderAvatarHtml(target.name, target.color, target.photo, 'avatar-back-hero');
 
         openModal('Investigar jugador', `
-          <div class="pass-banner">
-            <span class="pass-label">SOLO PRESIDENTE • INVESTIGANDO A</span>
-            ${invAvatar}
-            <h2 class="pass-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+          <div class="flip-scene inv-flip-scene">
+            <div id="inv-flip-card" class="flip-card face-back-active">
+              <div class="flip-face flip-back">
+                <div class="card-back-inner">
+                  <div class="back-turn-header">
+                    <span class="back-turn-label">SOLO PRESIDENTE • INVESTIGANDO</span>
+                    <h2 class="back-turn-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+                  </div>
+                  <div class="back-photo-frame">${backAvatarHtml}</div>
+                  <span class="back-secret-tag">BANDO OCULTO</span>
+                </div>
+              </div>
+              <div id="inv-role-front" class="flip-face flip-front play-card"></div>
+            </div>
           </div>
-          ${makeSliderMarkup('DESLIZA PARA VER')}
+          <div id="inv-slider-wrap">
+            ${makeSliderMarkup('DESLIZA PARA INVESTIGAR')}
+          </div>
+          <button class="btn btn-dark btn-lg hidden" type="button" id="btn-modal-done">Ocultar</button>
         `, { locked: true, fullscreen: true });
 
+        const invCard = document.getElementById('inv-flip-card');
+        const invFront = document.getElementById('inv-role-front');
+        const invSliderWrap = document.getElementById('inv-slider-wrap');
+        const btnDone = document.getElementById('btn-modal-done');
         const sliderEl = els.modalBody.querySelector('.modal-slider');
-        createSliderController(sliderEl, () => {
-          target.investigated = true;
-          const resClass = target.party === 'liberal' ? 'res-liberal' : 'res-fascist';
-          const title = target.party === 'liberal' ? 'LIBERAL' : 'FASCISTA';
-          const note = target.party === 'liberal'
-            ? 'Pertenece al bando Liberal.'
-            : 'Pertenece al bando Fascista.';
+        let invTilt = 0;
 
-          openModal('Investigar jugador', `
-            <div class="result-banner ${resClass}">
-              ${invAvatar}
-              <span class="inv-target-name" style="color: ${target.color}">${escapeHtml(target.name)}</span>
-              <h4>${title}</h4>
-              <p>${note}</p>
-            </div>
-            <button class="btn btn-dark btn-lg" type="button" id="btn-modal-done">Ocultar</button>
-          `, { locked: true, fullscreen: true });
+        createSliderController(
+          sliderEl,
+          () => {
+            target.investigated = true;
+            state.game.investigateUsed += 1;
+            renderTableDashboard();
 
-          document.getElementById('btn-modal-done').addEventListener('click', () => {
-            AudioEngine.stopSuspense(true);
-            closeModal(true);
-          });
+            invSliderWrap.classList.add('hidden');
+            AudioEngine.playRevealCommitSound(true);
+
+            const isLib = target.party === 'liberal';
+            const cardCls = isLib ? 'card-liberal' : 'card-fascist';
+            const emblem = isLib ? ROLE_EMBLEMS.liberal : ROLE_EMBLEMS.fascist;
+            const title = isLib ? 'LIBERAL' : 'FASCISTA';
+            const note = isLib
+              ? 'Pertenece al bando Liberal.'
+              : 'Pertenece al bando Fascista.';
+
+            animateFlipCard(invCard, {
+              fromDeg: invTilt,
+              toDeg: 180,
+              durationMs: 720,
+              mountAtDeg: 90,
+              onMountFront: () => {
+                invFront.className = `flip-face flip-front play-card ${cardCls}`;
+                invFront.innerHTML = `
+                  <div class="role-center-full">
+                    <div class="role-emblem">${emblem}</div>
+                    <span class="inv-target-name" style="color: ${target.color}">${escapeHtml(target.name)}</span>
+                    <h2 class="role-name">${title}</h2>
+                    <p class="role-tip">${note}</p>
+                  </div>
+                `;
+              },
+              onDone: () => {
+                btnDone.classList.remove('hidden');
+              },
+              storeRaf: (rafId) => { invFlipRaf = rafId; }
+            });
+          },
+          (progress, snapping) => {
+            invCard.classList.remove('face-front-active');
+            invCard.classList.add('face-back-active');
+            invCard.style.transition = '';
+            invCard.classList.toggle('snap-back', Boolean(snapping));
+            invTilt = Math.round(progress * 54 * 10) / 10;
+            invCard.style.transform = `rotateY(${invTilt}deg)`;
+            if (snapping) AudioEngine.stopSlideCharge();
+            else AudioEngine.updateSlideCharge(progress);
+          },
+          () => {
+            AudioEngine.stopSlideCharge();
+          }
+        );
+
+        btnDone.addEventListener('click', () => {
+          if (invFlipRaf !== null) {
+            cancelAnimationFrame(invFlipRaf);
+            invFlipRaf = null;
+          }
+          AudioEngine.stopSlideCharge();
+          AudioEngine.stopSuspense(true);
+          closeModal(true);
         });
       });
     });
   }
 
   // -----------------------------
-  // TOOL 2: FULL-SCREEN GUN EXECUTION (ZERO-SCROLL PHOTO PICKER + TOP-RIGHT X)
+  // TOOL 2: FULL-SCREEN GUN EXECUTION (MAX 2 USES PER GAME, ONCE PER PLAYER)
   // -----------------------------
   function openExecutePicker(keepLoaded = false) {
     if (!state.game) return;
+    if (state.game.executeUsed >= state.game.executeMax) return;
     stopDiscussionTimer();
     if (!keepLoaded) state.execCylinderLoaded = false;
     // Start preloading real CC0 firearm WAVs in background (non-blocking for iOS Safari!)
     AudioEngine.loadFirearmBuffers();
     AudioEngine.startSuspense(1000);
 
+    const rem = state.game.executeMax - state.game.executeUsed;
     const cardsHtml = state.game.players.map((p) => {
       const disabled = !p.alive;
       const tag = disabled ? 'Muerto' : '';
@@ -2088,7 +2383,7 @@
     openModal('Ejecutar jugador', `
       <div class="picker-shell">
         <div class="exec-rule-compact">
-          Si ejecutas a <strong>Hitler</strong>, ganan los Liberales. Si no, queda fuera y su bando sigue secreto.
+          Si ejecutas a <strong>Hitler</strong>, ganan los Liberales. Si no, queda fuera y su bando sigue secreto • Restan ${rem} ${rem === 1 ? 'uso' : 'usos'}.
         </div>
         <div class="photo-picker-grid">${cardsHtml}</div>
       </div>
@@ -2273,6 +2568,7 @@
     if (!target) return;
 
     target.alive = false;
+    state.game.executeUsed += 1;
     AudioEngine.stopSuspense(false, true);
     AudioEngine.playGunshot();
     triggerHaptic([45, 30, 95]);
@@ -2574,7 +2870,12 @@
     loadPrefs();
     updateTimerUI();
 
-    mainRoleSlider = createSliderController(els.roleSlider, handleSliderUnlocked, handleSliderProgress);
+    mainRoleSlider = createSliderController(
+      els.roleSlider,
+      handleSliderUnlocked,
+      handleSliderProgress,
+      () => AudioEngine.stopSlideCharge()
+    );
     execSliderCtrl = createSliderController(els.execSlider, startExecutionCountdown);
 
     els.btnBack.addEventListener('click', () => {
