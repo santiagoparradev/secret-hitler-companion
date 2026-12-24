@@ -2863,7 +2863,7 @@ body {
 }
 
 /* Powers Grid Dynamic Counts & Exhausted State */
-.powers-grid.powers-count-3 .power-tile:not(.hidden):last-of-type {
+.powers-grid.powers-count-3 [data-power="special"] {
   grid-column: 1 / -1;
 }
 
