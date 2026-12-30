@@ -2452,9 +2452,9 @@ body {
   font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
-  color: #161412;
-  background: var(--player-color, #9e8bb8);
-  border: 2px solid var(--player-color, rgba(239, 225, 198, 0.35));
+  color: #f4e6cc;
+  background: linear-gradient(155deg, #3a322a 0%, #221d19 100%);
+  border: 2px solid rgba(207, 160, 78, 0.55);
   position: relative;
 }
 
@@ -2886,15 +2886,17 @@ body {
 }
 
 /* ===========================
-   V24 SEQUENTIAL ROLE REVEAL + VIP GOLD HITLER CARD
+   V24/V28 SEQUENTIAL ROLE REVEAL + SCULPTED 24K GOLD HITLER FRAME
    =========================== */
 .play-card.card-hitler.vip-gold-card {
-  background: radial-gradient(circle at 50% 25%, #3d2c10 0%, #1b1307 68%, #281b09 100%);
-  border: 4px solid #f2c45e;
+  border: 8px solid transparent;
+  background:
+    radial-gradient(circle at 50% 25%, #3d2c10 0%, #1b1307 68%, #281b09 100%) padding-box,
+    linear-gradient(135deg, #fff6b8 0%, #e8b02c 18%, #8f5c06 38%, #fce176 56%, #b67a0d 76%, #fff1a4 91%, #8e5a06 100%) border-box;
   box-shadow:
-    inset 0 0 0 2px rgba(242, 196, 94, 0.42),
-    0 0 36px rgba(242, 196, 94, 0.32),
-    0 18px 42px rgba(0, 0, 0, 0.65);
+    inset 0 0 0 1.5px rgba(255, 240, 174, 0.55),
+    0 0 38px rgba(242, 196, 94, 0.42),
+    0 18px 42px rgba(0, 0, 0, 0.68);
 }
 
 .vip-gold-sheen {
@@ -3163,8 +3165,13 @@ body {
 }
 
 .seq-ally-slide.is-hitler-ally {
-  border: 3.5px solid #f2c45e;
-  box-shadow: 0 0 26px rgba(242, 196, 94, 0.34), inset 0 0 0 1px rgba(242, 196, 94, 0.35);
+  border: 7px solid transparent;
+  background:
+    linear-gradient(180deg, #1b1409 0%, #120d06 100%) padding-box,
+    linear-gradient(135deg, #fff5b3 0%, #e5aa24 20%, #8a5605 42%, #fbe074 60%, #b5770b 80%, #fff0a3 100%) border-box;
+  box-shadow:
+    0 0 30px rgba(242, 196, 94, 0.45),
+    inset 0 0 0 1.5px rgba(255, 240, 170, 0.55);
 }
 
 .seq-ally-photo {
@@ -3189,8 +3196,9 @@ body {
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: var(--player-color, #c48d72);
-  color: #161412;
+  background: linear-gradient(155deg, #3a322a 0%, #221d19 100%);
+  border: 2.5px solid rgba(239, 225, 198, 0.35);
+  color: #f7e3c1;
   font-family: var(--font-display);
   font-size: 46px;
   font-weight: 700;
@@ -3198,6 +3206,12 @@ body {
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.is-hitler-ally .seq-ally-initial {
+  background: linear-gradient(145deg, #f8d86b 0%, #c4881a 100%);
+  border-color: #fff3b8;
+  color: #231402;
 }
 
 .seq-ally-top {
@@ -3863,12 +3877,14 @@ body.theme-official .play-card.card-fascist {
 }
 
 body.theme-official .play-card.card-hitler.vip-gold-card {
-  background: radial-gradient(circle at 50% 25%, #fff5cc 0%, #f0c966 56%, #d9a133 100%);
-  border: 5px solid #7a4b06;
+  border: 9px solid transparent;
+  background:
+    radial-gradient(circle at 50% 25%, #fff7d6 0%, #f4d274 58%, #dfa938 100%) padding-box,
+    linear-gradient(135deg, #fff8c4 0%, #e5aa22 18%, #7d4e04 38%, #fde37c 55%, #a86c08 74%, #fff3ac 90%, #7a4b04 100%) border-box;
   box-shadow:
-    inset 0 0 0 3px rgba(255, 249, 218, 0.8),
-    0 0 30px rgba(212, 148, 36, 0.45),
-    0 16px 34px rgba(35, 24, 10, 0.32);
+    inset 0 0 0 2px rgba(255, 250, 224, 0.82),
+    0 0 34px rgba(224, 162, 28, 0.52),
+    0 16px 34px rgba(35, 24, 10, 0.34);
 }
 
 body.theme-official .card-liberal .role-hero-panel {
@@ -3939,11 +3955,14 @@ body.theme-official .seq-ally-slide .seq-ally-tag {
 }
 
 body.theme-official .seq-ally-slide.is-hitler-ally {
-  border: 5px solid #e09e1a;
+  border: 7px solid transparent;
+  background:
+    linear-gradient(180deg, #1b1409 0%, #120d06 100%) padding-box,
+    linear-gradient(135deg, #fff6b8 0%, #e6ab22 20%, #7d4e04 42%, #fde27a 58%, #ab6f09 78%, #fff1a6 100%) border-box;
   box-shadow:
-    0 0 0 2px #5e3804,
-    0 0 26px rgba(224, 158, 26, 0.55),
-    inset 0 0 0 2px rgba(255, 236, 168, 0.7);
+    0 0 0 1.5px #5c3704,
+    0 0 28px rgba(224, 158, 26, 0.58),
+    inset 0 0 0 1.5px rgba(255, 244, 190, 0.65);
 }
 
 body.theme-official .seq-ally-slide.is-hitler-ally .seq-ally-tag {
@@ -4319,7 +4338,31 @@ body.theme-official .modal-overlay.fullscreen-modal .modal-sheet {
 
 body.theme-official .photo-pick-card {
   background: #2b2522;
-  border-width: 2.5px;
+  border: 2.5px solid #231f20;
+}
+
+body.theme-official .avatar-circle {
+  background: #231f20;
+  border: 2.5px solid #231f20;
+  color: #f7e3c1;
+}
+
+body.theme-official .back-turn-name {
+  color: #fff7e8;
+}
+
+body.theme-official .pres-reveal-name,
+body.theme-official .exec-dead-name {
+  color: #231f20;
+}
+
+body.theme-official .exec-overlay.full-liberal-win .exec-hitler-name,
+.exec-hitler-name {
+  color: #f6cf6b;
+}
+
+body.theme-official .player-item {
+  border-left: 2px solid #231f20;
 }
 
 /* Execution Overlay in Official Light Theme (Warm Parchment for Cylinder Load & Aiming, Pitch-Black Blackout!) */
@@ -4679,7 +4722,7 @@ body.theme-official .exec-overlay.full-liberal-win .exec-result-card h3 {
   min-height: 0;
   border-radius: 12px;
   overflow: hidden;
-  border: 2px solid var(--player-color, rgba(239, 225, 198, 0.25));
+  border: 2px solid rgba(239, 225, 198, 0.28);
   background: #201c19;
   padding: 0;
   cursor: pointer;
@@ -4722,8 +4765,9 @@ body.theme-official .exec-overlay.full-liberal-win .exec-result-card h3 {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--player-color, #9e8bb8);
-  color: #161412;
+  background: linear-gradient(155deg, #3a322a 0%, #221d19 100%);
+  border: 2px solid rgba(207, 160, 78, 0.5);
+  color: #f7e3c1;
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 700;

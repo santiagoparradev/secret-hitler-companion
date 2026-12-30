@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sh-companion-v27';
+const CACHE_NAME = 'sh-companion-v28';
 const ASSETS = [
   './',
   './index.html',

@@ -7,23 +7,8 @@
 (() => {
   'use strict';
 
-  const LIBERAL_REVEAL_DELAY_MS = 3600;
   const ROLE_STREAK_MULTS = [1, 0.55, 0.16, 0.03];
   const FASCIST_TEAM_ALPHA = 0.72;
-
-  // Curated muted palette for per-player colors (tasteful, low-saturation, team-neutral)
-  const PLAYER_PALETTE = [
-    '#7ea68f', // sage
-    '#7c9eb8', // dusty steel
-    '#c48d72', // terracotta
-    '#bfa76f', // warm ochre
-    '#9e8bb8', // muted lavender
-    '#6ea8a6', // dusty teal
-    '#c2998c', // warm rose-clay
-    '#8f9fb8', // slate blue
-    '#a3ad76', // soft olive
-    '#b88496'  // muted plum
-  ];
 
   const ROLE_DISTRIBUTION = {
     5:  { liberals: 3, fascists: 1, hitler: 1, hitlerKnowsFascists: true,  track: '5-6' },
@@ -151,7 +136,6 @@
   const state = {
     screen: 'home',
     playerNames: [],
-    playerColors: {}, // { [lowerName]: '#hex' }
     playerPhotos: {}, // { [lowerName]: 'data:image/jpeg;base64,...' }
     pendingPhoto: null,
     photoEditTarget: null, // existing player name when editing photo from list
@@ -184,9 +168,6 @@
       if (Array.isArray(parsed.playerNames)) {
         state.playerNames = parsed.playerNames.filter((n) => typeof n === 'string' && n.trim()).slice(0, 10);
       }
-      if (parsed.playerColors && typeof parsed.playerColors === 'object') {
-        state.playerColors = parsed.playerColors;
-      }
       if (parsed.playerPhotos && typeof parsed.playerPhotos === 'object') {
         state.playerPhotos = parsed.playerPhotos;
       }
@@ -206,7 +187,6 @@
       if (parsed.uiTheme === 'official' || parsed.uiTheme === 'noir') {
         state.uiTheme = parsed.uiTheme;
       }
-      state.playerNames.forEach((name) => ensurePlayerColor(name));
     } catch (_) {}
   }
 
@@ -222,7 +202,6 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         playerNames: state.playerNames,
-        playerColors: state.playerColors,
         playerPhotos: state.playerPhotos,
         roleHistory: state.roleHistory,
         ambienceTheme: state.ambienceTheme,
@@ -235,7 +214,6 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           playerNames: state.playerNames,
-          playerColors: state.playerColors,
           roleHistory: state.roleHistory,
           ambienceTheme: state.ambienceTheme,
           ambienceVolume: state.ambienceVolume,
@@ -250,12 +228,12 @@
     return state.playerPhotos[name.toLowerCase()] || null;
   }
 
-  function renderAvatarHtml(name, color, photo, sizeClass = 'avatar-sm') {
+  function renderAvatarHtml(name, photo, sizeClass = 'avatar-sm') {
     const initial = escapeHtml((name || '?').trim().charAt(0).toUpperCase() || '?');
     const inner = photo
       ? `<img src="${photo}" alt="${escapeHtml(name)}" />`
       : `<span>${initial}</span>`;
-    return `<span class="avatar-circle ${sizeClass}" style="--player-color: ${color}">${inner}</span>`;
+    return `<span class="avatar-circle ${sizeClass}">${inner}</span>`;
   }
 
   function compressPhotoFile(file) {
@@ -281,26 +259,6 @@
       };
       reader.readAsDataURL(file);
     });
-  }
-
-  function ensurePlayerColor(name) {
-    const key = name.toLowerCase();
-    if (state.playerColors[key]) return state.playerColors[key];
-
-    const used = new Set(
-      state.playerNames
-        .map((n) => state.playerColors[n.toLowerCase()])
-        .filter(Boolean)
-    );
-    const available = PLAYER_PALETTE.filter((c) => !used.has(c));
-    const pool = available.length > 0 ? available : PLAYER_PALETTE;
-    const chosen = pool[secureRandomInt(pool.length)];
-    state.playerColors[key] = chosen;
-    return chosen;
-  }
-
-  function getPlayerColor(name) {
-    return ensurePlayerColor(name);
   }
 
   function clearRevealTimer() {
@@ -1473,7 +1431,6 @@
     stopDiscussionTimer();
     AudioEngine.stopSuspense(false);
     state.playerNames = [];
-    state.playerColors = {};
     state.playerPhotos = {};
     state.pendingPhoto = null;
     state.photoEditTarget = null;
@@ -1645,7 +1602,6 @@
 
     showSetupError('');
     state.playerNames.push(name);
-    ensurePlayerColor(name);
     if (state.pendingPhoto) {
       state.playerPhotos[name.toLowerCase()] = state.pendingPhoto;
       state.pendingPhoto = null;
@@ -1696,12 +1652,11 @@
       els.playerList.innerHTML = `<li class="empty-roster">Agrega de 5 a 10 jugadores.</li>`;
     } else {
       els.playerList.innerHTML = state.playerNames.map((name, idx) => {
-        const color = getPlayerColor(name);
         const photo = getPlayerPhoto(name);
         return `
-          <li class="player-item" style="--player-color: ${color}">
+          <li class="player-item">
             <button class="avatar-btn" type="button" data-photo-idx="${idx}" aria-label="Cambiar foto de ${escapeHtml(name)}">
-              ${renderAvatarHtml(name, color, photo, 'avatar-md')}
+              ${renderAvatarHtml(name, photo, 'avatar-md')}
             </button>
             <span class="player-item-name">${escapeHtml(name)}</span>
             <button class="row-btn" type="button" data-remove="${idx}" aria-label="Eliminar">✕</button>
@@ -1727,7 +1682,6 @@
       return {
         id: idx,
         name,
-        color: getPlayerColor(name),
         photo: getPlayerPhoto(name),
         role,
         party: role === 'liberal' ? 'liberal' : 'fascist',
@@ -1785,7 +1739,7 @@
     const initial = escapeHtml((person.name || '?').trim().charAt(0).toUpperCase() || '?');
     const mediaHtml = person.photo
       ? `<img src="${person.photo}" alt="${escapeHtml(person.name)}" />`
-      : `<div class="photo-tile-fallback"><span class="photo-tile-initial" style="--player-color: ${person.color}">${initial}</span></div>`;
+      : `<div class="photo-tile-fallback"><span class="photo-tile-initial">${initial}</span></div>`;
 
     const badgeHtml = isHitler
       ? `<span class="hitler-crown-pill">${REPTILIAN_ICON} HITLER</span>`
@@ -1904,7 +1858,7 @@
       const initial = escapeHtml((p.name || '?').trim().charAt(0).toUpperCase() || '?');
       const mediaHtml = p.photo
         ? `<img class="seq-ally-photo" src="${p.photo}" alt="${escapeHtml(p.name)}" />`
-        : `<div class="seq-ally-fallback"><span class="seq-ally-initial" style="--player-color: ${p.color}">${initial}</span></div>`;
+        : `<div class="seq-ally-fallback"><span class="seq-ally-initial">${initial}</span></div>`;
       const tagContent = slide.isHitler
         ? `${REPTILIAN_ICON} ★ ${escapeHtml(slide.tag)}`
         : escapeHtml(slide.tag);
@@ -2074,10 +2028,9 @@
     }).join('');
 
     els.sealedPlayerName.textContent = currentPlayer.name;
-    els.sealedPlayerName.style.color = currentPlayer.color;
+    els.sealedPlayerName.style.color = '';
     els.sealedPlayerAvatar.innerHTML = renderAvatarHtml(
       currentPlayer.name,
-      currentPlayer.color,
       currentPlayer.photo,
       'avatar-back-hero'
     );
@@ -2276,10 +2229,9 @@
     if (!state.game) return showScreen('setup');
     const firstPres = state.game.players[state.game.firstPresIdx];
     els.presRevealName.textContent = firstPres.name;
-    els.presRevealName.style.color = firstPres.color;
+    els.presRevealName.style.color = '';
     els.presRevealAvatar.innerHTML = renderAvatarHtml(
       firstPres.name,
-      firstPres.color,
       firstPres.photo,
       'avatar-pres-hero'
     );
@@ -2509,10 +2461,10 @@
     const initial = escapeHtml((p.name || '?').trim().charAt(0).toUpperCase() || '?');
     const mediaHtml = p.photo
       ? `<img src="${p.photo}" alt="${escapeHtml(p.name)}" />`
-      : `<div class="photo-pick-fallback"><span class="photo-pick-initial" style="--player-color: ${p.color}">${initial}</span></div>`;
+      : `<div class="photo-pick-fallback"><span class="photo-pick-initial">${initial}</span></div>`;
     const badgeHtml = statusTag ? `<span class="photo-pick-status">${escapeHtml(statusTag)}</span>` : '';
     return `
-      <button class="photo-pick-card" type="button" ${dataAttr}="${p.id}" style="--player-color: ${p.color}" ${disabled ? 'disabled' : ''}>
+      <button class="photo-pick-card" type="button" ${dataAttr}="${p.id}" ${disabled ? 'disabled' : ''}>
         ${mediaHtml}
         ${badgeHtml}
         <div class="photo-pick-footer">
@@ -2583,7 +2535,7 @@
           invFlipRaf = null;
         }
 
-        const backAvatarHtml = renderAvatarHtml(target.name, target.color, target.photo, 'avatar-back-hero');
+        const backAvatarHtml = renderAvatarHtml(target.name, target.photo, 'avatar-back-hero');
 
         openModal('Investigar jugador', `
           <div class="flip-scene inv-flip-scene">
@@ -2592,7 +2544,7 @@
                 <div class="card-back-inner">
                   <div class="back-turn-header">
                     <span class="back-turn-label">SOLO PRESIDENTE • INVESTIGANDO</span>
-                    <h2 class="back-turn-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+                    <h2 class="back-turn-name">${escapeHtml(target.name)}</h2>
                   </div>
                   <div class="back-photo-frame">${backAvatarHtml}</div>
                   <span class="back-secret-tag">BANDO OCULTO</span>
@@ -2642,7 +2594,7 @@
                 invFront.innerHTML = `
                   <div class="role-center-full">
                     <div class="role-emblem">${emblem}</div>
-                    <span class="inv-target-name" style="color: ${target.color}">${escapeHtml(target.name)}</span>
+                    <span class="inv-target-name">${escapeHtml(target.name)}</span>
                     <h2 class="role-name">${title}</h2>
                     <p class="role-tip">${note}</p>
                   </div>
@@ -2923,7 +2875,7 @@
       const deadFaceHtml = `
         <div class="exec-dead-avatar">
           <div class="dead-face-wrap">
-            ${renderAvatarHtml(target.name, target.color, target.photo, 'avatar-xl')}
+            ${renderAvatarHtml(target.name, target.photo, 'avatar-xl')}
             ${DEAD_X_SVG}
           </div>
         </div>
@@ -2952,7 +2904,7 @@
               <span class="reptile-crest-ico">${REPTILIAN_ICON}</span>
               <span class="victory-eyebrow">ERA HITLER</span>
             </div>
-            <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+            <h2 class="exec-dead-name exec-hitler-name">${escapeHtml(target.name)}</h2>
             <div class="victory-rule-line"></div>
             <h3>¡FELICIDADES,<br>EQUIPO LIBERAL!</h3>
           </div>
@@ -2962,7 +2914,7 @@
         els.execResultCard.className = 'exec-result-card';
         els.execResultCard.innerHTML = `
           ${deadFaceHtml}
-          <h2 class="exec-dead-name" style="color: ${target.color}">${escapeHtml(target.name)}</h2>
+          <h2 class="exec-dead-name">${escapeHtml(target.name)}</h2>
           <div class="exec-dead-status">HA MUERTO</div>
           <div class="exec-continue-big">CONTINÚA EL JUEGO</div>
           <p>Queda fuera de la partida (no puede hablar, votar ni postularse).</p>
@@ -3334,7 +3286,6 @@
 
     els.btnClearPlayers.addEventListener('click', () => {
       state.playerNames = [];
-      state.playerColors = {};
       state.playerPhotos = {};
       state.pendingPhoto = null;
       state.photoEditTarget = null;
