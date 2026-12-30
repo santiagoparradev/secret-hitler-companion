@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Jost:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -60,22 +60,24 @@
           </svg>
 
           <svg class="trio-icon trio-center" viewBox="0 0 100 100" fill="none">
-            <line x1="16" y1="16" x2="84" y2="84" stroke="#efe1c6" stroke-width="3.5" stroke-linecap="round"/>
-            <ellipse cx="29" cy="21" rx="7" ry="3.2" transform="rotate(-15 29 21)" fill="#efe1c6"/>
-            <ellipse cx="21" cy="29" rx="7" ry="3.2" transform="rotate(-75 21 29)" fill="#efe1c6"/>
-            <ellipse cx="42" cy="34" rx="7.5" ry="3.4" transform="rotate(-15 42 34)" fill="#efe1c6"/>
-            <ellipse cx="34" cy="42" rx="7.5" ry="3.4" transform="rotate(-75 34 42)" fill="#efe1c6"/>
-            <ellipse cx="56" cy="48" rx="7.5" ry="3.4" transform="rotate(-15 56 48)" fill="#efe1c6"/>
-            <ellipse cx="48" cy="56" rx="7.5" ry="3.4" transform="rotate(-75 48 56)" fill="#efe1c6"/>
-            <ellipse cx="69" cy="61" rx="7" ry="3.2" transform="rotate(-15 69 61)" fill="#efe1c6"/>
-            <ellipse cx="61" cy="69" rx="7" ry="3.2" transform="rotate(-75 61 69)" fill="#efe1c6"/>
-            <ellipse cx="80" cy="74" rx="5.5" ry="2.6" transform="rotate(-15 80 74)" fill="#efe1c6"/>
-            <ellipse cx="74" cy="80" rx="5.5" ry="2.6" transform="rotate(-75 74 80)" fill="#efe1c6"/>
-            <polygon points="16,84 25,64 62,27 73,38 36,75" fill="#c83b2b" stroke="#efe1c6" stroke-width="2.5" stroke-linejoin="round"/>
-            <line x1="25" y1="75" x2="64" y2="36" stroke="#efe1c6" stroke-width="1.5" opacity="0.7"/>
-            <line x1="57" y1="22" x2="78" y2="43" stroke="#efe1c6" stroke-width="5" stroke-linecap="round"/>
-            <line x1="68" y1="32" x2="83" y2="17" stroke="#cfa04e" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="85" cy="15" r="4" fill="#efe1c6"/>
+            <g class="trio-laurel">
+              <line x1="16" y1="16" x2="84" y2="84" stroke="#efe1c6" stroke-width="3.5" stroke-linecap="round"/>
+              <ellipse cx="29" cy="21" rx="7" ry="3.2" transform="rotate(-15 29 21)" fill="#efe1c6"/>
+              <ellipse cx="21" cy="29" rx="7" ry="3.2" transform="rotate(-75 21 29)" fill="#efe1c6"/>
+              <ellipse cx="42" cy="34" rx="7.5" ry="3.4" transform="rotate(-15 42 34)" fill="#efe1c6"/>
+              <ellipse cx="34" cy="42" rx="7.5" ry="3.4" transform="rotate(-75 34 42)" fill="#efe1c6"/>
+              <ellipse cx="56" cy="48" rx="7.5" ry="3.4" transform="rotate(-15 56 48)" fill="#efe1c6"/>
+              <ellipse cx="48" cy="56" rx="7.5" ry="3.4" transform="rotate(-75 48 56)" fill="#efe1c6"/>
+              <ellipse cx="69" cy="61" rx="7" ry="3.2" transform="rotate(-15 69 61)" fill="#efe1c6"/>
+              <ellipse cx="61" cy="69" rx="7" ry="3.2" transform="rotate(-75 61 69)" fill="#efe1c6"/>
+              <ellipse cx="80" cy="74" rx="5.5" ry="2.6" transform="rotate(-15 80 74)" fill="#efe1c6"/>
+              <ellipse cx="74" cy="80" rx="5.5" ry="2.6" transform="rotate(-75 74 80)" fill="#efe1c6"/>
+            </g>
+            <polygon class="trio-blade" points="16,84 25,64 62,27 73,38 36,75" fill="#c83b2b" stroke="#efe1c6" stroke-width="2.5" stroke-linejoin="round"/>
+            <line class="trio-blade-ridge" x1="25" y1="75" x2="64" y2="36" stroke="#efe1c6" stroke-width="1.5" opacity="0.7"/>
+            <line class="trio-guard" x1="57" y1="22" x2="78" y2="43" stroke="#efe1c6" stroke-width="5" stroke-linecap="round"/>
+            <line class="trio-hilt" x1="68" y1="32" x2="83" y2="17" stroke="#cfa04e" stroke-width="7" stroke-linecap="round"/>
+            <circle class="trio-pommel" cx="85" cy="15" r="4" fill="#efe1c6"/>
           </svg>
 
           <!-- Blue Dove -->
@@ -164,19 +166,21 @@
             <div class="flip-face flip-back">
               <div class="card-back-inner">
                 <svg class="card-back-watermark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-                  <line x1="12" y1="12" x2="88" y2="88" stroke="#e4d0ac" stroke-width="2.8" stroke-linecap="round" opacity="0.42"/>
-                  <ellipse cx="26" cy="18" rx="7.2" ry="3.0" transform="rotate(-15 26 18)" fill="#e4d0ac" opacity="0.42"/>
-                  <ellipse cx="18" cy="26" rx="7.2" ry="3.0" transform="rotate(-75 18 26)" fill="#e4d0ac" opacity="0.42"/>
-                  <ellipse cx="42" cy="34" rx="7.5" ry="3.2" transform="rotate(-15 42 34)" fill="#e4d0ac" opacity="0.40"/>
-                  <ellipse cx="34" cy="42" rx="7.5" ry="3.2" transform="rotate(-75 34 42)" fill="#e4d0ac" opacity="0.40"/>
-                  <ellipse cx="58" cy="50" rx="7.5" ry="3.2" transform="rotate(-15 58 50)" fill="#e4d0ac" opacity="0.40"/>
-                  <ellipse cx="50" cy="58" rx="7.5" ry="3.2" transform="rotate(-75 50 58)" fill="#e4d0ac" opacity="0.40"/>
-                  <ellipse cx="74" cy="66" rx="7.2" ry="3.0" transform="rotate(-15 74 66)" fill="#e4d0ac" opacity="0.42"/>
-                  <ellipse cx="66" cy="74" rx="7.2" ry="3.0" transform="rotate(-75 66 74)" fill="#e4d0ac" opacity="0.42"/>
-                  <polygon points="12,88 22,66 62,26 74,38 34,78" fill="#c83b2b" stroke="#efe1c6" stroke-width="1.6" opacity="0.46"/>
-                  <line x1="56" y1="20" x2="80" y2="44" stroke="#efe1c6" stroke-width="4.5" stroke-linecap="round" opacity="0.42"/>
-                  <line x1="68" y1="32" x2="86" y2="14" stroke="#cfa04e" stroke-width="6.2" stroke-linecap="round" opacity="0.48"/>
-                  <circle cx="88" cy="12" r="3.4" fill="#efe1c6" opacity="0.45"/>
+                  <g class="wm-laurel">
+                    <line x1="12" y1="12" x2="88" y2="88" stroke="#e4d0ac" stroke-width="2.8" stroke-linecap="round" opacity="0.42"/>
+                    <ellipse cx="26" cy="18" rx="7.2" ry="3.0" transform="rotate(-15 26 18)" fill="#e4d0ac" opacity="0.42"/>
+                    <ellipse cx="18" cy="26" rx="7.2" ry="3.0" transform="rotate(-75 18 26)" fill="#e4d0ac" opacity="0.42"/>
+                    <ellipse cx="42" cy="34" rx="7.5" ry="3.2" transform="rotate(-15 42 34)" fill="#e4d0ac" opacity="0.40"/>
+                    <ellipse cx="34" cy="42" rx="7.5" ry="3.2" transform="rotate(-75 34 42)" fill="#e4d0ac" opacity="0.40"/>
+                    <ellipse cx="58" cy="50" rx="7.5" ry="3.2" transform="rotate(-15 58 50)" fill="#e4d0ac" opacity="0.40"/>
+                    <ellipse cx="50" cy="58" rx="7.5" ry="3.2" transform="rotate(-75 50 58)" fill="#e4d0ac" opacity="0.40"/>
+                    <ellipse cx="74" cy="66" rx="7.2" ry="3.0" transform="rotate(-15 74 66)" fill="#e4d0ac" opacity="0.42"/>
+                    <ellipse cx="66" cy="74" rx="7.2" ry="3.0" transform="rotate(-75 66 74)" fill="#e4d0ac" opacity="0.42"/>
+                  </g>
+                  <polygon class="wm-blade" points="12,88 22,66 62,26 74,38 34,78" fill="#c83b2b" stroke="#efe1c6" stroke-width="1.6" opacity="0.46"/>
+                  <line class="wm-guard" x1="56" y1="20" x2="80" y2="44" stroke="#efe1c6" stroke-width="4.5" stroke-linecap="round" opacity="0.42"/>
+                  <line class="wm-hilt" x1="68" y1="32" x2="86" y2="14" stroke="#cfa04e" stroke-width="6.2" stroke-linecap="round" opacity="0.48"/>
+                  <circle class="wm-pommel" cx="88" cy="12" r="3.4" fill="#efe1c6" opacity="0.45"/>
                 </svg>
 
                 <div class="back-turn-header">

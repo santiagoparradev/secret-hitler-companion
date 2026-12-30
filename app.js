@@ -98,6 +98,38 @@
     </svg>
   `;
 
+  const LIBERAL_TIPS = [
+    { title: 'Di siempre la verdad', body: 'Revela exactamente qué cartas robaste y pasaste.' },
+    { title: 'Nunca descartes azul', body: 'Si robas una carta liberal, juégala o pásala siempre.' },
+    { title: 'Cuenta el mazo', body: 'Hay 11 rojas y 6 azules: comprueba si las historias cuadran.' },
+    { title: 'Ojo tras la 3.ª roja', body: 'Si Hitler sale Canciller con 3 rojas, pierden al instante.' },
+    { title: 'Frena las prisas', body: 'Debatir y hacer preguntas siempre favorece a los Liberales.' },
+    { title: 'Observa los votos', body: 'Los Fascistas suelen votar Sí rápido a gobiernos dudosos.' },
+    { title: 'Tres sospechosos', body: 'Si sale roja: el Presidente, el Canciller o el mazo.' },
+    { title: 'Duda del conflicto', body: 'Si Presidente y Canciller se contradicen, uno está mintiendo.' },
+    { title: 'Confianza falsa', body: 'Un Fascista puede pasar una azul al inicio para disimular.' },
+    { title: 'Pregunta antes del poder', body: 'Antes de aprobar un poder, exige saber a quién elegirán.' },
+    { title: 'Investigar no delata a Hitler', body: 'Solo muestra el bando: Hitler sale como Fascista.' },
+    { title: 'No dispares a ciegas', body: 'Matar a un Liberal casi siempre regala la partida.' },
+    { title: 'Repite confiables', body: 'Rota el poder entre quienes ya pasaron cartas azules.' },
+    { title: 'Vigila al callado', body: 'Hitler suele evitar peleas y pasar desapercibido.' },
+    { title: 'El caos limpia límites', body: 'Tres votaciones en No revelan la carta superior del mazo.' },
+    { title: 'Ojo con el Veto', body: 'Si pasaste una azul y el Canciller pide Veto, está mintiendo: ¡recházalo!' }
+  ];
+
+  const HITLER_BLIND_TIPS = [
+    { title: 'Actúa como Liberal', body: 'Juega limpio al inicio para ganar la confianza de todos.' },
+    { title: 'Tus aliados te conocen', body: 'Identifícalos observando quién te defiende o te nomina.' },
+    { title: 'Tu meta es Canciller', body: 'Ganan al instante si sales Canciller tras 3 cartas rojas.' },
+    { title: 'No mientas temprano', body: 'Si te atrapan mintiendo, nadie te votará Canciller.' },
+    { title: 'Evita peleas', body: 'Deja que tus Fascistas creen caos mientras luces inocente.' },
+    { title: 'Pasa azules al inicio', body: 'Aprobar una carta azul te vuelve el Canciller favorito.' },
+    { title: 'Observa las votaciones', body: 'Fíjate quién vota Sí por ti sin que se lo pidas.' },
+    { title: 'Mantén la calma', body: 'Si dudan de ti, responde sereno y sin ponerte defensivo.' },
+    { title: 'Cuídate de las balas', body: 'Con 4 o 5 cartas rojas eres el blanco principal.' },
+    { title: 'Confía en tu equipo', body: 'Tus Fascistas buscarán abrirte camino a la Cancillería.' }
+  ];
+
   const POWERS_DETAIL = {
     special: {
       title: 'Elección Especial',
@@ -126,6 +158,8 @@
     roleHistory: {},  // { [lowerName]: { lastRole, roleStreak, lastTeam, teamStreak } }
     ambienceTheme: 'rain', // 'off' | 'rain' | 'parlor'
     ambienceVolume: 0.9,   // Default 90%
+    revealDurationSec: 10, // Flat equal reveal duration (default 10s, adjustable in Ajustes)
+    uiTheme: 'official',   // 'official' (secrethitler.com) | 'noir' (classic dark)
     game: null,
     revealTimerId: null,
     modalLocked: false,
@@ -166,8 +200,22 @@
       if (rawV4 && typeof parsed.ambienceVolume === 'number' && parsed.ambienceVolume >= 0.1 && parsed.ambienceVolume <= 1) {
         state.ambienceVolume = parsed.ambienceVolume;
       }
+      if (typeof parsed.revealDurationSec === 'number' && parsed.revealDurationSec >= 5 && parsed.revealDurationSec <= 20) {
+        state.revealDurationSec = Math.round(parsed.revealDurationSec);
+      }
+      if (parsed.uiTheme === 'official' || parsed.uiTheme === 'noir') {
+        state.uiTheme = parsed.uiTheme;
+      }
       state.playerNames.forEach((name) => ensurePlayerColor(name));
     } catch (_) {}
+  }
+
+  function applyUiTheme() {
+    document.body.classList.toggle('theme-official', state.uiTheme === 'official');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', state.uiTheme === 'official' ? '#f7e3c1' : '#161412');
+    }
   }
 
   function savePrefs() {
@@ -178,7 +226,9 @@
         playerPhotos: state.playerPhotos,
         roleHistory: state.roleHistory,
         ambienceTheme: state.ambienceTheme,
-        ambienceVolume: state.ambienceVolume
+        ambienceVolume: state.ambienceVolume,
+        revealDurationSec: state.revealDurationSec,
+        uiTheme: state.uiTheme
       }));
     } catch (_) {
       // If storage quota is exceeded, save without photos so core prefs never fail
@@ -188,7 +238,9 @@
           playerColors: state.playerColors,
           roleHistory: state.roleHistory,
           ambienceTheme: state.ambienceTheme,
-          ambienceVolume: state.ambienceVolume
+          ambienceVolume: state.ambienceVolume,
+          revealDurationSec: state.revealDurationSec,
+          uiTheme: state.uiTheme
         }));
       } catch (_) {}
     }
@@ -1780,33 +1832,158 @@
     return '';
   }
 
-  function buildRoleFrontHtml(player, game) {
-    const { config } = game;
-    const galleryHtml = buildTeamGalleryHtml(player, game);
-    const hasGallery = Boolean(galleryHtml);
-    const hitlerBgHtml = player.role === 'hitler'
-      ? `<div class="hitler-reptile-bg" aria-hidden="true">${REPTILIAN_ICON}</div>`
-      : '';
+  // -----------------------------
+  // V24 SEQUENTIAL SLIDE BUILDER (EQUAL CARD COUNT K = config.fascists FOR EVERYONE!)
+  // -----------------------------
+  function buildSequentialSlides(player, game) {
+    const { players, config } = game;
+    const cardCount = config.fascists; // 5-6p: 1 | 7-8p: 2 | 9-10p: 3
+    const hitlerPlayer = players.find((p) => p.role === 'hitler');
+    const otherFascists = players.filter((p) => p.role === 'fascist' && p.id !== player.id);
 
-    if (hasGallery) {
-      // No player name inside card + compact header -> maximum hero space for team photos!
+    if (player.role === 'fascist') {
+      const slides = [];
+      otherFascists.forEach((ally, idx) => {
+        const label = otherFascists.length > 1
+          ? `TU COMPAÑERO ${idx + 1}`
+          : 'TU COMPAÑERO FASCISTA';
+        slides.push({
+          type: 'ally',
+          isHitler: false,
+          person: ally,
+          tag: label,
+          sub: 'Es Fascista igual que tú'
+        });
+      });
+      if (hitlerPlayer) {
+        slides.push({
+          type: 'ally',
+          isHitler: true,
+          person: hitlerPlayer,
+          tag: 'HITLER',
+          sub: config.hitlerKnowsFascists
+            ? 'Él sabe que eres su compañero Fascista'
+            : 'Él NO sabe quién eres — ayúdalo a ser Canciller'
+        });
+      }
+      return slides;
+    }
+
+    if (player.role === 'hitler') {
+      if (config.hitlerKnowsFascists && otherFascists.length > 0) {
+        return otherFascists.map((ally) => ({
+          type: 'ally',
+          isHitler: false,
+          person: ally,
+          tag: 'TU COMPAÑERO FASCISTA',
+          sub: 'Él sabe que eres Hitler — apóyense para ganar'
+        }));
+      }
+      const pickedHitlerTips = shuffleArray(HITLER_BLIND_TIPS).slice(0, cardCount);
+      return pickedHitlerTips.map((tip, idx) => ({
+        type: 'tip',
+        badge: `CONSEJO ${idx + 1} DE ${cardCount}`,
+        title: tip.title,
+        body: tip.body
+      }));
+    }
+
+    // Liberal: exactly K = config.fascists tip cards (same count & flat duration as Fascists!)
+    const picked = shuffleArray(LIBERAL_TIPS).slice(0, cardCount);
+    return picked.map((tip, idx) => ({
+      type: 'tip',
+      badge: `CONSEJO ${idx + 1} DE ${cardCount}`,
+      title: tip.title,
+      body: tip.body
+    }));
+  }
+
+  function renderSlideHtml(slide) {
+    if (slide.type === 'ally') {
+      const p = slide.person;
+      const initial = escapeHtml((p.name || '?').trim().charAt(0).toUpperCase() || '?');
+      const mediaHtml = p.photo
+        ? `<img class="seq-ally-photo" src="${p.photo}" alt="${escapeHtml(p.name)}" />`
+        : `<div class="seq-ally-fallback"><span class="seq-ally-initial" style="--player-color: ${p.color}">${initial}</span></div>`;
+      const tagContent = slide.isHitler
+        ? `${REPTILIAN_ICON} ★ ${escapeHtml(slide.tag)}`
+        : escapeHtml(slide.tag);
+
       return `
-        ${hitlerBgHtml}
-        <div class="role-header-compact">
-          <div class="role-emblem-sm">${ROLE_EMBLEMS[player.role]}</div>
-          <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
+        <div class="seq-slide seq-ally-slide ${slide.isHitler ? 'is-hitler-ally' : ''}">
+          ${mediaHtml}
+          <div class="seq-ally-top">
+            <span class="seq-ally-tag">${tagContent}</span>
+          </div>
+          <div class="seq-ally-bottom">
+            <h3 class="seq-ally-name">${escapeHtml(p.name)}</h3>
+            <p class="seq-ally-sub">${escapeHtml(slide.sub)}</p>
+          </div>
         </div>
-        ${galleryHtml}
-        <p class="role-tip-compact">${escapeHtml(getRoleTip(player, config))}</p>
       `;
     }
 
     return `
+      <div class="seq-slide seq-tip-slide">
+        <span class="seq-tip-badge">${escapeHtml(slide.badge)}</span>
+        <h3 class="seq-tip-title">${escapeHtml(slide.title)}</h3>
+        <p class="seq-tip-body">${escapeHtml(slide.body)}</p>
+      </div>
+    `;
+  }
+
+  function buildRoleFrontHtml(player, slides) {
+    const isHitler = player.role === 'hitler';
+    const roleLabel = getRoleTitle(player.role);
+    const fullRoleHeadline = `ERES ${roleLabel}`;
+
+    const hitlerBgHtml = isHitler
+      ? `<div class="vip-gold-sheen" aria-hidden="true"></div><div class="hitler-reptile-bg" aria-hidden="true">${REPTILIAN_ICON}</div>`
+      : '';
+
+    const heroPhotoHtml = player.photo
+      ? `<img class="hero-bg-photo" src="${player.photo}" alt="${escapeHtml(player.name)}" /><div class="hero-bg-scrim" aria-hidden="true"></div>`
+      : '';
+
+    const vipPillHtml = isHitler
+      ? `<span class="hitler-vip-pill">${REPTILIAN_ICON} TARJETA ESPECIAL</span>`
+      : '';
+
+    const segsHtml = slides.map((_, idx) => `
+      <button class="seq-seg" type="button" data-seq-idx="${idx}" aria-label="Tarjeta ${idx + 1}">
+        <span class="seq-seg-fill"></span>
+      </button>
+    `).join('');
+
+    const navHintsHtml = slides.length > 1
+      ? `<span class="seq-tap-hint left" aria-hidden="true">‹</span><span class="seq-tap-hint right" aria-hidden="true">›</span>`
+      : '';
+
+    const navCaptionHtml = slides.length > 1
+      ? `<p class="seq-nav-caption">Toca izquierda o derecha para navegar</p>`
+      : '';
+
+    return `
       ${hitlerBgHtml}
-      <div class="role-center-full">
-        <div class="role-emblem">${ROLE_EMBLEMS[player.role]}</div>
-        <h2 class="role-name">${escapeHtml(getRoleTitle(player.role))}</h2>
-        <p class="role-tip">${escapeHtml(getRoleTip(player, config))}</p>
+      <div id="role-seq-shell" class="role-seq-shell">
+        <div class="role-hero-panel">
+          ${heroPhotoHtml}
+          <div class="hero-foreground">
+            <div class="hero-emblem">${ROLE_EMBLEMS[player.role]}</div>
+            <span class="hero-kicker">TU ROL SECRETO</span>
+            <h2 class="hero-role-title">${escapeHtml(fullRoleHeadline)}</h2>
+            ${vipPillHtml}
+          </div>
+        </div>
+
+        <div class="seq-cards-area">
+          <div class="seq-slide-viewport" id="seq-slide-viewport-wrap">
+            <div id="seq-slide-viewport" style="width:100%;height:100%;display:flex;"></div>
+            ${navHintsHtml}
+          </div>
+          <div id="seq-progress-row" class="seq-progress-row">${segsHtml}</div>
+          ${navCaptionHtml}
+        </div>
       </div>
     `;
   }
@@ -1815,13 +1992,22 @@
   // BULLETPROOF 3D FLIP ENGINE (Safari/iOS-Safe, Zero Mirrored Text)
   // -----------------------------
   let revealExtraTimers = [];
+  let seqAutoTimers = [];
   let activeFlipRaf = null;
   let invFlipRaf = null;
+  let activeSeqController = null;
+
+  function clearSeqAutoTimers() {
+    seqAutoTimers.forEach((id) => clearTimeout(id));
+    seqAutoTimers = [];
+  }
 
   function clearAllRevealTimers() {
     clearRevealTimer();
+    clearSeqAutoTimers();
     revealExtraTimers.forEach((id) => clearTimeout(id));
     revealExtraTimers = [];
+    activeSeqController = null;
     if (activeFlipRaf !== null) {
       cancelAnimationFrame(activeFlipRaf);
       activeFlipRaf = null;
@@ -1937,48 +2123,137 @@
 
   function handleSliderUnlocked() {
     if (!state.game) return;
-    const { players, revealOrder, revealIndex, config } = state.game;
+    const { players, revealOrder, revealIndex } = state.game;
     const currentPlayer = players[revealOrder[revealIndex]];
 
-    // Hide slider immediately once committed and play IDENTICAL fixed-duration reveal sound for ALL roles!
+    // Hide slider immediately once committed and play IDENTICAL fixed reveal click/flip sound!
     els.revealSliderWrap.classList.add('hidden');
     AudioEngine.playRevealCommitSound(false);
 
-    // Fascists (and 5-6p Hitler) have teammates to study -> fast flip (0.65s)
-    // Liberals & blind Hitler (7-10p) -> random 3.0s–5.0s suspenseful multi-turn flip to camouflage read time!
-    const hasAlliesToStudy =
-      currentPlayer.role === 'fascist' ||
-      (currentPlayer.role === 'hitler' && config.hitlerKnowsFascists);
+    // Build K = config.fascists sequential cards (same count & flat total time for EVERY player!)
+    const slides = buildSequentialSlides(currentPlayer, state.game);
+    const totalMs = Math.max(5000, (state.revealDurationSec || 10) * 1000);
+    // 2.5 spins (900 deg) before landing face-up on Hero Banner!
+    const spinMs = 1350;
+    const heroSlideUpAt = Math.min(2900, Math.max(spinMs + 850, Math.round(totalMs * 0.30)));
+    const cardsTotalMs = Math.max(1800, totalMs - heroSlideUpAt);
+    const perCardMs = Math.round(cardsTotalMs / Math.max(1, slides.length));
+
+    els.flipCard.dataset.flatDurationMs = String(totalMs);
+    els.flipCard.dataset.slideCount = String(slides.length);
+
+    let currentSlideIdx = 0;
+    let cardsStageOpen = false;
+
+    function showSlideAt(idx, animateBarMs = 0) {
+      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+      currentSlideIdx = clamped;
+      const viewport = document.getElementById('seq-slide-viewport');
+      const segs = Array.from(document.querySelectorAll('#seq-progress-row .seq-seg'));
+      if (!viewport || !slides[clamped]) return;
+
+      viewport.innerHTML = renderSlideHtml(slides[clamped]);
+      els.flipCard.dataset.activeSlide = String(clamped);
+
+      const leftHint = document.querySelector('#seq-slide-viewport-wrap .seq-tap-hint.left');
+      const rightHint = document.querySelector('#seq-slide-viewport-wrap .seq-tap-hint.right');
+      if (leftHint) leftHint.classList.toggle('is-disabled', clamped <= 0);
+      if (rightHint) rightHint.classList.toggle('is-disabled', clamped >= slides.length - 1);
+
+      segs.forEach((seg, sIdx) => {
+        const fill = seg.querySelector('.seq-seg-fill');
+        seg.classList.toggle('done', sIdx < clamped);
+        if (!fill) return;
+        fill.style.transition = 'none';
+        if (sIdx < clamped) {
+          fill.style.width = '100%';
+        } else if (sIdx === clamped) {
+          if (animateBarMs > 0) {
+            fill.style.width = '0%';
+            void fill.offsetWidth;
+            fill.style.transition = `width ${animateBarMs}ms linear`;
+            fill.style.width = '100%';
+          } else {
+            fill.style.width = '100%';
+          }
+        } else {
+          fill.style.width = '0%';
+        }
+      });
+    }
+
+    // Stories-style manual tap controller (NO-OP at first/last slide!)
+    activeSeqController = {
+      step(dir) {
+        if (!cardsStageOpen || slides.length <= 1) return;
+        const nextIdx = currentSlideIdx + dir;
+        if (nextIdx < 0 || nextIdx >= slides.length) return;
+        // Pause automatic slide switching so the player can read calmly at their own pace!
+        clearSeqAutoTimers();
+        showSlideAt(nextIdx, 0);
+        triggerHaptic(8);
+      },
+      goTo(idx) {
+        if (!cardsStageOpen) return;
+        if (idx === currentSlideIdx || idx < 0 || idx >= slides.length) return;
+        clearSeqAutoTimers();
+        showSlideAt(idx, 0);
+        triggerHaptic(8);
+      }
+    };
 
     const mountRoleFront = () => {
       if (!state.game || state.screen !== 'reveal') return;
-      els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}`;
-      els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, state.game);
+      const vipCls = currentPlayer.role === 'hitler' ? ' vip-gold-card' : '';
+      els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}${vipCls}`;
+      els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, slides);
     };
 
-    if (hasAlliesToStudy) {
-      animateFlipCard(els.flipCard, {
-        fromDeg: currentRoleTiltDeg,
-        toDeg: 180,
-        durationMs: 640,
-        mountAtDeg: 90,
-        onMountFront: mountRoleFront,
-        onDone: finishFlipReveal,
-        storeRaf: (id) => { activeFlipRaf = id; }
+    // Multi-spin 3D flip (2.5 turns = 900 deg) before revealing the Hero Role Banner!
+    animateFlipCard(els.flipCard, {
+      fromDeg: currentRoleTiltDeg,
+      toDeg: 900,
+      durationMs: spinMs,
+      mountAtDeg: 810,
+      onMountFront: mountRoleFront,
+      storeRaf: (id) => { activeFlipRaf = id; }
+    });
+
+    // At heroSlideUpAt: glide Hero Banner smoothly up -> start auto-cycling the K cards!
+    revealExtraTimers.push(setTimeout(() => {
+      if (!state.game || state.screen !== 'reveal') return;
+      cardsStageOpen = true;
+      const shell = document.getElementById('role-seq-shell');
+      if (shell) shell.classList.add('stage-cards');
+
+      // Wire clickable progress bars immediately once cards stage opens
+      const segs = Array.from(document.querySelectorAll('#seq-progress-row .seq-seg'));
+      segs.forEach((seg, sIdx) => {
+        seg.classList.add('clickable');
+        seg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (activeSeqController) activeSeqController.goTo(sIdx);
+        });
       });
-    } else {
-      const slowDurationMs = 3000 + secureRandomInt(2001);
-      els.flipCard.dataset.lastFlipMs = String(slowDurationMs);
-      animateFlipCard(els.flipCard, {
-        fromDeg: currentRoleTiltDeg,
-        toDeg: 540,
-        durationMs: slowDurationMs,
-        mountAtDeg: 450,
-        onMountFront: mountRoleFront,
-        onDone: finishFlipReveal,
-        storeRaf: (id) => { activeFlipRaf = id; }
+
+      slides.forEach((_, idx) => {
+        const at = idx * perCardMs;
+        if (idx === 0) {
+          showSlideAt(0, perCardMs);
+        } else {
+          seqAutoTimers.push(setTimeout(() => {
+            if (!state.game || state.screen !== 'reveal') return;
+            showSlideAt(idx, perCardMs);
+          }, at));
+        }
       });
-    }
+    }, heroSlideUpAt));
+
+    // At exact flat totalMs: unlock "Ocultar y pasar" (same flat duration for every player!)
+    revealExtraTimers.push(setTimeout(() => {
+      if (!state.game || state.screen !== 'reveal') return;
+      finishFlipReveal();
+    }, totalMs));
   }
 
   function advanceReveal() {
@@ -2771,19 +3046,83 @@
         `;
       }).join('');
 
+      const themeOptions = [
+        {
+          id: 'official',
+          title: 'Oficial (Secret Hitler)',
+          desc: 'Crema pergamino, coral, azul liberal y tinta (secrethitler.com)'
+        },
+        {
+          id: 'noir',
+          title: 'Noir Oscuro',
+          desc: 'Estilo Berlín 1932 oscuro para mesas con poca luz'
+        }
+      ];
+
+      const themeListHtml = themeOptions.map((opt) => {
+        const active = state.uiTheme === opt.id;
+        return `
+          <button class="ambience-option ${active ? 'active' : ''}" type="button" data-ui-theme="${opt.id}">
+            <div>
+              <strong>${opt.title}</strong>
+              <small>${opt.desc}</small>
+            </div>
+            <span class="ambience-check">${active ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
       const volPct = Math.round(state.ambienceVolume * 100);
-      openModal('Ambiente de fondo', `
-        <p class="modal-note">Sonido sutil de fondo mientras la partida está en curso (se atenúa automáticamente al Investigar o Ejecutar).</p>
-        <div class="ambience-list">${listHtml}</div>
-        <div class="volume-row ${state.ambienceTheme === 'off' ? 'hidden' : ''}">
-          <label for="ambience-vol">
-            <span>Volumen del ambiente</span>
-            <span id="ambience-vol-label">${volPct}%</span>
-          </label>
-          <input id="ambience-vol" type="range" min="10" max="100" value="${volPct}" />
+      const revSec = state.revealDurationSec || 10;
+      openModal('Ajustes', `
+        <div class="settings-block">
+          <h4 class="settings-block-title">Tema visual</h4>
+          <div class="ambience-list">${themeListHtml}</div>
+        </div>
+
+        <div class="settings-block">
+          <h4 class="settings-block-title">Revelación de roles</h4>
+          <div class="volume-row" style="padding-top: 2px;">
+            <label for="reveal-dur-slider">
+              <span>Tiempo fijo por jugador</span>
+              <span id="reveal-dur-label">${revSec} seg</span>
+            </label>
+            <input id="reveal-dur-slider" type="range" min="5" max="20" step="1" value="${revSec}" />
+          </div>
+          <p class="modal-note">Todos los roles duran exactamente lo mismo, dividido entre las tarjetas.</p>
+        </div>
+
+        <div class="settings-block" style="border-bottom: none; padding-bottom: 0;">
+          <h4 class="settings-block-title">Ambiente de fondo</h4>
+          <div class="ambience-list">${listHtml}</div>
+          <div class="volume-row ${state.ambienceTheme === 'off' ? 'hidden' : ''}">
+            <label for="ambience-vol">
+              <span>Volumen del ambiente</span>
+              <span id="ambience-vol-label">${volPct}%</span>
+            </label>
+            <input id="ambience-vol" type="range" min="10" max="100" value="${volPct}" />
+          </div>
         </div>
         <button class="btn btn-dark" type="button" id="btn-amb-close">Listo</button>
       `, { locked: false, fullscreen: false });
+
+      els.modalBody.querySelectorAll('[data-ui-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.uiTheme = btn.getAttribute('data-ui-theme');
+          applyUiTheme();
+          savePrefs();
+          renderAmbience();
+        });
+      });
+
+      const revSlider = document.getElementById('reveal-dur-slider');
+      if (revSlider) {
+        revSlider.addEventListener('input', () => {
+          state.revealDurationSec = Number(revSlider.value);
+          document.getElementById('reveal-dur-label').textContent = `${revSlider.value} seg`;
+          savePrefs();
+        });
+      }
 
       els.modalBody.querySelectorAll('[data-ambience]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2914,6 +3253,7 @@
   // -----------------------------
   function init() {
     loadPrefs();
+    applyUiTheme();
     updateTimerUI();
 
     mainRoleSlider = createSliderController(
@@ -3007,6 +3347,16 @@
 
     els.btnDealRoles.addEventListener('click', startNewDeal);
     els.btnNextPlayer.addEventListener('click', advanceReveal);
+
+    // Tap left / right side of Reveal screen to browse sequential tips/teammates (Instagram Stories style)
+    els.screens.reveal.addEventListener('click', (e) => {
+      if (!activeSeqController) return;
+      if (e.target.closest('button, .slide-track, .seq-seg')) return;
+      const rect = els.screens.reveal.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      if (relX < rect.width * 0.5) activeSeqController.step(-1);
+      else activeSeqController.step(1);
+    });
 
     // First President screen controls
     els.btnRerollPres.addEventListener('click', () => {

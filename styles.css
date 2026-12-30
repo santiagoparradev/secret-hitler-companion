@@ -1141,9 +1141,9 @@ body {
 }
 
 .power-tile small {
-  font-size: 11.5px;
-  line-height: 1.25;
-  color: rgba(239, 225, 198, 0.55);
+  font-size: 13px;
+  line-height: 1.3;
+  color: rgba(239, 225, 198, 0.72);
 }
 
 /* Accidental-Tap-Safe Muted Footer (pinned at bottom; turns RED when Hitler dies) */
@@ -1262,9 +1262,9 @@ body {
 
 .modal-note {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: rgba(239, 225, 198, 0.82);
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: rgba(239, 225, 198, 0.86);
 }
 
 .picker-list {
@@ -1356,20 +1356,20 @@ body {
 
 .power-detail-box p {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: rgba(239, 225, 198, 0.88);
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: rgba(239, 225, 198, 0.92);
   text-align: left;
 }
 
 .power-detail-box .power-callout {
   width: 100%;
-  background: rgba(207, 160, 78, 0.12);
+  background: rgba(207, 160, 78, 0.14);
   border-left: 3px solid var(--gold);
   border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 13.5px;
-  line-height: 1.45;
+  padding: 12px 14px;
+  font-size: 15.5px;
+  line-height: 1.48;
   color: var(--paper);
   text-align: left;
 }
@@ -1416,7 +1416,7 @@ body {
 .intro-card h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 17px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--gold);
@@ -1424,31 +1424,31 @@ body {
 
 .intro-card p {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: rgba(239, 225, 198, 0.92);
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: rgba(239, 225, 198, 0.94);
 }
 
 .intro-steps {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
 }
 
 .intro-steps li {
-  font-size: 14px;
-  line-height: 1.48;
-  color: rgba(239, 225, 198, 0.9);
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(239, 225, 198, 0.92);
 }
 
 .intro-hint {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(239, 225, 198, 0.52);
+  color: rgba(239, 225, 198, 0.65);
   text-align: center;
   margin: 0;
 }
@@ -1458,22 +1458,22 @@ body {
   background: rgba(255, 244, 224, 0.04);
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 14px 16px;
 }
 
 .rules-section h4 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold);
 }
 
 .rules-section p, .rules-section li {
-  font-size: 13.5px;
-  line-height: 1.48;
-  color: rgba(239, 225, 198, 0.86);
+  font-size: 15.5px;
+  line-height: 1.52;
+  color: rgba(239, 225, 198, 0.9);
 }
 
 .rules-section ul {
@@ -2698,6 +2698,8 @@ body {
   margin: auto;
   perspective: 1200px;
   -webkit-perspective: 1200px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .flip-scene.inv-flip-scene {
@@ -2883,6 +2885,547 @@ body {
   color: rgba(239, 225, 198, 0.55);
 }
 
+/* ===========================
+   V24 SEQUENTIAL ROLE REVEAL + VIP GOLD HITLER CARD
+   =========================== */
+.play-card.card-hitler.vip-gold-card {
+  background: radial-gradient(circle at 50% 25%, #3d2c10 0%, #1b1307 68%, #281b09 100%);
+  border: 4px solid #f2c45e;
+  box-shadow:
+    inset 0 0 0 2px rgba(242, 196, 94, 0.42),
+    0 0 36px rgba(242, 196, 94, 0.32),
+    0 18px 42px rgba(0, 0, 0, 0.65);
+}
+
+.vip-gold-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 224, 138, 0.14) 48%,
+    rgba(255, 244, 200, 0.24) 50%,
+    rgba(255, 224, 138, 0.12) 52%,
+    transparent 62%
+  );
+  transform: translateX(-60%);
+  animation: vipSheenSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes vipSheenSweep {
+  0%, 100% { transform: translateX(-60%); }
+  50% { transform: translateX(60%); }
+}
+
+.role-seq-shell {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* HERO ROLE BANNER (Starts Full-Card with Player's Face -> Glides Up into Compact Header!) */
+.role-hero-panel {
+  position: relative;
+  flex: 1 1 100%;
+  min-height: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px 14px;
+  gap: 10px;
+  background: rgba(12, 10, 9, 0.55);
+  border: 1.5px solid rgba(239, 225, 198, 0.18);
+  transition: flex-basis 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              flex-grow 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              border-width 0.35s ease;
+}
+
+.card-liberal .role-hero-panel {
+  border-color: rgba(88, 168, 196, 0.55);
+  background: radial-gradient(circle at 50% 45%, rgba(44, 118, 152, 0.38), rgba(13, 24, 32, 0.88));
+}
+
+.card-fascist .role-hero-panel {
+  border-color: rgba(226, 76, 62, 0.65);
+  background: radial-gradient(circle at 50% 45%, rgba(168, 36, 26, 0.42), rgba(24, 11, 10, 0.9));
+}
+
+.card-hitler .role-hero-panel {
+  border: 3px solid #f2c45e;
+  background: linear-gradient(160deg, rgba(168, 120, 32, 0.42) 0%, rgba(28, 19, 8, 0.94) 65%, rgba(120, 84, 22, 0.38) 100%);
+  box-shadow: inset 0 0 18px rgba(242, 196, 94, 0.25), 0 4px 20px rgba(242, 196, 94, 0.22);
+}
+
+/* Player's own selfie behind the big "ERES ..." hero text */
+.hero-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.46;
+  filter: contrast(1.06) brightness(0.75);
+  transition: opacity 0.45s ease;
+}
+
+.hero-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(10, 8, 8, 0.28) 0%, rgba(10, 8, 8, 0.78) 100%);
+  pointer-events: none;
+}
+
+.hero-foreground {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: gap 0.4s ease;
+}
+
+.hero-emblem {
+  width: 78px;
+  height: 78px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 232, 0.86);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  transition: font-size 0.4s ease;
+}
+
+.hero-role-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff8eb;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.95), 0 0 26px rgba(0, 0, 0, 0.7);
+  transition: font-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-liberal .hero-role-title {
+  color: #96dcfa;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95), 0 0 24px rgba(61, 161, 219, 0.48);
+}
+
+.card-fascist .hero-role-title {
+  color: #ff7a6b;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95), 0 0 24px rgba(212, 68, 52, 0.55);
+}
+
+.card-hitler .hero-role-title {
+  color: #ffe08a;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.95), 0 0 28px rgba(242, 196, 94, 0.65);
+}
+
+.hitler-vip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f7d27a 0%, #c8912e 100%);
+  color: #161006;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.3s ease, max-height 0.3s ease, margin 0.3s ease;
+}
+
+.hitler-vip-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* SLID-UP STATE: Hero Banner docks cleanly at top while Sequential Cards open below! */
+.role-seq-shell.stage-cards .role-hero-panel {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.card-hitler .role-seq-shell.stage-cards .role-hero-panel {
+  padding: 12px 14px;
+  border-width: 3px;
+}
+
+.role-seq-shell.stage-cards .hero-bg-photo {
+  opacity: 0.24;
+}
+
+.role-seq-shell.stage-cards .hero-foreground {
+  flex-direction: row;
+  gap: 10px;
+}
+
+.role-seq-shell.stage-cards .hero-emblem {
+  width: 36px;
+  height: 36px;
+}
+
+.role-seq-shell.stage-cards .hero-kicker {
+  display: none;
+}
+
+.role-seq-shell.stage-cards .hero-role-title {
+  font-size: 27px;
+  letter-spacing: 0.06em;
+}
+
+.card-hitler .role-seq-shell.stage-cards .hero-role-title {
+  font-size: 30px;
+}
+
+.role-seq-shell.stage-cards .hitler-vip-pill {
+  display: none;
+}
+
+/* SEQUENTIAL SLIDE CONTAINER (Hidden in Stage 1 -> Smoothly opens in Stage 2!) */
+.seq-cards-area {
+  flex: 0 0 0px;
+  opacity: 0;
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: flex-grow 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease 0.14s;
+}
+
+.role-seq-shell.stage-cards .seq-cards-area {
+  flex: 1 1 auto;
+  opacity: 1;
+}
+
+.seq-slide-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.seq-slide {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: seqCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes seqCardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Teammate Slide (Huge Photo + Unmistakable Label!) */
+.seq-ally-slide {
+  position: relative;
+  background: #141110;
+  border: 2px solid rgba(226, 76, 62, 0.72);
+  justify-content: space-between;
+}
+
+.seq-ally-slide.is-hitler-ally {
+  border: 3.5px solid #f2c45e;
+  box-shadow: 0 0 26px rgba(242, 196, 94, 0.34), inset 0 0 0 1px rgba(242, 196, 94, 0.35);
+}
+
+.seq-ally-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.seq-ally-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.45));
+}
+
+.seq-ally-initial {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--player-color, #c48d72);
+  color: #161412;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.seq-ally-top {
+  position: relative;
+  z-index: 2;
+  padding: 10px 12px 18px;
+  background: linear-gradient(180deg, rgba(12, 8, 8, 0.92) 0%, rgba(12, 8, 8, 0.52) 68%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seq-ally-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(212, 68, 52, 0.92);
+  color: #fff6e8;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+
+.is-hitler-ally .seq-ally-tag {
+  background: linear-gradient(180deg, #f7d27a 0%, #c8912e 100%);
+  color: #161006;
+  font-size: 12.5px;
+  padding: 6px 14px;
+}
+
+.seq-ally-tag svg {
+  width: 15px;
+  height: 15px;
+}
+
+.seq-ally-bottom {
+  position: relative;
+  z-index: 2;
+  padding: 24px 12px 12px;
+  background: linear-gradient(0deg, rgba(10, 8, 8, 0.94) 0%, rgba(10, 8, 8, 0.58) 65%, transparent 100%);
+  text-align: center;
+}
+
+.seq-ally-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff8eb;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.95);
+}
+
+.is-hitler-ally .seq-ally-name {
+  color: #ffe29a;
+}
+
+.seq-ally-sub {
+  margin: 5px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: rgba(255, 246, 232, 0.9);
+}
+
+/* Tip Slide (Liberal & Blind Hitler — Large, Crisp, Easy to Read!) */
+.seq-tip-slide {
+  background: rgba(14, 12, 11, 0.72);
+  border: 1.5px solid rgba(239, 225, 198, 0.2);
+  padding: 20px 18px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.card-liberal .seq-tip-slide {
+  border-color: rgba(88, 168, 196, 0.45);
+  background: radial-gradient(circle at 50% 25%, rgba(44, 118, 152, 0.24), rgba(12, 20, 26, 0.88));
+}
+
+.card-hitler .seq-tip-slide {
+  border-color: rgba(242, 196, 94, 0.52);
+  background: radial-gradient(circle at 50% 25%, rgba(168, 120, 32, 0.24), rgba(20, 14, 7, 0.9));
+}
+
+.seq-tip-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(207, 160, 78, 0.36);
+  background: rgba(207, 160, 78, 0.12);
+}
+
+.card-liberal .seq-tip-badge {
+  color: #98dcfa;
+  border-color: rgba(88, 168, 196, 0.45);
+  background: rgba(88, 168, 196, 0.16);
+}
+
+.seq-tip-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff6e8;
+}
+
+.seq-tip-body {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.44;
+  font-weight: 600;
+  color: rgba(255, 246, 232, 0.94);
+  max-width: 295px;
+}
+
+/* Subtle Left/Right Tap Hints for Stories-Style Card Navigation */
+.seq-tap-hint {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: rgba(255, 246, 232, 0.42);
+  pointer-events: none;
+  z-index: 5;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.2s ease;
+}
+
+.seq-tap-hint.is-disabled {
+  opacity: 0;
+}
+
+.seq-tap-hint.left { left: 4px; }
+.seq-tap-hint.right { right: 4px; }
+
+.seq-nav-caption {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(239, 225, 198, 0.55);
+  flex-shrink: 0;
+}
+
+/* Segmented Progress Footer inside Sequential Reveal */
+.seq-progress-row {
+  display: flex;
+  gap: 6px;
+  padding: 2px 2px 0;
+  flex-shrink: 0;
+}
+
+.seq-seg {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(239, 225, 198, 0.16);
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+.seq-seg.clickable {
+  cursor: pointer;
+}
+
+.seq-seg-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.card-liberal .seq-seg-fill { background: #5eb9e4; }
+.card-fascist .seq-seg-fill { background: #e85d4f; }
+.card-hitler .seq-seg-fill  { background: #f2c45e; }
+
+.seq-seg.done .seq-seg-fill {
+  width: 100%;
+}
+
+/* Settings Modal Section Divider */
+.settings-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.settings-block-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
 /* Compact adjustments on short mobile browser screens (e.g. Safari/Chrome with address bar) */
 @media (max-height: 700px) {
   .reveal-progress {
@@ -2892,22 +3435,957 @@ body {
     padding: 10px 12px 11px;
     gap: 6px;
   }
-  .role-header-compact .role-name {
-    font-size: 22px;
+  .hero-role-title {
+    font-size: 38px;
   }
-  .role-emblem-sm {
-    width: 28px;
-    height: 28px;
+  .role-seq-shell.stage-cards .hero-role-title {
+    font-size: 23px;
   }
-  .photo-tile {
-    min-height: 76px;
+  .seq-ally-name {
+    font-size: 28px;
   }
-  .photo-tile.tile-hitler {
-    min-height: 92px;
+  .seq-ally-sub {
+    font-size: 13.5px;
   }
-  .role-tip-compact {
-    font-size: 11.5px;
+  .seq-tip-slide {
+    padding: 14px 14px;
+    gap: 8px;
   }
+  .seq-tip-title {
+    font-size: 24px;
+  }
+  .seq-tip-body {
+    font-size: 16.5px;
+    line-height: 1.38;
+  }
+  .table-screen {
+    padding: 8px 14px 10px;
+  }
+  .table-screen .table-meta-bar {
+    margin-bottom: 6px;
+    gap: 5px;
+  }
+  .table-screen .section-block {
+    margin-bottom: 7px;
+  }
+  .table-screen .power-tile {
+    padding: 8px 6px;
+    gap: 2px;
+  }
+  .table-screen .power-ico {
+    width: 24px;
+    height: 24px;
+  }
+  .table-screen .timer-card.timer-active {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .table-screen .timer-card.timer-active .timer-readout {
+    font-size: 38px;
+  }
+  .table-screen .icon-ctrl-btn {
+    height: 36px;
+  }
+  .table-screen .safe-danger-footer {
+    padding-top: 6px;
+  }
+}
+
+/* =========================================================
+   OFFICIAL SECRET HITLER THEME (secrethitler.com + Color PDF)
+   Colors: #f7e3c1 Parchment | #fbb969 Honey Gold | #f2654a Coral Red
+           #4c83a6 Liberal Slate Blue | #231f20 Weimar Ink Charcoal
+   Fonts:  Jost (Futura geometric) + Courier Prime
+   ========================================================= */
+body.theme-official {
+  --font-display: 'Jost', 'Futura', 'Oswald', system-ui, sans-serif;
+  --font-body: 'Jost', 'Source Sans 3', system-ui, sans-serif;
+  --paper: #231f20;
+  --paper-deep: #3a3430;
+  --gold: #c27d28;
+  --border-dark: rgba(35, 31, 32, 0.22);
+  --bg-surface: #fdf3de;
+  background: radial-gradient(circle at 50% 0%, #fde8c3 0%, #f7e3c1 52%, #ebd1a4 100%);
+  color: #231f20;
+}
+
+body.theme-official .app-shell {
+  background: transparent;
+}
+
+body.theme-official .topbar {
+  background: rgba(247, 227, 193, 0.94);
+  border-bottom: 2px solid #231f20;
+}
+
+body.theme-official .topbar-tag {
+  color: #231f20;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+body.theme-official .icon-btn,
+body.theme-official .chip-btn {
+  background: #fdf3de;
+  color: #231f20;
+  border: 2px solid #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.22);
+}
+
+/* Home Hero (Exact PDF Vintage Fascist #c46c68 & Liberal #709cc4 + Crisp Laurel/Dagger!) */
+body.theme-official .title-secret {
+  color: #231f20;
+}
+
+body.theme-official .title-hitler {
+  color: #c46c68;
+  text-shadow: 0 3px 0 rgba(35, 31, 32, 0.16);
+}
+
+body.theme-official .trio-skull {
+  color: #c46c68;
+}
+
+body.theme-official .trio-center .trio-laurel line {
+  stroke: #231f20;
+}
+
+body.theme-official .trio-center .trio-laurel ellipse {
+  fill: #231f20;
+}
+
+body.theme-official .trio-center .trio-blade {
+  fill: #c46c68;
+  stroke: #231f20;
+}
+
+body.theme-official .trio-center .trio-blade-ridge {
+  stroke: #fdf3de;
+  opacity: 0.85;
+}
+
+body.theme-official .trio-center .trio-guard {
+  stroke: #231f20;
+}
+
+body.theme-official .trio-center .trio-hilt {
+  stroke: #b87e24;
+}
+
+body.theme-official .trio-center .trio-pommel {
+  fill: #231f20;
+}
+
+body.theme-official .trio-dove path:first-child {
+  fill: #709cc4;
+}
+
+body.theme-official .trio-dove path:last-child {
+  fill: #a8cbe6;
+  opacity: 0.72;
+}
+
+body.theme-official .home-footer p {
+  color: rgba(35, 31, 32, 0.58);
+}
+
+/* Buttons (Official Vintage Terracotta #c46c68) */
+body.theme-official .btn-primary {
+  background: linear-gradient(180deg, #cf7773 0%, #b45a56 100%);
+  color: #fff9f2;
+  border: 2px solid #231f20;
+  box-shadow: 0 4px 0 #231f20;
+}
+
+body.theme-official .btn-primary:active {
+  box-shadow: 0 1px 0 #231f20;
+  transform: translateY(2px);
+}
+
+body.theme-official .btn-secondary {
+  background: #fdf3de;
+  color: #231f20;
+  border: 2px solid #231f20;
+  box-shadow: 0 3px 0 rgba(35, 31, 32, 0.24);
+}
+
+body.theme-official .btn-gold {
+  background: linear-gradient(180deg, #fbb969 0%, #df9842 100%);
+  color: #231f20;
+  border: 2px solid #231f20;
+  box-shadow: 0 4px 0 #231f20;
+}
+
+body.theme-official .btn-dark {
+  background: #231f20;
+  color: #f7e3c1;
+  border: 2px solid #231f20;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.35);
+}
+
+/* Setup Screen */
+body.theme-official .screen-title,
+body.theme-official .roster-title,
+body.theme-official .block-title {
+  color: #231f20;
+}
+
+body.theme-official .photo-capture-btn,
+body.theme-official .add-player-bar input[type="text"] {
+  background: #fdf3de;
+  color: #231f20;
+  border: 2px solid #231f20;
+}
+
+body.theme-official .add-player-bar input[type="text"]::placeholder {
+  color: rgba(35, 31, 32, 0.45);
+}
+
+body.theme-official .photo-hint-line,
+body.theme-official .empty-roster {
+  color: rgba(35, 31, 32, 0.7);
+}
+
+body.theme-official .text-btn {
+  color: #c84232;
+}
+
+body.theme-official .player-item {
+  background: #fdf3de;
+  border: 1.5px solid #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.16);
+}
+
+body.theme-official .player-item-name {
+  color: #231f20;
+}
+
+body.theme-official .row-btn {
+  color: rgba(35, 31, 32, 0.65);
+  border-color: rgba(35, 31, 32, 0.28);
+}
+
+body.theme-official .sticky-footer {
+  background: linear-gradient(180deg, rgba(247, 227, 193, 0) 0%, #f1d9ad 24%, #ebd1a4 100%);
+}
+
+body.theme-official .inline-error {
+  color: #b42618;
+  font-weight: 700;
+}
+
+body.theme-official .setup-bar {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  box-shadow: 0 3px 0 rgba(35, 31, 32, 0.16);
+}
+
+body.theme-official .summary-count,
+body.theme-official .setup-rule-line {
+  color: #231f20;
+}
+
+body.theme-official .mp-lib {
+  background: rgba(112, 156, 196, 0.24);
+  color: #2d5a82;
+  border: 1.5px solid #709cc4;
+}
+
+body.theme-official .mp-fas {
+  background: rgba(196, 108, 104, 0.24);
+  color: #8b3531;
+  border: 1.5px solid #c46c68;
+}
+
+body.theme-official .mp-hit {
+  background: rgba(251, 185, 105, 0.35);
+  color: #6b4208;
+  border: 1.5px solid rgba(194, 125, 40, 0.65);
+}
+
+/* Reveal Progress & Slider */
+body.theme-official .progress-text {
+  color: #231f20;
+  font-weight: 700;
+}
+
+body.theme-official .pip {
+  background: rgba(35, 31, 32, 0.22);
+}
+
+body.theme-official .pip.done {
+  background: #709cc4;
+}
+
+body.theme-official .pip.current {
+  background: #c46c68;
+}
+
+body.theme-official .slide-track {
+  background: #e6cca0;
+  border: 2px solid #231f20;
+  box-shadow: inset 0 2px 6px rgba(35, 31, 32, 0.16), 0 4px 0 rgba(35, 31, 32, 0.22);
+}
+
+body.theme-official .slide-track .slide-fill {
+  background: rgba(196, 108, 104, 0.3);
+}
+
+body.theme-official .slide-track .slide-label {
+  color: #231f20;
+  font-weight: 700;
+}
+
+body.theme-official .slide-track .slide-chevrons {
+  color: rgba(35, 31, 32, 0.45);
+}
+
+body.theme-official .slide-track .slide-thumb {
+  background: linear-gradient(180deg, #cf7773 0%, #b45a56 100%);
+  color: #fff9f2;
+  border: 2px solid #231f20;
+}
+
+body.theme-official .slide-track.slide-track-danger {
+  background: #f3d6d4;
+  border-color: #231f20;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.28);
+}
+
+body.theme-official .slide-track.slide-track-danger .slide-fill {
+  background: rgba(196, 108, 104, 0.38);
+}
+
+body.theme-official .slide-track.slide-track-danger .slide-label {
+  color: #6e201c;
+}
+
+body.theme-official .slide-track.slide-track-danger .slide-thumb {
+  background: linear-gradient(180deg, #c84a44 0%, #992e29 100%);
+  color: #fff8eb;
+  border-color: #231f20;
+}
+
+/* Official Theme Carved Wooden Card Back (pops vividly off the parchment screen!) */
+body.theme-official .flip-back {
+  background:
+    repeating-linear-gradient(
+      2.5deg,
+      rgba(52, 26, 8, 0.08) 0px,
+      rgba(52, 26, 8, 0.08) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      -1.5deg,
+      rgba(255, 226, 180, 0.06) 0px,
+      rgba(255, 226, 180, 0.06) 3px,
+      transparent 3px,
+      transparent 16px
+    ),
+    linear-gradient(160deg, #c9945a 0%, #a56e38 52%, #7f4e21 100%);
+  border: 3.5px solid #3c210b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 194, 0.45),
+    inset 0 -4px 12px rgba(42, 20, 6, 0.45),
+    0 16px 32px rgba(35, 22, 10, 0.38);
+  color: #fff7e8;
+}
+
+body.theme-official .flip-back .card-back-inner {
+  border: 1.5px solid rgba(52, 26, 8, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 228, 182, 0.22);
+}
+
+/* Burned-wood Laurel & Dagger Watermark on Wooden Card Back */
+body.theme-official .card-back-watermark .wm-laurel line {
+  stroke: #2c1506;
+  opacity: 0.52;
+}
+
+body.theme-official .card-back-watermark .wm-laurel ellipse {
+  fill: #2c1506;
+  opacity: 0.52;
+}
+
+body.theme-official .card-back-watermark .wm-blade {
+  fill: #8f2d28;
+  stroke: #2c1506;
+  opacity: 0.58;
+}
+
+body.theme-official .card-back-watermark .wm-guard {
+  stroke: #2c1506;
+  opacity: 0.56;
+}
+
+body.theme-official .card-back-watermark .wm-hilt {
+  stroke: #4d2c0a;
+  opacity: 0.62;
+}
+
+body.theme-official .card-back-watermark .wm-pommel {
+  fill: #2c1506;
+  opacity: 0.56;
+}
+
+body.theme-official .back-turn-label {
+  color: #2e1606;
+  text-shadow: 0 1px 0 rgba(255, 230, 186, 0.5);
+}
+
+body.theme-official .back-turn-name {
+  text-shadow: 0 2px 10px rgba(28, 12, 4, 0.72);
+}
+
+body.theme-official .back-secret-tag {
+  color: #fcead0;
+  background: rgba(42, 20, 7, 0.76);
+  border: 1.5px solid rgba(255, 224, 174, 0.36);
+}
+
+/* Official Theme Front Role Cards (Exact PDF Liberal #709cc4 & Fascist #c46c68 + Rich VIP Gold Hitler!) */
+body.theme-official .flip-front.play-card {
+  color: #231f20;
+  box-shadow: 0 16px 34px rgba(35, 24, 14, 0.3);
+}
+
+body.theme-official .play-card.card-liberal {
+  background: linear-gradient(165deg, #f2f7fc 0%, #dceaf5 100%);
+  border: 3.5px solid #709cc4;
+  box-shadow: inset 0 0 0 1.5px rgba(112, 156, 196, 0.35), 0 16px 32px rgba(35, 31, 32, 0.24);
+}
+
+body.theme-official .play-card.card-fascist {
+  background: linear-gradient(165deg, #fdf3f2 0%, #f3d7d5 100%);
+  border: 3.5px solid #c46c68;
+  box-shadow: inset 0 0 0 1.5px rgba(196, 108, 104, 0.35), 0 16px 32px rgba(35, 31, 32, 0.24);
+}
+
+body.theme-official .play-card.card-hitler.vip-gold-card {
+  background: radial-gradient(circle at 50% 25%, #fff5cc 0%, #f0c966 56%, #d9a133 100%);
+  border: 5px solid #7a4b06;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 249, 218, 0.8),
+    0 0 30px rgba(212, 148, 36, 0.45),
+    0 16px 34px rgba(35, 24, 10, 0.32);
+}
+
+body.theme-official .card-liberal .role-hero-panel {
+  background: radial-gradient(circle at 50% 45%, rgba(112, 156, 196, 0.26), rgba(242, 247, 252, 0.94));
+  border: 2.5px solid #709cc4;
+}
+
+body.theme-official .card-fascist .role-hero-panel {
+  background: radial-gradient(circle at 50% 45%, rgba(196, 108, 104, 0.28), rgba(253, 243, 242, 0.94));
+  border: 2.5px solid #c46c68;
+}
+
+body.theme-official .card-hitler .role-hero-panel {
+  background: linear-gradient(160deg, rgba(255, 246, 204, 0.94) 0%, rgba(235, 184, 68, 0.9) 100%);
+  border: 3.5px solid #7a4b06;
+  box-shadow: inset 0 0 14px rgba(255, 250, 224, 0.7);
+}
+
+/* Crisp High-Contrast Role Emblems in Official Theme (Exact PDF Dove #709cc4, Skull #c46c68, Dark-Burnished Crowned Hitler Skull!) */
+body.theme-official .card-liberal .hero-emblem path:first-child,
+body.theme-official .card-liberal .role-emblem path:first-child {
+  fill: #709cc4;
+}
+
+body.theme-official .card-liberal .hero-emblem path:last-child,
+body.theme-official .card-liberal .role-emblem path:last-child {
+  fill: #a9cbe8;
+}
+
+body.theme-official .card-fascist .hero-emblem svg,
+body.theme-official .card-fascist .role-emblem svg {
+  fill: #c46c68;
+}
+
+body.theme-official .card-hitler .hero-emblem svg path:first-child,
+body.theme-official .card-hitler .role-emblem svg path:first-child {
+  fill: #b87408;
+  stroke: #3b2202;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+body.theme-official .card-hitler .hero-emblem svg path:last-child,
+body.theme-official .card-hitler .role-emblem svg path:last-child {
+  fill: #3b2202;
+  stroke: #fff3c4;
+  stroke-width: 1.4;
+}
+
+body.theme-official .card-hitler .hero-emblem {
+  filter: drop-shadow(0 3px 8px rgba(59, 34, 2, 0.35));
+}
+
+body.theme-official .card-hitler .hitler-reptile-bg {
+  opacity: 0.22;
+  filter: brightness(0.42) sepia(0.7);
+}
+
+/* Unmistakable Thick Gold Hitler Teammate Card when you are a Fascist in Official Light Theme! */
+body.theme-official .seq-ally-slide {
+  border: 3px solid #c46c68;
+}
+
+body.theme-official .seq-ally-slide .seq-ally-tag {
+  background: #c46c68;
+  color: #fff9f2;
+  border: 1.5px solid #231f20;
+}
+
+body.theme-official .seq-ally-slide.is-hitler-ally {
+  border: 5px solid #e09e1a;
+  box-shadow:
+    0 0 0 2px #5e3804,
+    0 0 26px rgba(224, 158, 26, 0.55),
+    inset 0 0 0 2px rgba(255, 236, 168, 0.7);
+}
+
+body.theme-official .seq-ally-slide.is-hitler-ally .seq-ally-tag {
+  background: linear-gradient(180deg, #ffe07d 0%, #d49014 100%);
+  color: #231402;
+  border: 2px solid #231402;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+
+body.theme-official .hero-bg-photo {
+  opacity: 0.34;
+  filter: contrast(1.04) brightness(1.02);
+}
+
+body.theme-official .hero-bg-scrim {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 248, 235, 0.35) 0%, rgba(255, 248, 235, 0.72) 100%);
+}
+
+body.theme-official .hero-kicker {
+  color: #231f20;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+body.theme-official .card-liberal .hero-role-title {
+  color: #2c5c85;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+body.theme-official .card-fascist .hero-role-title {
+  color: #913632;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+body.theme-official .card-hitler .hero-role-title {
+  color: #3b2202;
+  text-shadow: 0 2px 0 rgba(255, 246, 204, 0.85);
+}
+
+body.theme-official .hitler-vip-pill {
+  background: #231f20;
+  color: #fde18a;
+  border: 1.5px solid #8a560b;
+}
+
+body.theme-official .card-liberal .seq-tip-slide {
+  background: #f9fcff;
+  border: 2.5px solid #709cc4;
+}
+
+body.theme-official .card-hitler .seq-tip-slide {
+  background: #fff9e3;
+  border: 2.5px solid #7a4b06;
+}
+
+body.theme-official .seq-tip-badge {
+  color: #5e3804;
+  background: rgba(251, 185, 105, 0.42);
+  border-color: rgba(122, 75, 6, 0.55);
+}
+
+body.theme-official .card-liberal .seq-tip-badge {
+  color: #2c5c85;
+  background: rgba(112, 156, 196, 0.22);
+  border-color: #709cc4;
+}
+
+body.theme-official .seq-tip-title {
+  color: #231f20;
+}
+
+body.theme-official .seq-tip-body {
+  color: #2f2a27;
+}
+
+body.theme-official .seq-tap-hint {
+  color: rgba(35, 31, 32, 0.42);
+  text-shadow: none;
+}
+
+body.theme-official .seq-ally-slide .seq-tap-hint {
+  color: rgba(255, 246, 232, 0.65);
+}
+
+body.theme-official .seq-nav-caption {
+  color: rgba(35, 31, 32, 0.7);
+  font-weight: 700;
+}
+
+body.theme-official .seq-seg {
+  background: rgba(35, 31, 32, 0.16);
+}
+
+body.theme-official .card-liberal .seq-seg-fill { background: #709cc4; }
+body.theme-official .card-fascist .seq-seg-fill { background: #c46c68; }
+body.theme-official .card-hitler .seq-seg-fill  { background: #7a4b06; }
+
+body.theme-official .card-liberal .role-name { color: #2c5c85; }
+body.theme-official .card-fascist .role-name { color: #913632; }
+body.theme-official .role-tip { color: #2f2a27; font-size: 16.5px; }
+body.theme-official .inv-target-name { color: #231f20; font-weight: 700; }
+
+/* Banners (Game Over + Result Banners) in Official Theme */
+body.theme-official .gameover-hero {
+  background: linear-gradient(160deg, #eef5fb 0%, #d4e6f4 100%);
+  border: 2.5px solid #231f20;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.2);
+}
+
+body.theme-official .gameover-eyebrow {
+  color: #3b6d96;
+}
+
+body.theme-official .gameover-title {
+  color: #24527a;
+}
+
+body.theme-official .gameover-sub {
+  color: #231f20;
+  font-weight: 600;
+}
+
+body.theme-official .result-banner {
+  background: #fdf3de;
+  border: 2.5px solid #231f20;
+  color: #231f20;
+}
+
+body.theme-official .result-banner p {
+  color: #2f2a27;
+}
+
+body.theme-official .result-banner.res-liberal h4 { color: #366a94; }
+body.theme-official .result-banner.res-fascist h4 { color: #9e3d39; }
+
+/* First President Screen */
+body.theme-official .pres-reveal-eyebrow {
+  color: #9e3d39;
+}
+
+body.theme-official .pres-reveal-name {
+  text-shadow: 0 2px 0 rgba(35, 31, 32, 0.2);
+}
+
+body.theme-official .mini-btn {
+  background: #fdf3de;
+  color: #231f20;
+  border: 2px solid #231f20;
+}
+
+/* Table Dashboard & Powers */
+body.theme-official .meta-chip {
+  background: #fdf3de;
+  color: #231f20;
+  border: 1.5px solid #231f20;
+  font-weight: 700;
+}
+
+body.theme-official .power-tile {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  color: #231f20;
+  box-shadow: 0 3px 0 rgba(35, 31, 32, 0.2);
+}
+
+body.theme-official .power-tile.power-investigate {
+  background: linear-gradient(180deg, #fff3d2 0%, #fdf3de 100%);
+  border-color: #231f20;
+}
+
+body.theme-official .power-tile.power-execute {
+  background: linear-gradient(180deg, #f9e3e2 0%, #fdf3de 100%);
+  border-color: #231f20;
+}
+
+body.theme-official .power-tile strong {
+  color: #231f20;
+}
+
+body.theme-official .power-tile small {
+  color: rgba(35, 31, 32, 0.72);
+}
+
+body.theme-official .power-ico {
+  color: #231f20;
+}
+
+body.theme-official .power-ico.ico-yellow {
+  color: #c27a1a;
+}
+
+body.theme-official .power-ico.ico-red {
+  color: #c46c68;
+}
+
+body.theme-official .power-badge.badge-yellow {
+  background: #fbb969;
+  color: #231f20;
+}
+
+body.theme-official .power-badge.badge-red {
+  background: #c46c68;
+  color: #fff9f2;
+}
+
+body.theme-official .power-badge.badge-used {
+  background: rgba(35, 31, 32, 0.14);
+  color: rgba(35, 31, 32, 0.65);
+}
+
+/* Timer Card */
+body.theme-official .timer-card {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  box-shadow: 0 3px 0 rgba(35, 31, 32, 0.2);
+}
+
+body.theme-official .timer-card.timer-active {
+  border-color: #709cc4;
+  box-shadow: 0 6px 20px rgba(112, 156, 196, 0.3);
+}
+
+body.theme-official .timer-readout {
+  color: #231f20;
+}
+
+body.theme-official .timer-sub {
+  color: rgba(35, 31, 32, 0.72);
+}
+
+body.theme-official .timer-bar-track {
+  background: rgba(35, 31, 32, 0.14);
+}
+
+body.theme-official .timer-bar-fill {
+  background: #709cc4;
+}
+
+body.theme-official .preset-btn {
+  background: #f4e2bf;
+  border: 1.5px solid #231f20;
+  color: #231f20;
+  font-weight: 700;
+}
+
+body.theme-official .preset-btn.active {
+  background: #709cc4;
+  border-color: #231f20;
+  color: #fff9f2;
+}
+
+body.theme-official .icon-ctrl-btn {
+  background: #231f20;
+  border-color: #231f20;
+  color: #f7e3c1;
+}
+
+body.theme-official .safe-danger-footer {
+  border-top-color: rgba(35, 31, 32, 0.18);
+}
+
+body.theme-official .ghost-danger-btn {
+  color: rgba(35, 31, 32, 0.72);
+  border-color: rgba(35, 31, 32, 0.3);
+}
+
+body.theme-official .footer-sep {
+  color: rgba(35, 31, 32, 0.35);
+}
+
+/* Modals (Official Cream Paper Sheet with Charcoal Ink) */
+body.theme-official .modal-sheet {
+  background: #f7e3c1;
+  border: 2.5px solid #231f20;
+  color: #231f20;
+}
+
+body.theme-official .modal-header {
+  background: #efd5a6;
+  border-bottom: 2px solid #231f20;
+}
+
+body.theme-official .modal-title {
+  color: #231f20;
+  font-weight: 800;
+}
+
+body.theme-official .modal-note,
+body.theme-official .picker-note-compact,
+body.theme-official .power-detail-box p,
+body.theme-official .intro-card p,
+body.theme-official .intro-steps li,
+body.theme-official .rules-section p,
+body.theme-official .rules-section li,
+body.theme-official .volume-row label {
+  color: #231f20;
+}
+
+body.theme-official .intro-hint {
+  color: rgba(35, 31, 32, 0.68);
+}
+
+body.theme-official .modal-tabs {
+  background: #e9cca0;
+  border: 1.5px solid #231f20;
+}
+
+body.theme-official .modal-tab {
+  color: rgba(35, 31, 32, 0.68);
+  font-weight: 700;
+}
+
+body.theme-official .modal-tab.active {
+  background: #231f20;
+  color: #f7e3c1;
+}
+
+body.theme-official .intro-card,
+body.theme-official .rules-section,
+body.theme-official .ambience-option {
+  background: #fdf3de;
+  border: 1.5px solid #231f20;
+  color: #231f20;
+}
+
+body.theme-official .ambience-option.active {
+  background: #ffe9be;
+  border-color: #d84b31;
+}
+
+body.theme-official .ambience-option small {
+  color: rgba(35, 31, 32, 0.72);
+}
+
+body.theme-official .ambience-check {
+  border-color: rgba(35, 31, 32, 0.35);
+}
+
+body.theme-official .ambience-option.active .ambience-check {
+  background: #f2654a;
+  border-color: #231f20;
+  color: #fff8eb;
+}
+
+body.theme-official .intro-card h4,
+body.theme-official .rules-section h4,
+body.theme-official .settings-block-title {
+  color: #b83d26;
+}
+
+body.theme-official .power-detail-ico {
+  color: #231f20;
+}
+
+body.theme-official .power-detail-box .power-callout {
+  background: #ffe7b8;
+  border-left-color: #d84b31;
+  color: #231f20;
+}
+
+body.theme-official .exec-rule-compact {
+  background: #ffdcd5;
+  border-left-color: #d84b31;
+  color: #231f20;
+}
+
+body.theme-official .modal-overlay.fullscreen-modal {
+  background: #f7e3c1;
+}
+
+body.theme-official .modal-overlay.fullscreen-modal .modal-sheet {
+  background: radial-gradient(circle at 50% 20%, #fde9c5 0%, #f3daa9 85%);
+}
+
+body.theme-official .photo-pick-card {
+  background: #2b2522;
+  border-width: 2.5px;
+}
+
+/* Execution Overlay in Official Light Theme (Warm Parchment for Cylinder Load & Aiming, Pitch-Black Blackout!) */
+body.theme-official .exec-overlay {
+  background: radial-gradient(circle at 50% 42%, #fde8c3 0%, #f4dbb0 66%, #e4c38b 100%);
+  color: #231f20;
+}
+
+body.theme-official .exec-overlay .exec-vignette {
+  background: radial-gradient(circle at 50% 44%, transparent 38%, rgba(35, 31, 32, 0.28) 100%);
+}
+
+body.theme-official .exec-overlay.counting .exec-vignette {
+  background: radial-gradient(circle at 50% 42%, rgba(200, 59, 43, 0.14) 12%, rgba(35, 22, 18, 0.62) 92%);
+}
+
+body.theme-official .exec-overlay .exec-aim-label,
+body.theme-official .exec-overlay .exec-cyl-caption,
+body.theme-official .exec-overlay .exec-firing-note {
+  color: #231f20;
+  font-weight: 700;
+}
+
+body.theme-official .exec-overlay .exec-countdown {
+  background: #231f20;
+  color: #f7e3c1;
+  border-color: #d84b31;
+}
+
+body.theme-official .exec-overlay .exec-change-btn {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  color: #231f20;
+  box-shadow: 0 3px 0 rgba(35, 31, 32, 0.22);
+}
+
+body.theme-official .exec-overlay .exec-result-card {
+  background: #fdf3de;
+  border: 2.5px solid #231f20;
+  color: #231f20;
+  box-shadow: 0 12px 30px rgba(35, 31, 32, 0.2);
+}
+
+body.theme-official .exec-overlay .exec-continue-big {
+  color: #231f20;
+}
+
+body.theme-official .exec-overlay .exec-result-card p {
+  color: #2f2a27;
+  font-size: 16px;
+}
+
+body.theme-official .exec-overlay.full-liberal-win {
+  background: radial-gradient(circle at 50% 25%, #235875 0%, #122938 62%, #0a141c 100%);
+  color: #fff6e8;
+}
+
+body.theme-official .exec-overlay.full-liberal-win .exec-result-card.hitler-killed {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #fff6e8;
+}
+
+body.theme-official .exec-overlay.full-liberal-win .exec-result-card h3 {
+  color: #f0c265;
 }
 
 /* Compact Header for Fascist / 5-6p Hitler Cards (leaves maximum room for Hero Team Photos!) */
@@ -3121,26 +4599,26 @@ body {
 }
 
 .pres-reveal-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.2dvh, 26px);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   color: var(--gold);
   text-transform: uppercase;
 }
 
 .pres-reveal-avatar .avatar-pres-hero {
-  width: 156px;
-  height: 156px;
-  font-size: 64px;
-  border-width: 3px;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6);
+  width: clamp(190px, 29dvh, 240px);
+  height: clamp(190px, 29dvh, 240px);
+  font-size: clamp(78px, 11.5dvh, 98px);
+  border-width: 4px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
 }
 
 .pres-reveal-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 48px;
+  font-size: clamp(46px, 7.5dvh, 62px);
   line-height: 1.02;
   letter-spacing: 0.05em;
   text-transform: uppercase;
