@@ -2744,9 +2744,12 @@ body {
   display: flex;
 }
 
-.flip-front.play-card {
+.flip-front {
   transform: rotateY(180deg) translateZ(1px);
   -webkit-transform: rotateY(180deg) translateZ(1px);
+}
+
+.flip-front.play-card {
   max-width: none;
   margin: 0;
   padding: 14px 16px 15px;
@@ -5137,4 +5140,3916 @@ body.theme-official .exec-overlay.full-liberal-win .exec-result-card h3 {
   background: rgba(239, 225, 198, 0.12);
   border: 1.5px solid rgba(239, 225, 198, 0.36);
   color: #fff6e8;
+}
+
+/* =========================================================
+   V31 AUTHENTIC HORIZONTAL SECRET HITLER BOARDS + BIG STARS
+   + VINTAGE ARTICLE POLICY CARDS + CARD-TO-STAR MORPH FLIGHT
+   ========================================================= */
+#screen-table {
+  height: calc(100dvh - 58px);
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 10px 8px;
+  gap: 6px;
+}
+
+#screen-table.is-gameover {
+  justify-content: space-between;
+}
+
+#screen-table.is-gameover .table-top-strip,
+#screen-table.is-gameover .board-view,
+#screen-table.is-gameover .powers-view {
+  display: none !important;
+}
+
+/* Top Strip: Tablero | Poderes + Rotate Horizontal Button */
+.table-top-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.table-mode-tabs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--border-dark);
+}
+
+.table-tab {
+  border: none;
+  background: transparent;
+  color: rgba(239, 225, 198, 0.65);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.table-tab.active {
+  background: #2b2621;
+  color: var(--paper);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.rotate-board-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(207, 160, 78, 0.55);
+  background: rgba(207, 160, 78, 0.14);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.rotate-board-btn:active {
+  transform: scale(0.96);
+}
+
+/* Board Container */
+.board-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.powers-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Shared Authentic Secret Hitler Board Frame */
+.sh-board {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 13px;
+  padding: 6px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.sh-fascist-board {
+  flex: 1 1 auto;
+  background: linear-gradient(180deg, #9f3c37 0%, #7d2925 100%);
+  border: 2.5px solid #e2958e;
+  box-shadow: inset 0 0 0 2px rgba(35, 16, 14, 0.45), 0 8px 22px rgba(0, 0, 0, 0.48);
+  color: #fff6ec;
+}
+
+/* Compact Liberal 5-Star Strip (minimal height so Fascist board gets the spotlight!) */
+.sh-liberal-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 6px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3c6c84 0%, #274c60 100%);
+  border: 2px solid #96c7df;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  color: #f4faff;
+}
+
+.sh-lib-strip-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.sh-lib-strip-ico {
+  width: 19px;
+  height: 19px;
+  color: #a9dfff;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.sh-lib-strip-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sh-lib-strip-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Compact Bottom Dock: ROBAR | CAOS | DESCARTES */
+.sh-bottom-dock {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 1.65fr 1.05fr;
+  gap: 7px;
+  align-items: stretch;
+}
+
+.sh-dock-deck {
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: left;
+  min-width: 0;
+}
+
+.sh-dock-draw {
+  background: linear-gradient(180deg, #f7e7c4 0%, #e1c794 100%);
+  border: 2.5px solid #231f20;
+  color: #231f20;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(18, 16, 14, 0.55);
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.sh-dock-draw:active {
+  transform: scale(0.96);
+}
+
+.sh-dock-draw.deck-receiving {
+  animation: deckReceivePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sh-dock-draw .sh-deck-num.deck-low-warn {
+  color: #a8281d;
+}
+
+.sh-dock-discard {
+  background: rgba(255, 245, 230, 0.06);
+  border: 1.5px solid rgba(239, 225, 198, 0.24);
+  color: rgba(239, 225, 198, 0.72);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sh-dock-deck-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sh-dock-chaos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-dark);
+}
+
+/* FULL-SCREEN PULSING RED CRITICAL GLOW (ACTIVE AFTER 3 FASCIST POLICIES!) */
+.critical-screen-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(220, 28, 22, 0.02) 38%,
+    rgba(220, 32, 24, 0.24) 76%,
+    rgba(235, 36, 26, 0.52) 100%
+  );
+  animation: fullScreenCriticalPulse 1.45s ease-in-out infinite;
+}
+
+@keyframes fullScreenCriticalPulse {
+  0%, 100% {
+    opacity: 0.62;
+    box-shadow:
+      inset 0 0 24px 4px rgba(255, 56, 44, 0.62),
+      inset 0 0 78px 10px rgba(214, 24, 18, 0.45);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      inset 0 0 38px 8px rgba(255, 78, 64, 0.95),
+      inset 0 0 115px 18px rgba(235, 30, 22, 0.78);
+  }
+}
+
+/* Semi-Transparent Darkening Backdrop during 5-Second Policy Enactment so Live Board Stays Visible Underneath! */
+.leg-overlay.is-enact-mode {
+  background: rgba(8, 6, 6, 0.56);
+  transition: background 0.7s ease, opacity 0.45s ease;
+}
+
+.leg-overlay.is-enact-mode.is-dark-focus {
+  background: rgba(4, 3, 3, 0.86);
+}
+
+.leg-overlay.is-enact-mode.is-lifting {
+  background: rgba(4, 3, 3, 0.14);
+}
+
+.leg-overlay.is-enact-mode .enact-headline {
+  color: #fff6e8;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.92);
+}
+
+.leg-overlay.is-enact-mode .enact-sub {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+/* CRITICAL RED PULSING GLOW AFTER 3 FASCIST POLICIES! */
+.sh-fascist-board.is-critical {
+  border-color: #ff695c;
+  background: linear-gradient(180deg, #bd3128 0%, #7e1914 100%);
+  animation: fascistCriticalPulse 1.45s ease-in-out infinite;
+}
+
+@keyframes fascistCriticalPulse {
+  0%, 100% {
+    box-shadow: inset 0 0 18px rgba(255, 92, 78, 0.35), 0 0 14px rgba(232, 54, 42, 0.55);
+  }
+  50% {
+    box-shadow: inset 0 0 30px rgba(255, 128, 112, 0.6), 0 0 34px rgba(255, 64, 52, 0.95);
+  }
+}
+
+/* Top Decorative Chain / Laurel Header */
+.sh-board-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sh-chain-line,
+.sh-laurel-line {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  opacity: 0.72;
+}
+
+.sh-chain-line {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 240, 224, 0.9) 0px,
+    rgba(255, 240, 224, 0.9) 8px,
+    transparent 8px,
+    transparent 12px
+  );
+  border-top: 1.5px solid rgba(255, 240, 224, 0.65);
+  border-bottom: 1.5px solid rgba(255, 240, 224, 0.65);
+}
+
+.sh-laurel-line {
+  background: repeating-linear-gradient(
+    125deg,
+    rgba(244, 250, 255, 0.85) 0px,
+    rgba(244, 250, 255, 0.85) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+.sh-board-title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.sh-board-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.sh-board-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(18, 12, 10, 0.45);
+  color: #fff6e8;
+}
+
+/* ===========================
+   FASCIST BOARD BODY (PDF STYLE)
+   =========================== */
+.sh-fascist-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.sh-flank-dagger {
+  width: 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 242, 228, 0.82);
+}
+
+.sh-flank-dagger svg {
+  width: 100%;
+  height: 86%;
+}
+
+.sh-fascist-track-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 2px solid rgba(255, 242, 228, 0.72);
+  border-radius: 8px;
+  padding: 4px;
+  background: rgba(24, 10, 10, 0.22);
+}
+
+.sh-fascist-danger-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.sh-fascist-danger-strip span {
+  width: 50%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 244, 232, 0.92);
+  color: #8f2620;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sh-fascist-board.is-critical .sh-fascist-danger-strip span {
+  background: #ffe07d;
+  color: #4f0e0a;
+  box-shadow: 0 0 12px rgba(255, 224, 125, 0.8);
+  animation: criticalPillBlink 1.35s ease-in-out infinite;
+}
+
+@keyframes criticalPillBlink {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* 6 Horizontal Fascist Slots (3 Parchment Dotted + 3 Crimson Danger Zone!) */
+.sh-fascist-slots {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.sh-f-slot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 3px;
+  gap: 3px;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Slots 1-3: Authentic PDF Dotted Parchment Slots */
+.sh-f-slot.zone-early {
+  background-color: #f8ebcf;
+  background-image: radial-gradient(rgba(168, 76, 70, 0.24) 1px, transparent 1px);
+  background-size: 7px 7px;
+  border: 1.5px solid rgba(132, 46, 42, 0.48);
+  color: #96342f;
+}
+
+/* Slots 4-6: Authentic PDF Solid Crimson Danger Zone */
+.sh-f-slot.zone-danger {
+  background: linear-gradient(180deg, #b8423c 0%, #8e2823 100%);
+  border: 1.5px dashed rgba(255, 234, 224, 0.65);
+  color: #fff6ec;
+}
+
+.sh-fascist-board.is-critical .sh-f-slot.zone-danger:not(.is-filled) {
+  background: linear-gradient(180deg, #d8372c 0%, #991a14 100%);
+  border: 2px solid #ffb3a8;
+  box-shadow: inset 0 0 12px rgba(255, 130, 118, 0.35);
+}
+
+.sh-f-slot-num {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  opacity: 0.55;
+  line-height: 1;
+}
+
+.sh-f-slot-ico {
+  width: clamp(28px, 6.2vw, 44px);
+  height: clamp(28px, 6.2vw, 44px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sh-f-slot-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sh-f-slot-label {
+  font-family: var(--font-display);
+  font-size: clamp(10px, 2.2vw, 13.5px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.08;
+}
+
+.sh-f-slot-veto {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #ffe07d;
+  color: #3a120a;
+  letter-spacing: 0.06em;
+}
+
+/* Filled Fascist Slot: Glowing Crimson Star Seal! */
+.sh-f-slot.is-filled {
+  background: linear-gradient(160deg, #dc4c42 0%, #99221c 100%) !important;
+  background-image: none !important;
+  border: 2px solid #ffd4cc !important;
+  color: #fff8f2 !important;
+  box-shadow: inset 0 0 12px rgba(255, 180, 170, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.sh-f-slot .sh-filled-star {
+  width: clamp(32px, 6.2vw, 48px);
+  height: clamp(32px, 6.2vw, 48px);
+  fill: #ff5b4d;
+  stroke: #fff3e6;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 10px rgba(255, 128, 112, 0.85));
+}
+
+.sh-f-slot .sh-filled-caption {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.sh-f-slot.just-enacted {
+  animation: starImpactPop 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===========================
+   LIBERAL BOARD BODY (DRAW LEFT | 5 BIG STARS + CAOS CENTER | DISCARD RIGHT)
+   =========================== */
+.sh-liberal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(68px, 0.9fr) 3.4fr minmax(68px, 0.9fr);
+  gap: 6px;
+  align-items: stretch;
+}
+
+.sh-flank-deck {
+  border-radius: 9px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  min-width: 0;
+}
+
+.sh-flank-draw {
+  background: linear-gradient(180deg, #f7e7c4 0%, #e1c794 100%);
+  border: 2.5px solid #231f20;
+  color: #231f20;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(18, 16, 14, 0.55);
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.sh-flank-draw:active {
+  transform: scale(0.96);
+}
+
+.sh-flank-draw.deck-receiving {
+  animation: deckReceivePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sh-flank-discard {
+  background: rgba(16, 32, 44, 0.34);
+  border: 1.5px solid rgba(220, 240, 255, 0.32);
+  color: rgba(235, 246, 255, 0.78);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sh-mini-deck-ico {
+  width: 26px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sh-mini-deck-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sh-deck-word {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.sh-deck-num {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sh-flank-draw .sh-deck-num.deck-low-warn {
+  color: #a8281d;
+}
+
+/* Center Liberal Stars + Integrated Chaos Bar */
+.sh-liberal-center {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  border: 2px solid rgba(236, 248, 255, 0.65);
+  border-radius: 9px;
+  padding: 5px 6px 5px;
+  background: rgba(16, 32, 44, 0.24);
+}
+
+.sh-liberal-stars-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+}
+
+.sh-l-star-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sh-l-victory-tag {
+  font-family: var(--font-display);
+  font-size: clamp(8.5px, 1.8vw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffe799;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.sh-l-star-badge {
+  position: relative;
+  width: clamp(44px, 8.8vw, 56px);
+  height: clamp(44px, 8.8vw, 56px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sh-l-star-svg {
+  width: 90%;
+  height: 90%;
+  fill: rgba(240, 249, 255, 0.14);
+  stroke: rgba(212, 238, 255, 0.78);
+  stroke-width: 1.8;
+  transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
+}
+
+/* Final 5th Liberal Star: Larger + Distinct Double Victory Ring! */
+.sh-l-star-node.is-final .sh-l-star-badge {
+  width: clamp(50px, 9.8vw, 64px);
+  height: clamp(50px, 9.8vw, 64px);
+  border: 2.5px solid #ffe082;
+  background: radial-gradient(circle, rgba(112, 188, 240, 0.34) 0%, rgba(22, 54, 78, 0.55) 100%);
+  box-shadow: 0 0 0 3px rgba(255, 224, 130, 0.24);
+}
+
+.sh-l-star-node.is-filled .sh-l-star-svg {
+  fill: #4bb5ff;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 12px rgba(96, 198, 255, 0.92));
+}
+
+.sh-l-star-node.is-filled.is-final .sh-l-star-badge {
+  border-color: #ffffff;
+  background: radial-gradient(circle, rgba(75, 181, 255, 0.55) 0%, rgba(24, 76, 118, 0.85) 100%);
+  box-shadow: 0 0 22px rgba(96, 198, 255, 0.88);
+}
+
+.sh-l-star-node.just-enacted .sh-l-star-svg {
+  animation: starImpactPop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes starImpactPop {
+  0%   { transform: scale(0.35) rotate(-32deg); filter: brightness(2.2); }
+  55%  { transform: scale(1.28) rotate(8deg); filter: brightness(1.35); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Integrated Chaos Strip inside Liberal Board */
+.sh-chaos-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(12, 24, 34, 0.42);
+  border: 1px solid rgba(220, 242, 255, 0.22);
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   AUTHENTIC VINTAGE SECRET HITLER ARTICLE POLICY CARD (SVG)
+   ========================================================= */
+.leg-policy-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 100 / 138;
+  max-height: 256px;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.leg-policy-card.is-readonly {
+  cursor: default;
+}
+
+.policy-article-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 14px;
+}
+
+.leg-policy-card.is-kept {
+  transform: translateY(-7px) scale(1.03);
+  box-shadow: 0 0 0 4px #f5b83d, 0 16px 32px rgba(0, 0, 0, 0.58);
+}
+
+.leg-policy-card.is-discarded {
+  transform: translateY(10px) scale(0.92);
+  opacity: 0.58;
+  filter: saturate(0.45);
+}
+
+/* Mystery "?" Card Back + Vintage Article Card Front in Enactment Stage */
+.flip-back.enact-flip-back,
+body.theme-official .flip-back.enact-flip-back {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.flip-front.enact-flip-front,
+body.theme-official .flip-front.enact-flip-front {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.enact-flip-front.enact-front-liberal {
+  box-shadow: 0 0 44px rgba(94, 186, 240, 0.68);
+}
+
+.enact-flip-front.enact-front-fascist {
+  box-shadow: 0 0 44px rgba(232, 84, 68, 0.72);
+}
+
+/* =========================================================
+   FLOATING CARD-TO-STAR MORPH FLIGHT LAYER (OVER LIVE BOARD!)
+   ========================================================= */
+.morph-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.morph-actor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 176px;
+  height: 242px;
+  margin-left: -88px;
+  margin-top: -121px;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-card-face,
+.morph-star-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+}
+
+.morph-card-face {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.morph-star-face {
+  opacity: 0;
+  transform: scale(0.32) rotate(-140deg);
+}
+
+.morph-actor.is-morphing .morph-card-face {
+  opacity: 0;
+  transform: scale(0.35) rotate(120deg);
+}
+
+.morph-actor.is-morphing .morph-star-face {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.morph-star-svg {
+  width: 82px;
+  height: 82px;
+  display: block;
+}
+
+.morph-star-svg.star-liberal {
+  fill: #4bb5ff;
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 22px rgba(75, 181, 255, 0.98));
+}
+
+.morph-star-svg.star-fascist {
+  fill: #ff5647;
+  stroke: #fff3e6;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 22px rgba(255, 86, 71, 0.98));
+}
+
+.morph-impact-ring {
+  position: fixed;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  margin-top: -36px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  opacity: 0;
+  animation: morphImpactBurst 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.morph-impact-ring.ring-liberal {
+  border-color: #6bc8ff;
+  box-shadow: 0 0 24px rgba(75, 181, 255, 0.9);
+}
+
+.morph-impact-ring.ring-fascist {
+  border-color: #ff7062;
+  box-shadow: 0 0 24px rgba(255, 86, 71, 0.92);
+}
+
+@keyframes morphImpactBurst {
+  0%   { opacity: 0.95; transform: scale(0.35); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+/* =========================================================
+   TRUE LANDSCAPE & FORCED-HORIZONTAL MODE (iPHONE PORTRAIT LOCK SAFE!)
+   ========================================================= */
+/* Hide Rotate button when already physically in landscape */
+@media (orientation: landscape) {
+  .rotate-board-btn {
+    display: none;
+  }
+
+  body.screen-is-table:not(.mode-powers-only) .app-shell {
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+  }
+
+  body.screen-is-table .topbar {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  body.screen-is-table .topbar .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  body.screen-is-table #screen-table {
+    height: calc(100dvh - 40px);
+    padding: 4px 12px 5px;
+    gap: 4px;
+  }
+
+  body.screen-is-table .table-tab {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  body.screen-is-table .board-view {
+    gap: 5px;
+  }
+
+  body.screen-is-table .sh-board {
+    padding: 4px 8px 5px;
+    gap: 3px;
+  }
+
+  body.screen-is-table .sh-board-title {
+    font-size: 14px;
+  }
+
+  body.screen-is-table .sh-liberal-strip {
+    padding: 3px 10px 4px;
+    gap: 10px;
+  }
+
+  body.screen-is-table .sh-l-star-badge {
+    width: clamp(38px, 11dvh, 48px);
+    height: clamp(38px, 11dvh, 48px);
+  }
+
+  body.screen-is-table .sh-l-star-node.is-final .sh-l-star-badge {
+    width: clamp(44px, 12.8dvh, 56px);
+    height: clamp(44px, 12.8dvh, 56px);
+  }
+
+  body.screen-is-table .sh-l-victory-tag {
+    font-size: 8.5px;
+    line-height: 1;
+  }
+
+  body.screen-is-table .sh-f-slot-ico {
+    width: clamp(32px, 9.2dvh, 48px);
+    height: clamp(32px, 9.2dvh, 48px);
+  }
+
+  body.screen-is-table .sh-f-slot-label {
+    font-size: clamp(10.5px, 2.9dvh, 14px);
+  }
+
+  body.screen-is-table .sh-f-slot .sh-filled-star {
+    width: clamp(42px, 12dvh, 62px);
+    height: clamp(42px, 12dvh, 62px);
+  }
+
+  body.screen-is-table .sh-bottom-dock {
+    gap: 7px;
+  }
+
+  body.screen-is-table .sh-dock-deck {
+    padding: 4px 8px;
+  }
+
+  body.screen-is-table .sh-mini-deck-ico {
+    width: 22px;
+    height: 26px;
+  }
+
+  body.screen-is-table .sh-dock-chaos {
+    padding: 3px 8px;
+  }
+
+  body.screen-is-table .sh-dock-chaos .et-node {
+    width: 20px;
+    height: 20px;
+    font-size: 9.5px;
+  }
+
+  body.screen-is-table .sh-dock-chaos .et-btn {
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+
+  body.screen-is-table .safe-danger-footer {
+    padding-top: 4px;
+    border-top: none;
+  }
+
+  body.screen-is-table .ghost-danger-btn {
+    padding: 3px 10px;
+    font-size: 10px;
+  }
+
+  /* Legislative Overlay fits cleanly in Landscape too! */
+  .leg-sheet {
+    max-width: 680px;
+  }
+
+  .leg-header {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+
+  .leg-body {
+    padding: 6px 14px 8px;
+    gap: 6px;
+  }
+
+  .leg-pick-stage {
+    gap: 6px;
+  }
+
+  .leg-pick-header {
+    gap: 1px;
+  }
+
+  .leg-pick-kicker {
+    font-size: 10px;
+  }
+
+  .leg-pick-prompt {
+    font-size: 18px;
+  }
+
+  .leg-pick-sub {
+    display: none;
+  }
+
+  .leg-sealed-box {
+    max-width: 440px;
+    padding: 10px 16px;
+    gap: 6px;
+  }
+
+  .leg-sealed-ico {
+    width: 36px;
+    height: 36px;
+  }
+
+  .leg-sealed-title {
+    font-size: 22px;
+  }
+
+  .leg-sealed-sub {
+    font-size: 13px;
+  }
+
+  .leg-hand-grid.count-3 {
+    max-width: 370px;
+    margin: 0 auto;
+    gap: 10px;
+  }
+
+  .leg-hand-grid.count-2 {
+    max-width: 248px;
+    gap: 12px;
+  }
+
+  .leg-policy-card {
+    max-height: 44dvh;
+    width: auto;
+    height: min(44dvh, 168px);
+    margin: 0 auto;
+  }
+
+  .leg-bottom-actions {
+    gap: 6px;
+  }
+
+  .leg-bottom-actions .btn-lg,
+  .leg-bottom-actions .btn {
+    padding: 9px 14px;
+    font-size: 15px;
+  }
+
+  .enact-card-drop {
+    width: 122px;
+    height: 168px;
+  }
+
+  .enact-headline {
+    font-size: 20px;
+  }
+}
+
+/* Forced Horizontal 90-deg Tabletop Mode (for Portrait-Locked iPhones!) */
+body.table-landscape-forced {
+  overflow: hidden;
+}
+
+body.table-landscape-forced .app-shell,
+body.table-landscape-forced .leg-overlay,
+body.table-landscape-forced .modal-overlay,
+body.table-landscape-forced .exec-overlay {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100dvh !important;
+  max-width: 100dvh !important;
+  height: 100dvw !important;
+  min-height: 100dvw !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+}
+
+body.table-landscape-forced .topbar {
+  height: 38px;
+  padding: 0 12px;
+}
+
+body.table-landscape-forced .topbar .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+body.table-landscape-forced #screen-table {
+  height: calc(100dvw - 38px);
+  padding: 4px 12px 5px;
+  gap: 4px;
+}
+
+body.table-landscape-forced .table-tab {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+body.table-landscape-forced .rotate-board-btn {
+  padding: 4px 9px;
+  font-size: 10px;
+}
+
+body.table-landscape-forced .board-view {
+  gap: 5px;
+}
+
+body.table-landscape-forced .sh-board {
+  padding: 4px 8px 5px;
+  gap: 3px;
+}
+
+body.table-landscape-forced .sh-board-title {
+  font-size: 14px;
+}
+
+body.table-landscape-forced .sh-liberal-strip {
+  padding: 3px 10px 4px;
+  gap: 10px;
+}
+
+body.table-landscape-forced .sh-l-star-badge {
+  width: clamp(38px, 11dvw, 48px);
+  height: clamp(38px, 11dvw, 48px);
+}
+
+body.table-landscape-forced .sh-l-star-node.is-final .sh-l-star-badge {
+  width: clamp(44px, 12.8dvw, 56px);
+  height: clamp(44px, 12.8dvw, 56px);
+}
+
+body.table-landscape-forced .sh-f-slot-ico {
+  width: clamp(30px, 8.8dvw, 44px);
+  height: clamp(30px, 8.8dvw, 44px);
+}
+
+body.table-landscape-forced .sh-f-slot-label {
+  font-size: clamp(10px, 2.8dvw, 13px);
+}
+
+body.table-landscape-forced .sh-f-slot .sh-filled-star {
+  width: clamp(40px, 11.5dvw, 56px);
+  height: clamp(40px, 11.5dvw, 56px);
+}
+
+body.table-landscape-forced .sh-dock-deck {
+  padding: 4px 8px;
+}
+
+body.table-landscape-forced .sh-dock-chaos {
+  padding: 3px 8px;
+}
+
+body.table-landscape-forced .sh-dock-chaos .et-node {
+  width: 20px;
+  height: 20px;
+  font-size: 9.5px;
+}
+
+body.table-landscape-forced .sh-dock-chaos .et-btn {
+  padding: 4px 8px;
+  font-size: 10.5px;
+}
+
+body.table-landscape-forced .safe-danger-footer {
+  padding-top: 3px;
+  border-top: none;
+}
+
+body.table-landscape-forced .ghost-danger-btn {
+  padding: 3px 10px;
+  font-size: 10px;
+}
+
+body.table-landscape-forced .leg-sheet {
+  max-width: 680px;
+}
+
+body.table-landscape-forced .leg-pick-stage {
+  gap: 6px;
+}
+
+body.table-landscape-forced .leg-pick-prompt {
+  font-size: 18px;
+}
+
+body.table-landscape-forced .leg-pick-sub {
+  display: none;
+}
+
+body.table-landscape-forced .leg-policy-card {
+  max-height: 44dvw;
+  width: auto;
+  height: min(44dvw, 168px);
+  margin: 0 auto;
+}
+
+body.table-landscape-forced .leg-bottom-actions .btn-lg,
+body.table-landscape-forced .leg-bottom-actions .btn {
+  padding: 9px 14px;
+  font-size: 15px;
+}
+
+body.table-landscape-forced .enact-card-drop {
+  width: 126px;
+  height: 174px;
+}
+
+/* Portrait Fallback: Compact Liberal Stars Top + HUGE 2x3 Fascist Board + Compact Dock Below */
+@media (orientation: portrait) {
+  body:not(.table-landscape-forced) .sh-liberal-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 6px 8px 7px;
+  }
+  body:not(.table-landscape-forced) .sh-lib-strip-meta {
+    justify-content: space-between;
+  }
+  body:not(.table-landscape-forced) .sh-l-star-badge {
+    width: 44px;
+    height: 44px;
+  }
+  body:not(.table-landscape-forced) .sh-l-star-node.is-final .sh-l-star-badge {
+    width: 52px;
+    height: 52px;
+  }
+  body:not(.table-landscape-forced) .sh-fascist-board {
+    flex: 1 1 auto;
+  }
+  body:not(.table-landscape-forced) .sh-flank-dagger {
+    display: none;
+  }
+  body:not(.table-landscape-forced) .sh-fascist-danger-strip span {
+    width: 100%;
+  }
+  body:not(.table-landscape-forced) .sh-fascist-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  body:not(.table-landscape-forced) .sh-f-slot-ico {
+    width: 36px;
+    height: 36px;
+  }
+  body:not(.table-landscape-forced) .sh-f-slot-label {
+    font-size: 11.5px;
+  }
+  body:not(.table-landscape-forced) .sh-f-slot .sh-filled-star {
+    width: 46px;
+    height: 46px;
+  }
+  body:not(.table-landscape-forced) .sh-bottom-dock {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 6px;
+  }
+  body:not(.table-landscape-forced) .sh-dock-draw {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 8px 10px;
+  }
+  body:not(.table-landscape-forced) .sh-dock-discard {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 8px 10px;
+  }
+  body:not(.table-landscape-forced) .sh-dock-chaos {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 5px 10px;
+  }
+}
+
+/* Compact Election / Chaos Tracker Bar */
+.election-tracker-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-dark);
+  flex-shrink: 0;
+}
+
+.et-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.et-dots {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.et-node {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(239, 225, 198, 0.34);
+  background: rgba(0, 0, 0, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(239, 225, 198, 0.55);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.et-node.active {
+  background: #cfa04e;
+  border-color: #ffe3a3;
+  color: #161412;
+  transform: scale(1.1);
+}
+
+.et-node.is-chaos-node {
+  border-color: rgba(226, 76, 62, 0.65);
+  color: #f08d82;
+}
+
+.et-node.is-chaos-node.active {
+  background: #d84736;
+  border-color: #ffc2ba;
+  color: #fff6e8;
+}
+
+.et-sep {
+  font-size: 10px;
+  opacity: 0.35;
+}
+
+.et-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.et-btn {
+  border: 1px solid rgba(239, 225, 198, 0.28);
+  background: rgba(239, 225, 198, 0.08);
+  color: var(--paper);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.et-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.et-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.et-btn-add {
+  background: rgba(212, 68, 52, 0.24);
+  border-color: rgba(226, 76, 62, 0.55);
+  color: #ffb8b0;
+}
+
+/* Deck Dock: ROBAR (Interactive) + DESCARTES (Static Read-Only) */
+.deck-dock {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.deck-pile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  text-align: left;
+  min-height: 58px;
+}
+
+.deck-pile.deck-draw {
+  background: linear-gradient(155deg, #2e261f 0%, #1d1814 100%);
+  border: 2px solid var(--gold);
+  color: var(--paper);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.deck-pile.deck-draw:active {
+  transform: scale(0.97);
+}
+
+.deck-pile.deck-draw.deck-receiving {
+  animation: deckReceivePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes deckReceivePulse {
+  0%   { transform: scale(1); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+  40%  { transform: scale(1.06); box-shadow: 0 0 26px rgba(242, 196, 94, 0.72); }
+  100% { transform: scale(1); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+}
+
+.deck-pile.deck-discard {
+  background: rgba(255, 245, 230, 0.04);
+  border: 1.5px solid rgba(239, 225, 198, 0.16);
+  color: rgba(239, 225, 198, 0.64);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.deck-stack-visual {
+  position: relative;
+  width: 30px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.deck-card-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  border: 1.5px solid rgba(239, 225, 198, 0.35);
+  background: #2b241e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck-draw .deck-card-layer {
+  border-color: rgba(242, 196, 94, 0.72);
+  background: linear-gradient(160deg, #4b3826 0%, #2b1f14 100%);
+  color: #f4d382;
+}
+
+.deck-discard .deck-card-layer {
+  border-color: rgba(239, 225, 198, 0.24);
+  background: #201c19;
+  color: rgba(239, 225, 198, 0.48);
+}
+
+.deck-card-layer.l3 { transform: translate(-3px, 3px); opacity: 0.55; }
+.deck-card-layer.l2 { transform: translate(-1.5px, 1.5px); opacity: 0.78; }
+.deck-card-layer.l1 svg { width: 16px; height: 16px; }
+
+.deck-pile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.deck-pile-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.deck-pile-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.deck-low-warn {
+  color: #f7c96d;
+}
+
+/* Fascist Victory Banner Variant on #gameover-hero */
+.gameover-hero.fascist-win {
+  background: radial-gradient(circle at 50% 25%, rgba(186, 46, 38, 0.45), rgba(24, 11, 10, 0.94));
+  border-color: rgba(232, 92, 80, 0.65);
+}
+
+.gameover-hero.fascist-win .gameover-eyebrow {
+  color: #f49b92;
+}
+
+.gameover-hero.fascist-win .gameover-title {
+  color: #ff8e82;
+}
+
+/* =========================================================
+   FULL-SCREEN LEGISLATIVE SESSION & SHUFFLE OVERLAY
+   ========================================================= */
+.leg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(12, 10, 9, 0.96);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+
+.leg-fx-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
+.leg-fx-flash.fx-liberal {
+  background: radial-gradient(circle at 50% 48%, rgba(112, 186, 238, 0.72) 0%, rgba(56, 122, 174, 0.35) 52%, transparent 82%);
+  animation: enactFlashBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.leg-fx-flash.fx-fascist {
+  background: radial-gradient(circle at 50% 48%, rgba(234, 78, 66, 0.78) 0%, rgba(154, 30, 24, 0.38) 52%, transparent 82%);
+  animation: enactFlashBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes enactFlashBurst {
+  0%   { opacity: 0; transform: scale(0.75); }
+  22%  { opacity: 1; transform: scale(1.06); }
+  65%  { opacity: 0.55; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+.leg-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.leg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 240, 215, 0.12);
+  flex-shrink: 0;
+  min-height: 54px;
+}
+
+.leg-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.leg-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  overflow: hidden;
+}
+
+/* Deck Riffle Shuffle Animation Stage */
+.shuffle-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+}
+
+.shuffle-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.shuffle-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.shuffle-sub {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(239, 225, 198, 0.78);
+  max-width: 290px;
+}
+
+.shuffle-deck-arena {
+  position: relative;
+  width: 220px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shuffle-card {
+  position: absolute;
+  width: 92px;
+  height: 132px;
+  border-radius: 11px;
+  border: 2.5px solid rgba(242, 196, 94, 0.75);
+  background: linear-gradient(155deg, #3c2c1f 0%, #1d1510 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  will-change: transform, opacity;
+}
+
+.shuffle-card-mark {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(242, 196, 94, 0.85);
+}
+
+.shuffle-card-inner {
+  width: 72%;
+  height: 76%;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 196, 94, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shuffle-card-inner svg {
+  width: 34px;
+  height: 34px;
+  color: rgba(242, 196, 94, 0.72);
+}
+
+/* Shuffle Phases */
+.shuffle-deck-arena.phase-split .shuffle-card.side-left {
+  transform: translate3d(-56px, var(--stack-y, 0px), 0) rotate(-7deg);
+}
+
+.shuffle-deck-arena.phase-split .shuffle-card.side-right {
+  transform: translate3d(56px, var(--stack-y, 0px), 0) rotate(7deg);
+}
+
+.shuffle-deck-arena.phase-riffle-1 .shuffle-card.side-left {
+  transform: translate3d(-12px, calc(var(--stack-y, 0px) - 8px), 0) rotate(-2deg);
+}
+
+.shuffle-deck-arena.phase-riffle-1 .shuffle-card.side-right {
+  transform: translate3d(12px, calc(var(--stack-y, 0px) + 6px), 0) rotate(2deg);
+}
+
+.shuffle-deck-arena.phase-split-2 .shuffle-card.side-left {
+  transform: translate3d(-48px, var(--stack-y, 0px), 0) rotate(-5deg);
+}
+
+.shuffle-deck-arena.phase-split-2 .shuffle-card.side-right {
+  transform: translate3d(48px, var(--stack-y, 0px), 0) rotate(5deg);
+}
+
+.shuffle-deck-arena.phase-square .shuffle-card {
+  transform: translate3d(0px, var(--stack-y, 0px), 0) rotate(0deg);
+}
+
+.shuffle-deck-arena.phase-fly-draw .shuffle-card {
+  transform: translate3d(-64px, 240px, 0) scale(0.45) rotate(-8deg);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.4s ease;
+}
+
+/* Legislative Handoff / Slide Screen */
+.leg-handoff-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.leg-sealed-box {
+  flex: 1;
+  width: 100%;
+  max-width: 340px;
+  max-height: 390px;
+  margin: auto;
+  border-radius: 18px;
+  border: 2px solid rgba(207, 160, 78, 0.52);
+  background: linear-gradient(160deg, #27211c 0%, #161311 100%);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.leg-role-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(207, 160, 78, 0.16);
+  border: 1.5px solid rgba(207, 160, 78, 0.55);
+  color: var(--gold);
+}
+
+.leg-sealed-ico {
+  width: 68px;
+  height: 68px;
+  color: var(--gold);
+  opacity: 0.9;
+}
+
+.leg-sealed-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.leg-sealed-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.04;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.leg-sealed-sub {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.42;
+  color: rgba(239, 225, 198, 0.8);
+}
+
+.leg-bottom-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Policy Hand Picker (3 Cards for President, 2 Cards for Chancellor, 3 Read-Only for Peek) */
+.leg-pick-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.leg-pick-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.leg-pick-kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.leg-pick-prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.leg-pick-sub {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(239, 225, 198, 0.74);
+}
+
+.leg-hand-grid {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  align-content: center;
+}
+
+.leg-hand-grid.count-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.leg-hand-grid.count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 310px;
+  margin: 0 auto;
+}
+
+.leg-card-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.leg-card-stamp.stamp-discard {
+  background: #231f20;
+  color: #ffb0a8;
+  border: 2px solid #e24c3e;
+}
+
+.leg-card-stamp.stamp-enact {
+  top: -11px;
+  transform: translateX(-50%);
+  background: #f2c45e;
+  color: #161412;
+  border: 2px solid #231f20;
+}
+
+.peek-order-pill {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #231f20;
+  color: #f7e3c1;
+  border: 1.5px solid var(--gold);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+/* Dramatic Enactment Animation Stage */
+.enact-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.enact-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  animation: fadeUp 0.35s ease;
+}
+
+.enact-sub {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  min-height: 20px;
+}
+
+.enact-sub.sub-liberal { color: #7bc4f0; }
+.enact-sub.sub-fascist { color: #f47e72; }
+
+.enact-card-drop {
+  position: relative;
+  width: 184px;
+  height: 254px;
+  flex-shrink: 0;
+  transform: translate3d(0, -160px, 0) scale(0.78);
+  opacity: 0;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.enact-card-drop.at-center {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.enact-card-perspective {
+  width: 100%;
+  height: 100%;
+  perspective: 1100px;
+  -webkit-perspective: 1100px;
+}
+
+@media (orientation: landscape) {
+  .enact-stage {
+    gap: 8px;
+  }
+  .enact-card-drop {
+    width: 144px;
+    height: 199px;
+  }
+  .enact-headline {
+    font-size: 20px;
+  }
+}
+
+body.table-landscape-forced .enact-stage {
+  gap: 8px;
+}
+
+body.table-landscape-forced .enact-card-drop {
+  width: 144px;
+  height: 199px;
+}
+
+body.table-landscape-forced .enact-headline {
+  font-size: 20px;
+}
+
+/* Full-Screen Policy Victory Stage inside #leg-overlay */
+.policy-victory-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 12px 10px;
+}
+
+.policy-victory-ico {
+  width: 108px;
+  height: 108px;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5));
+}
+
+.policy-victory-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.policy-victory-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.policy-victory-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.policy-victory-sub {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.45;
+  max-width: 300px;
+  opacity: 0.9;
+}
+
+.policy-victory-stage.win-liberal .policy-victory-eyebrow,
+.policy-victory-stage.win-liberal .policy-victory-title {
+  color: #8fd4fa;
+}
+
+.policy-victory-stage.win-fascist .policy-victory-eyebrow,
+.policy-victory-stage.win-fascist .policy-victory-title {
+  color: #ff8578;
+}
+
+/* =========================================================
+   OFFICIAL (SECRET HITLER) THEME OVERRIDES FOR V29 BOARD & LEGISLATIVE UI
+   ========================================================= */
+body.theme-official .table-mode-tabs {
+  background: #e6cca0;
+  border: 2px solid #231f20;
+}
+
+body.theme-official .table-tab {
+  color: rgba(35, 31, 32, 0.72);
+}
+
+body.theme-official .table-tab.active {
+  background: #231f20;
+  color: #f7e3c1;
+  box-shadow: none;
+}
+
+body.theme-official .rotate-board-btn {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  color: #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.2);
+}
+
+body.theme-official .sh-fascist-board {
+  background: linear-gradient(180deg, #cb6862 0%, #b14d47 100%);
+  border: 2.5px solid #231f20;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.22);
+}
+
+body.theme-official .sh-fascist-board.is-critical {
+  border: 3px solid #911610;
+  background: linear-gradient(180deg, #da443a 0%, #a8221b 100%);
+  animation: fascistCriticalPulseLight 1.45s ease-in-out infinite;
+}
+
+@keyframes fascistCriticalPulseLight {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(186, 32, 24, 0.45), 0 0 14px rgba(214, 48, 38, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(226, 48, 38, 0.9), 0 0 32px rgba(226, 42, 32, 0.9);
+  }
+}
+
+body.theme-official .sh-liberal-strip {
+  background: linear-gradient(180deg, #6996bb 0%, #4d789c 100%);
+  border: 2.5px solid #231f20;
+  box-shadow: 0 3px 0 rgba(35, 31, 32, 0.22);
+}
+
+body.theme-official .sh-dock-chaos {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.16);
+}
+
+body.theme-official .sh-dock-discard {
+  background: #efe0c1;
+  border: 2px solid rgba(35, 31, 32, 0.45);
+  color: rgba(35, 31, 32, 0.72);
+}
+
+body.theme-official .leg-overlay.is-enact-mode {
+  background: rgba(16, 12, 10, 0.52);
+}
+
+body.theme-official .leg-overlay.is-enact-mode.is-dark-focus {
+  background: rgba(10, 8, 7, 0.84);
+}
+
+body.theme-official .leg-overlay.is-enact-mode.is-lifting {
+  background: rgba(10, 8, 7, 0.12);
+}
+
+body.theme-official .election-tracker-bar {
+  background: #fdf3de;
+  border: 2px solid #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.14);
+}
+
+body.theme-official .et-label {
+  color: #231f20;
+}
+
+body.theme-official .et-node {
+  border-color: #231f20;
+  background: #f3e0bc;
+  color: rgba(35, 31, 32, 0.65);
+}
+
+body.theme-official .et-node.active {
+  background: #fbb969;
+  border-color: #231f20;
+  color: #231f20;
+}
+
+body.theme-official .et-node.is-chaos-node {
+  border-color: #913632;
+  color: #913632;
+}
+
+body.theme-official .et-node.is-chaos-node.active {
+  background: #c46c68;
+  border-color: #231f20;
+  color: #fff9f2;
+}
+
+body.theme-official .et-btn {
+  border: 1.5px solid #231f20;
+  background: #f3e0bc;
+  color: #231f20;
+}
+
+body.theme-official .et-btn-add {
+  background: #c46c68;
+  color: #fff9f2;
+}
+
+body.theme-official .deck-pile.deck-draw {
+  background: linear-gradient(180deg, #cf7773 0%, #b45a56 100%);
+  border: 2.5px solid #231f20;
+  color: #fff9f2;
+  box-shadow: 0 4px 0 #231f20;
+}
+
+body.theme-official .deck-draw .deck-card-layer {
+  background: #fdf3de;
+  border-color: #231f20;
+  color: #231f20;
+}
+
+body.theme-official .deck-pile.deck-discard {
+  background: #f0dbba;
+  border: 2px solid rgba(35, 31, 32, 0.42);
+  color: rgba(35, 31, 32, 0.72);
+}
+
+body.theme-official .deck-discard .deck-card-layer {
+  background: #e5cca3;
+  border-color: rgba(35, 31, 32, 0.45);
+  color: rgba(35, 31, 32, 0.6);
+}
+
+body.theme-official .deck-low-warn {
+  color: #ffe89e;
+}
+
+/* Official Theme Legislative Overlay */
+body.theme-official .leg-overlay {
+  background: radial-gradient(circle at 50% 10%, #fde8c3 0%, #f7e3c1 58%, #e9cca0 100%);
+  color: #231f20;
+}
+
+body.theme-official .leg-header {
+  border-bottom: 2px solid #231f20;
+  background: rgba(247, 227, 193, 0.96);
+}
+
+body.theme-official .leg-title,
+body.theme-official .shuffle-headline,
+body.theme-official .leg-pick-prompt,
+body.theme-official .enact-headline {
+  color: #231f20;
+}
+
+body.theme-official .shuffle-eyebrow,
+body.theme-official .leg-pick-kicker {
+  color: #913632;
+}
+
+body.theme-official .shuffle-sub,
+body.theme-official .leg-pick-sub {
+  color: rgba(35, 31, 32, 0.78);
+}
+
+body.theme-official .shuffle-card {
+  background: linear-gradient(160deg, #c9945a 0%, #a56e38 52%, #7f4e21 100%);
+  border: 3px solid #3c210b;
+  color: #fff7e8;
+}
+
+body.theme-official .shuffle-card-mark,
+body.theme-official .shuffle-card-inner svg {
+  color: #2c1506;
+}
+
+body.theme-official .shuffle-card-inner {
+  border-color: rgba(44, 21, 6, 0.45);
+}
+
+body.theme-official .leg-sealed-box {
+  background: #fdf3de;
+  border: 3px solid #231f20;
+  box-shadow: 0 6px 0 rgba(35, 31, 32, 0.22);
+}
+
+body.theme-official .leg-role-badge {
+  background: #231f20;
+  border-color: #231f20;
+  color: #fbb969;
+}
+
+body.theme-official .leg-sealed-ico {
+  color: #913632;
+}
+
+body.theme-official .leg-sealed-title {
+  color: #231f20;
+}
+
+body.theme-official .leg-sealed-sub {
+  color: rgba(35, 31, 32, 0.8);
+}
+
+body.theme-official .enact-sub.sub-liberal { color: #2c5c85; }
+body.theme-official .enact-sub.sub-fascist { color: #913632; }
+
+body.theme-official .gameover-hero.fascist-win {
+  background: linear-gradient(160deg, #fae8e6 0%, #ebc4c0 100%);
+  border: 2.5px solid #231f20;
+}
+
+body.theme-official .gameover-hero.fascist-win .gameover-eyebrow,
+body.theme-official .gameover-hero.fascist-win .gameover-title {
+  color: #913632;
+}
+
+body.theme-official .policy-victory-stage.win-liberal .policy-victory-eyebrow,
+body.theme-official .policy-victory-stage.win-liberal .policy-victory-title {
+  color: #2c5c85;
+}
+
+body.theme-official .policy-victory-stage.win-fascist .policy-victory-eyebrow,
+body.theme-official .policy-victory-stage.win-fascist .policy-victory-title {
+  color: #913632;
+}
+
+body.theme-official .policy-victory-sub {
+  color: #231f20;
+}
+
+/* Short-Viewport Compact Tightening (iPhone SE / Chrome Mobile 375x620 -> ZERO SCROLL!) */
+@media (max-height: 700px) {
+  #screen-table {
+    padding: 6px 10px 8px;
+    gap: 5px;
+  }
+  .table-tab {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .board-view {
+    gap: 5px;
+  }
+  .star-boards-stack {
+    gap: 6px;
+  }
+  .star-panel {
+    padding: 7px 8px 8px;
+    gap: 5px;
+  }
+  .star-badge {
+    width: 32px;
+    height: 32px;
+  }
+  .star-svg {
+    width: 25px;
+    height: 25px;
+  }
+  .star-row-6 .star-badge {
+    width: 30px;
+    height: 30px;
+  }
+  .star-row-6 .star-svg {
+    width: 23px;
+    height: 23px;
+  }
+  .star-node.is-final .star-badge {
+    width: 40px;
+    height: 40px;
+  }
+  .star-node.is-final .star-svg {
+    width: 29px;
+    height: 29px;
+  }
+  .star-panel-fascist .star-node.is-final .star-badge {
+    width: 37px;
+    height: 37px;
+  }
+  .star-panel-fascist .star-node.is-final .star-svg {
+    width: 26px;
+    height: 26px;
+  }
+  .star-power-chip {
+    min-height: 22px;
+  }
+  .next-power-bar {
+    padding: 4px 6px;
+    font-size: 9.5px;
+  }
+  .deck-dock.deck-dock-hero {
+    max-height: 158px;
+  }
+  .deck-pile.deck-card-tall {
+    padding: 8px 8px;
+    gap: 6px;
+  }
+  .deck-stack-visual.deck-stack-lg {
+    width: 38px;
+    height: 50px;
+  }
+  .deck-card-tall .deck-pile-title {
+    font-size: 16px;
+  }
+  .deck-card-tall .deck-pile-count {
+    font-size: 11px;
+  }
+  .election-tracker-bar {
+    padding: 4px 8px;
+  }
+  .et-node {
+    width: 19px;
+    height: 19px;
+    font-size: 9px;
+  }
+  .leg-body {
+    padding: 12px;
+    gap: 10px;
+  }
+  .leg-pick-prompt {
+    font-size: 21px;
+  }
+  .enact-card-drop {
+    width: 164px;
+    height: 226px;
+  }
+}
+
+/* =========================================================
+   V34 APPROVED OPTION A TABLETOP (FULL-SCREEN CONSOLE LAYOUT)
+   - Blue Doves (4/5 match-point blue glow)
+   - Proportional 100:138 Fascist Red Cards (5/6 match-point red glow + White Skull)
+   - Critical Glow ONLY on "SI HITLER ES ELECTO CANCILLER GANAN LOS FASCISTAS"
+   - Chaos Dotted-Circle "?" Seal (Warm Amber Glow at 2 Rejections)
+   - Neutral Gray "POLÍTICA / ARTÍCULO" Deck + 3.6s Multi-Pass Riffle Shuffle
+   - 5s Dark-Backdrop Enactment -> Card-to-Dove / Red-Card Flight
+   ========================================================= */
+
+/* Full-Bleed Tabletop Mode: Hide Heavy Topbar & Footer so 100% of Screen is the Table! */
+body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) .topbar {
+  display: none !important;
+}
+
+body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #table-footer {
+  display: none !important;
+}
+
+body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #screen-table {
+  height: 100dvh;
+  padding: 10px 12px;
+  gap: 0;
+}
+
+body.table-landscape-forced:not(.mode-powers-only):not(.is-table-gameover) #screen-table {
+  height: 100dvw !important;
+  padding: 10px 14px !important;
+}
+
+/* Floating Corner Round Controls */
+.corner-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 244, 224, 0.28);
+  background: rgba(16, 13, 11, 0.62);
+  color: #f6ead4;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+
+.corner-btn:active {
+  transform: scale(0.93);
+}
+
+body.theme-official .corner-btn {
+  background: rgba(253, 243, 222, 0.92);
+  border: 2px solid #231f20;
+  color: #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.2);
+}
+
+/* Main Approved Option A Grid (Landscape Default: ~78% Board Left | ~22% Deck Right) */
+.opt-a-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr clamp(124px, 21%, 190px);
+  gap: clamp(8px, 1.4vw, 14px);
+}
+
+.opt-a-left {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.opt-a-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.opt-a-portrait-utils {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.rotate-only-forced {
+  display: none;
+}
+
+body.table-landscape-forced .rotate-only-forced {
+  display: inline-flex;
+}
+
+/* LIBERAL 5 BLUE DOVES BAR */
+.opt-a-lib-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 14px 5px 12px;
+  border-radius: 999px;
+  background: rgba(81, 142, 164, 0.24);
+  border: 1.5px solid rgba(124, 192, 218, 0.5);
+}
+
+body.theme-official .opt-a-lib-bar {
+  background: rgba(112, 156, 196, 0.24);
+  border: 2px solid #231f20;
+}
+
+.lib-label-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lib-label-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #93d0e6;
+}
+
+body.theme-official .lib-label-title {
+  color: #2a5d7c;
+}
+
+.lib-count-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(18, 28, 36, 0.48);
+  color: #e6f6ff;
+}
+
+body.theme-official .lib-count-pill {
+  background: #231f20;
+  color: #f7e7c5;
+}
+
+.opt-a-lib-doves {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(6px, 1.8vw, 14px);
+  flex: 1;
+}
+
+.dove-slot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dove-slot.is-final {
+  width: 42px;
+  height: 42px;
+  border: 2.2px solid #f2c45e;
+  background: rgba(81, 142, 164, 0.18);
+  box-shadow: 0 0 0 3px rgba(242, 196, 94, 0.18);
+}
+
+body.theme-official .dove-slot.is-final {
+  border-color: #2a5d7c;
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 0 0 3px rgba(81, 142, 164, 0.26);
+}
+
+.dove-win-tag {
+  position: absolute;
+  top: -10px;
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #231f20;
+  color: #ffe082;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.dove-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.dove-slot.is-final .dove-svg {
+  width: 32px;
+  height: 32px;
+}
+
+.dove-empty path {
+  fill: rgba(240, 249, 255, 0.08);
+  stroke: rgba(132, 196, 224, 0.62);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+body.theme-official .dove-empty path {
+  fill: rgba(255, 255, 255, 0.66);
+  stroke: #518ea4;
+}
+
+.dove-filled path {
+  fill: #51a8d4;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px rgba(81, 168, 212, 0.85));
+}
+
+body.theme-official .dove-filled path {
+  fill: #518ea4;
+  stroke: #1c4157;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 5px rgba(42, 93, 124, 0.38));
+}
+
+.dove-slot.just-enacted .dove-svg {
+  animation: starImpactPop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4/5 Blue Doves -> Pulsing Blue Match-Point Glow on 5th Dove! */
+.dove-slot.is-final.match-point-blue {
+  border-color: #7ad4ff !important;
+  background: radial-gradient(circle, rgba(75, 181, 255, 0.4) 0%, rgba(28, 76, 112, 0.25) 100%) !important;
+  animation: blueMatchPointGlow 1.35s ease-in-out infinite;
+}
+
+.dove-slot.is-final.match-point-blue .dove-empty path {
+  stroke: #7ad4ff;
+  fill: rgba(75, 181, 255, 0.26);
+}
+
+body.theme-official .dove-slot.is-final.match-point-blue .dove-empty path {
+  stroke: #2478b5;
+  fill: rgba(75, 168, 232, 0.28);
+}
+
+@keyframes blueMatchPointGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(75, 181, 255, 0.32), 0 0 12px rgba(75, 181, 255, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(122, 212, 255, 0.65), 0 0 26px rgba(56, 174, 255, 0.98);
+  }
+}
+
+/* FASCIST BOARD: 6 PROPORTIONAL 100:138 CARD SLOTS + TARGETED CRITICAL BANNER GLOW */
+.opt-a-fas-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 15px;
+  padding: 8px 10px 10px;
+  background: linear-gradient(180deg, rgba(168, 44, 38, 0.44) 0%, rgba(78, 20, 18, 0.76) 100%);
+  border: 2px solid rgba(226, 108, 100, 0.58);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+body.theme-official .opt-a-fas-board {
+  background: linear-gradient(180deg, #cf6c66 0%, #b54e48 100%);
+  border: 2.5px solid #231f20;
+  box-shadow: 0 4px 0 rgba(35, 31, 32, 0.22);
+}
+
+.fas-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.fas-head-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: 0.14em;
+  color: #fff3e8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Larger Game-Font Banner — ONLY this glows & pulses when 3+ Fascist cards enacted! */
+.fas-danger-pill {
+  font-family: var(--font-display);
+  font-size: clamp(8.5px, 1.4vw, 11.5px);
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 244, 232, 0.92);
+  color: #8f2620;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.opt-a-fas-board.is-critical .fas-danger-pill {
+  background: #e2382c;
+  color: #fff9eb;
+  border: 1.5px solid #ffd5cc;
+  animation: hitlerBannerGlow 1.35s ease-in-out infinite;
+}
+
+@keyframes hitlerBannerGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 72, 58, 0.65), 0 0 18px rgba(226, 40, 28, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 112, 96, 1), 0 0 32px rgba(255, 52, 40, 0.95);
+    transform: scale(1.03);
+  }
+}
+
+/* 6 Proportional 100:138 Policy Card Slots */
+.opt-a-fas-slots {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  align-items: center;
+}
+
+.fas-card-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 100 / 138;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 5px 3px;
+  overflow: hidden;
+}
+
+.fas-card-slot.early {
+  background-color: #f8ebcf;
+  background-image: radial-gradient(rgba(168, 76, 70, 0.24) 1px, transparent 1px);
+  background-size: 6px 6px;
+  color: #8f2d28;
+  border: 1.5px solid rgba(118, 36, 32, 0.42);
+}
+
+.fas-card-slot.danger {
+  background: linear-gradient(180deg, #b83a34 0%, #86201b 100%);
+  color: #fff6ec;
+  border: 1.5px dashed rgba(255, 224, 214, 0.72);
+}
+
+.fas-card-slot.filled {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+
+.fas-card-slot.just-enacted {
+  animation: tileSlamIn 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fas-card-slot .policy-article-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+}
+
+.fas-slot-num {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  opacity: 0.52;
+  line-height: 1;
+}
+
+.fas-slot-ico {
+  width: clamp(22px, 3.6vw, 30px);
+  height: clamp(22px, 3.6vw, 30px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fas-slot-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fas-slot-lbl {
+  font-family: var(--font-display);
+  font-size: clamp(8.5px, 1.35vw, 10.5px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.06;
+}
+
+.fas-slot-veto {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #ffe07d;
+  color: #3a120a;
+  line-height: 1.1;
+}
+
+/* 5/6 Red Cards -> Pulsing Red Match-Point Glow on 6th Victory Skull Slot! */
+.fas-card-slot.match-point-red {
+  border: 2.5px solid #ff9488 !important;
+  background: linear-gradient(180deg, #df392e 0%, #941913 100%) !important;
+  animation: redMatchPointGlow 1.35s ease-in-out infinite;
+}
+
+@keyframes redMatchPointGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(255, 68, 56, 0.62), inset 0 0 12px rgba(255, 130, 118, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(255, 76, 62, 1), inset 0 0 22px rgba(255, 170, 156, 0.58);
+  }
+}
+
+/* SLIM CHAOS BAR WITH DOTTED-CIRCLE "?" SEAL & WARM AMBER GLOW AT 2 REJECTIONS */
+.opt-a-chaos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 245, 230, 0.07);
+  border: 1px solid rgba(255, 245, 230, 0.16);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+body.theme-official .opt-a-chaos {
+  background: rgba(253, 243, 222, 0.9);
+  border: 2px solid #231f20;
+}
+
+.chaos-pips {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.c-pip {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.55;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.c-pip.on {
+  background: #e5aa3c;
+  color: #1a140e;
+  border-color: #231f20;
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.c-pip.chaos-seal {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: #d9a84e;
+  opacity: 0.88;
+  padding: 0;
+}
+
+body.theme-official .c-pip.chaos-seal {
+  color: #7c5818;
+}
+
+.c-pip.chaos-seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.c-pip.chaos-seal.chaos-warn {
+  opacity: 1;
+  color: #ffe066;
+  background: radial-gradient(circle, rgba(245, 197, 66, 0.36) 0%, rgba(245, 197, 66, 0.08) 100%);
+  animation: chaosSealAmberGlow 1.25s ease-in-out infinite;
+}
+
+body.theme-official .c-pip.chaos-seal.chaos-warn {
+  color: #8c5a00;
+  background: radial-gradient(circle, rgba(251, 196, 56, 0.65) 0%, rgba(245, 178, 32, 0.2) 100%);
+}
+
+@keyframes chaosSealAmberGlow {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(245, 197, 66, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 214, 72, 0.98), 0 0 0 3px rgba(255, 224, 112, 0.45);
+    transform: scale(1.16);
+  }
+}
+
+.c-add {
+  border: 1.5px solid #231f20;
+  background: #cf564c;
+  color: #fff8f2;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.c-add:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* RIGHT SIDEBAR: FLOATING UTILS + NEUTRAL GRAY ARTICLE CARD DECK + DISCARD */
+.opt-a-right {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.opt-a-right-top {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.gray-deck-btn {
+  position: relative;
+  width: min(154px, 100%);
+  max-height: calc(100% - 92px);
+  aspect-ratio: 100 / 138;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gray-deck-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.gray-deck-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gray-deck-btn.deck-receiving {
+  animation: deckReceivePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gray-deck-svg-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.gray-deck-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(-4px 5px 0 #8a8378) drop-shadow(-8px 9px 14px rgba(0, 0, 0, 0.45));
+}
+
+.deck-count-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #231f20;
+  color: #f7e7c5;
+  border: 1.5px solid #d5cab6;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.deck-count-badge.deck-low-warn {
+  background: #8f2d28;
+  color: #ffe89e;
+  border-color: #ffe082;
+}
+
+.opt-a-discard {
+  width: 100%;
+  height: 44px;
+  border-radius: 11px;
+  border: 1.5px dashed rgba(244, 230, 204, 0.28);
+  background: rgba(255, 245, 230, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.74;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
+}
+
+body.theme-official .opt-a-discard {
+  background: rgba(35, 31, 32, 0.06);
+  border-color: rgba(35, 31, 32, 0.36);
+  color: #231f20;
+}
+
+.opt-a-discard-num {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   3.6-SECOND REALISTIC MULTI-PASS RIFFLE SHUFFLE (GRAY ARTICLE BACK!)
+   ========================================================= */
+.shuffle-deck-arena.v34-shuffle-arena {
+  position: relative;
+  width: 280px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v34-shuf-card {
+  position: absolute;
+  width: 106px;
+  aspect-ratio: 100 / 138;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+}
+
+.v34-shuf-card svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.v34-shuffle-arena.p-cut .v34-shuf-card.left  { transform: translate3d(-66px, var(--sy), 0) rotate(-7deg); }
+.v34-shuffle-arena.p-cut .v34-shuf-card.right { transform: translate3d(66px, var(--sy), 0) rotate(7deg); }
+
+.v34-shuffle-arena.p-riffle .v34-shuf-card.left  { transform: translate3d(-14px, calc(var(--sy) - 7px), 0) rotate(-2deg); }
+.v34-shuffle-arena.p-riffle .v34-shuf-card.right { transform: translate3d(14px, calc(var(--sy) + 7px), 0) rotate(2deg); }
+
+.v34-shuffle-arena.p-bridge .v34-shuf-card.left  { transform: translate3d(-6px, calc(var(--sy) - 18px), 0) rotate(-5deg) scale(1.03); }
+.v34-shuffle-arena.p-bridge .v34-shuf-card.right { transform: translate3d(6px, calc(var(--sy) - 14px), 0) rotate(5deg) scale(1.03); }
+
+.v34-shuffle-arena.p-cut2 .v34-shuf-card.left  { transform: translate3d(-58px, var(--sy), 0) rotate(-5deg); }
+.v34-shuffle-arena.p-cut2 .v34-shuf-card.right { transform: translate3d(58px, var(--sy), 0) rotate(5deg); }
+
+.v34-shuffle-arena.p-square .v34-shuf-card { transform: translate3d(0px, var(--sy), 0) rotate(0deg); }
+
+.v34-shuffle-arena.p-fly-right .v34-shuf-card {
+  transform: translate3d(260px, 12px, 0) scale(0.84) rotate(4deg);
+  opacity: 0;
+  transition: transform 0.52s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.45s ease;
+}
+
+/* =========================================================
+   FLOATING CARD -> BLUE DOVE / RED CARD FLIGHT MORPH
+   ========================================================= */
+.morph-dove-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.3) rotate(-130deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.morph-dove-face svg {
+  width: 78px;
+  height: 78px;
+}
+
+.morph-actor.is-morphing-dove .morph-card-face {
+  opacity: 0;
+  transform: scale(0.32) rotate(115deg);
+}
+
+.morph-actor.is-morphing-dove .morph-dove-face {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Quick Board Menu Modal (opened by ☰ button) */
+.board-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.board-menu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.board-menu-divider {
+  height: 1px;
+  background: var(--border-dark);
+  margin: 4px 0;
+}
+
+/* Landscape Enactment Card Sizing (placed AFTER max-height: 700px so it always wins!) */
+@media (orientation: landscape) {
+  .enact-stage {
+    gap: 8px;
+  }
+  .enact-card-drop {
+    width: 142px;
+    height: 196px;
+  }
+  .enact-headline {
+    font-size: 20px;
+  }
+}
+
+body.table-landscape-forced .enact-stage {
+  gap: 8px;
+}
+
+body.table-landscape-forced .enact-card-drop {
+  width: 142px;
+  height: 196px;
+}
+
+body.table-landscape-forced .enact-headline {
+  font-size: 20px;
+}
+
+body.theme-official.table-landscape-forced .app-shell {
+  background: radial-gradient(circle at 50% 0%, #fde8c3 0%, #f7e3c1 52%, #ebd1a4 100%);
+}
+
+body.table-landscape-forced .fas-danger-pill {
+  font-size: clamp(8.5px, 1.45dvh, 11px);
+  padding: 2px 8px;
+}
+
+/* Portrait Responsive Adaptation of Option A (Zero Scroll on 375x620 & 430x932!) */
+@media (orientation: portrait) {
+  body:not(.table-landscape-forced) .opt-a-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px;
+    overflow: hidden;
+  }
+  body:not(.table-landscape-forced) .opt-a-left {
+    min-height: 0;
+    gap: 6px;
+    overflow: hidden;
+  }
+  body:not(.table-landscape-forced) .opt-a-right-top {
+    display: none;
+  }
+  body:not(.table-landscape-forced) .opt-a-portrait-utils {
+    display: inline-flex;
+  }
+  body:not(.table-landscape-forced) .opt-a-topbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  body:not(.table-landscape-forced) .opt-a-lib-bar {
+    order: 3;
+    flex-basis: 100%;
+    padding: 4px 10px;
+  }
+  body:not(.table-landscape-forced) .opt-a-lib-doves {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  body:not(.table-landscape-forced) .opt-a-fas-board {
+    padding: 6px 8px 7px;
+    gap: 4px;
+  }
+  body:not(.table-landscape-forced) .fas-board-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+  body:not(.table-landscape-forced) .fas-head-title {
+    justify-content: space-between;
+  }
+  body:not(.table-landscape-forced) .fas-danger-pill {
+    font-size: 9px;
+    white-space: normal;
+  }
+  body:not(.table-landscape-forced) .opt-a-fas-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  body:not(.table-landscape-forced) .fas-card-slot {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+  }
+  body:not(.table-landscape-forced) .opt-a-right {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  body:not(.table-landscape-forced) .gray-deck-btn {
+    width: 68px;
+    max-height: none;
+    flex-shrink: 0;
+  }
+  body:not(.table-landscape-forced) .deck-count-badge {
+    bottom: 4px;
+    font-size: 8.5px;
+    padding: 1px 6px;
+  }
+  body:not(.table-landscape-forced) .opt-a-discard {
+    flex: 1;
+    height: 58px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+}
+
+/* =========================================================
+   V35 DESKTOP/TABLET LIBERAL CARD BOARD + MESSY GRAY DISCARD PILE
+   + TAPPABLE POWER RULES + SLOWER TENSE ENACTMENT DESCENT
+   ========================================================= */
+
+/* Weighted slower descent for the 6.5s intense enactment reveal */
+.enact-card-drop {
+  transition: transform 1.22s cubic-bezier(0.2, 0.92, 0.24, 1), opacity 0.62s ease;
+}
+
+/* Tappable Empty Power Slots on Fascist Board */
+.fas-card-slot.is-rule-btn {
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+
+.fas-card-slot.is-rule-btn:hover {
+  filter: brightness(1.06);
+}
+
+.fas-card-slot.is-rule-btn:active {
+  transform: scale(0.95);
+}
+
+/* Right Column: Tightly Clustered Neat ROBAR Deck + Messy Dimmed-Gray Discard Pile */
+.opt-a-right {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.opt-a-decks-cluster {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.opt-a-decks-cluster .gray-deck-btn {
+  width: min(132px, 84%);
+  max-height: 50%;
+}
+
+/* Messy Dimmed-Gray Discard Stack (Clearly Non-Interactive, Crooked Stacked Cards!) */
+.messy-discard-pile {
+  position: relative;
+  width: min(124px, 80%);
+  aspect-ratio: 100 / 138;
+  max-height: 44%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.messy-discard-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.messy-empty-outline {
+  width: 92%;
+  height: 92%;
+  border-radius: 10px;
+  border: 2px dashed rgba(244, 230, 204, 0.24);
+  background: rgba(255, 245, 230, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(244, 230, 204, 0.28);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+body.theme-official .messy-empty-outline {
+  border-color: rgba(35, 31, 32, 0.3);
+  background: rgba(35, 31, 32, 0.04);
+  color: rgba(35, 31, 32, 0.35);
+}
+
+.messy-card-item {
+  position: absolute;
+  inset: 4%;
+  filter: grayscale(1) brightness(0.84) contrast(0.88);
+  opacity: 0.72;
+  pointer-events: none;
+  drop-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.messy-card-item svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+.discard-count-badge {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: rgba(28, 25, 23, 0.86);
+  color: rgba(235, 226, 210, 0.78);
+  border: 1px solid rgba(220, 210, 195, 0.28);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+body.theme-official .discard-count-badge {
+  background: rgba(58, 54, 50, 0.88);
+  color: #ede6d8;
+  border-color: rgba(35, 31, 32, 0.45);
+}
+
+/* Phone Landscape Compact Sizing for Both Stacked Piles (fits 568x320, 667x375, 844x390, 932x430!) */
+@media (orientation: landscape) and (max-height: 539px) {
+  body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #screen-table {
+    padding: 7px 10px;
+  }
+  .opt-a-left {
+    gap: 6px;
+  }
+  .opt-a-lib-bar {
+    padding: 4px 12px 4px 10px;
+  }
+  .dove-slot {
+    width: clamp(26px, 7.6dvh, 34px);
+    height: clamp(26px, 7.6dvh, 34px);
+  }
+  .dove-slot.is-final {
+    width: clamp(32px, 9.4dvh, 42px);
+    height: clamp(32px, 9.4dvh, 42px);
+  }
+  .dove-svg {
+    width: 82%;
+    height: 82%;
+  }
+  .dove-slot.is-final .dove-svg {
+    width: 78%;
+    height: 78%;
+  }
+  .opt-a-fas-board {
+    padding: 6px 8px 7px;
+    gap: 4px;
+  }
+  .opt-a-fas-slots {
+    gap: clamp(4px, 0.9vw, 8px);
+  }
+  .fas-slot-ico {
+    width: clamp(18px, 6.2dvh, 28px);
+    height: clamp(18px, 6.2dvh, 28px);
+  }
+  .fas-slot-lbl {
+    font-size: clamp(7.5px, 2.2dvh, 10px);
+  }
+  .opt-a-right {
+    gap: 5px;
+  }
+  .opt-a-decks-cluster {
+    gap: 6px;
+  }
+  .opt-a-decks-cluster .gray-deck-btn {
+    height: min(40dvh, 146px);
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+  }
+  .messy-discard-pile {
+    height: min(32dvh, 118px);
+    width: auto;
+    max-width: 96%;
+    max-height: none;
+  }
+  .deck-count-badge {
+    font-size: 9px;
+    padding: 1px 7px;
+    bottom: 5px;
+  }
+  .discard-count-badge {
+    font-size: 8.5px;
+    padding: 1px 7px;
+    bottom: 2px;
+  }
+  .corner-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 620px) {
+  .fas-danger-pill {
+    font-size: 7.4px;
+    letter-spacing: 0.02em;
+    padding: 2px 6px;
+  }
+}
+
+body.table-landscape-forced .opt-a-decks-cluster {
+  gap: 6px;
+}
+
+body.table-landscape-forced .opt-a-decks-cluster .gray-deck-btn {
+  height: min(40dvw, 144px);
+  width: auto;
+  max-width: 100%;
+  max-height: none;
+}
+
+body.table-landscape-forced .messy-discard-pile {
+  height: min(32dvw, 116px);
+  width: auto;
+  max-width: 96%;
+  max-height: none;
+}
+
+/* Portrait Phone Sizing for Decks Cluster */
+@media (orientation: portrait) {
+  body:not(.table-landscape-forced) .opt-a-decks-cluster {
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 14px;
+  }
+  body:not(.table-landscape-forced) .opt-a-decks-cluster .gray-deck-btn {
+    width: 72px;
+    max-height: none;
+  }
+  body:not(.table-landscape-forced) .messy-discard-pile {
+    width: 68px;
+    max-height: none;
+  }
+}
+
+/* By Default (Phones): Hide Large Liberal Card Slots -> Show Compact Blue Doves! */
+.lib-card-slot {
+  display: none;
+}
+
+/* =========================================================
+   DESKTOP & MEDIUM/BIG TABLET LAYOUT (min-width: 820px & min-height: 540px)
+   Centered Balanced Tabletop + Full 5-Card Liberal Board + Messy Discard Stack!
+   ========================================================= */
+@media (min-width: 820px) and (min-height: 540px) {
+  body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #screen-table {
+    align-items: center;
+    justify-content: center;
+    padding: 18px 24px;
+  }
+
+  body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #board-view {
+    width: 100%;
+    max-width: 1120px;
+    max-height: 670px;
+    margin: auto;
+  }
+
+  .opt-a-layout {
+    grid-template-columns: 1fr 224px;
+    gap: 20px;
+  }
+
+  .opt-a-left {
+    gap: 14px;
+  }
+
+  /* Upgrade Top Liberal Bar into a REAL 5-CARD LIBERAL BOARD on Desktop / Big Tablets! */
+  .opt-a-topbar {
+    align-items: stretch;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .opt-a-topbar #btn-board-menu {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  .opt-a-lib-bar {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    border-radius: 16px;
+    padding: 10px 14px 12px;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(64, 118, 146, 0.42) 0%, rgba(34, 68, 88, 0.72) 100%);
+    border: 2px solid rgba(124, 192, 218, 0.58);
+  }
+
+  body.theme-official .opt-a-lib-bar {
+    background: linear-gradient(180deg, #6996bb 0%, #4e7a9e 100%);
+    border: 2.5px solid #231f20;
+    box-shadow: 0 4px 0 rgba(35, 31, 32, 0.2);
+  }
+
+  body.theme-official .lib-label-title {
+    color: #fff9f2;
+    font-size: 14.5px;
+  }
+
+  .lib-label-title {
+    font-size: 14.5px;
+  }
+
+  .opt-a-lib-doves {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    align-items: center;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 18px;
+  }
+
+  /* Hide compact phone dove icons -> Show Full 100:138 Liberal Policy Card Slots! */
+  .dove-slot {
+    display: none;
+  }
+
+  .lib-card-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 126px;
+    aspect-ratio: 100 / 138;
+    max-height: 100%;
+    margin: auto;
+    border-radius: 10px;
+    padding: 6px 5px;
+    overflow: hidden;
+    background-color: #eef6fc;
+    background-image: radial-gradient(rgba(81, 142, 164, 0.26) 1px, transparent 1px);
+    background-size: 7px 7px;
+    border: 2px dashed rgba(44, 92, 133, 0.52);
+    color: #2c5c85;
+  }
+
+  .lib-card-slot.is-final {
+    background: linear-gradient(180deg, #4b82a8 0%, #2f5b7c 100%);
+    background-image: none;
+    border: 2.5px solid #ffe082;
+    color: #fff8eb;
+    box-shadow: 0 0 0 3px rgba(255, 224, 130, 0.2);
+  }
+
+  .lib-card-slot.is-final.match-point-blue {
+    border-color: #82d8ff !important;
+    background: linear-gradient(180deg, #3c9ad6 0%, #1d5b8c 100%) !important;
+    animation: blueMatchPointGlow 1.35s ease-in-out infinite;
+  }
+
+  .lib-card-slot.filled {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  .lib-card-slot.just-enacted {
+    animation: tileSlamIn 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lib-card-slot .policy-article-svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+  }
+
+  .lib-card-slot-ico {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lib-card-slot-ico svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .lib-card-slot-lbl {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Balanced Fascist Board Height on Desktop */
+  .opt-a-fas-board {
+    flex: 1.08 1 0;
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+
+  .fas-head-title {
+    font-size: 14.5px;
+  }
+
+  .fas-danger-pill {
+    font-size: 12px;
+    padding: 4px 14px;
+  }
+
+  .opt-a-fas-slots {
+    gap: 11px;
+  }
+
+  .fas-card-slot {
+    max-width: 126px;
+  }
+
+  .fas-slot-ico {
+    width: 34px;
+    height: 34px;
+  }
+
+  .fas-slot-lbl {
+    font-size: 11.5px;
+  }
+
+  /* Right Column on Desktop: Generous Neat ROBAR Deck + Messy Discard Stack Right Below! */
+  .opt-a-decks-cluster {
+    gap: 18px;
+  }
+
+  .opt-a-decks-cluster .gray-deck-btn {
+    width: 168px;
+    max-height: 232px;
+  }
+
+  .messy-discard-pile {
+    width: 152px;
+    max-height: 210px;
+  }
+
+  .deck-count-badge {
+    font-size: 12px;
+    padding: 3px 12px;
+    bottom: 10px;
+  }
+
+  .discard-count-badge {
+    font-size: 11px;
+    padding: 3px 11px;
+    bottom: 8px;
+  }
+
+  .enact-card-drop {
+    width: 188px;
+    height: 260px;
+  }
+
+  .enact-headline {
+    font-size: 26px;
+  }
+}
+
+/* Extra-Compact Landscape Overlay Guard (568x320 & 667x375 -> Zero Clipping on Shuffle/Victory/GameOver!) */
+@media (orientation: landscape) and (max-height: 450px) {
+  .shuffle-stage {
+    gap: 8px;
+  }
+  .shuffle-headline {
+    font-size: 20px;
+  }
+  .shuffle-deck-arena.v34-shuffle-arena {
+    height: min(46dvh, 160px);
+  }
+  .v34-shuf-card {
+    width: min(88px, 24dvh);
+  }
+  .policy-victory-stage {
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  .policy-victory-ico {
+    width: 62px;
+    height: 62px;
+  }
+  .policy-victory-title {
+    font-size: 28px;
+  }
+  .policy-victory-sub {
+    font-size: 13.5px;
+  }
+  .gameover-hero {
+    padding: 12px 14px;
+    gap: 4px;
+  }
+  .gameover-dove {
+    width: 48px;
+    height: 48px;
+  }
+  .gameover-title {
+    font-size: 26px;
+  }
+  .safe-danger-footer.gameover-actions {
+    flex-direction: row;
+    padding-top: 8px;
+  }
+  .safe-danger-footer.gameover-actions .ghost-danger-btn {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
 }

@@ -89,8 +89,7 @@
       </div>
 
       <div class="home-actions">
-        <button id="btn-resume-game" class="btn btn-gold hidden" type="button">Continuar Partida</button>
-        <button id="btn-home-restart" class="btn btn-primary btn-lg hidden" type="button">Reiniciar</button>
+        <button id="btn-resume-game" class="btn btn-gold btn-lg hidden" type="button">Continuar</button>
         <button id="btn-start-setup" class="btn btn-primary btn-lg" type="button">Nueva Partida</button>
       </div>
 
@@ -232,112 +231,164 @@
       </div>
     </section>
 
-    <!-- SCREEN 4: POST-REVEAL TABLE (COMPACT ZERO-SCROLL EVEN WITH ACTIVE TIMER) -->
+    <!-- SCREEN 4: POST-REVEAL TABLE (VERTICAL POLICY BOARD + POWERS TAB, ZERO-SCROLL) -->
     <section id="screen-table" class="screen table-screen">
-      <!-- Game Over Banner (shown once Hitler is eliminated) -->
+      <!-- Game Over Banner (Liberal or Fascist Victory) -->
       <div id="gameover-hero" class="gameover-hero hidden">
         <div class="gameover-dove" id="gameover-dove" aria-hidden="true"></div>
         <span class="eyebrow gameover-eyebrow">PARTIDA TERMINADA</span>
-        <h2 class="gameover-title">¡GANAN LOS LIBERALES!</h2>
+        <h2 id="gameover-title" class="gameover-title">¡GANAN LOS LIBERALES!</h2>
         <p id="gameover-sub" class="gameover-sub">Hitler fue eliminado. Inicia una nueva ronda.</p>
       </div>
 
-      <div class="table-meta-bar" id="table-meta-bar"></div>
+      <!-- TAB 1: APPROVED OPTION A HORIZONTAL TABLETOP (BLUE DOVES + PROPORTIONAL FASCIST BOARD + GRAY DECK) -->
+      <div id="board-view" class="board-view">
+        <div class="opt-a-layout">
+          <!-- LEFT COLUMN: LIBERAL 5 BLUE DOVES + PROPORTIONAL FASCIST BOARD + CHAOS PILL -->
+          <div class="opt-a-left">
+            <!-- Top Row: Floating Menu + Liberal 5 Blue Doves Pill -->
+            <div class="opt-a-topbar">
+              <button id="btn-board-menu" class="corner-btn" type="button" aria-label="Menú de partida" title="Poderes, Reiniciar y Menú">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="4" y1="6" x2="20" y2="6"/>
+                  <line x1="4" y1="12" x2="20" y2="12"/>
+                  <line x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
+              </button>
 
-      <!-- Presidential Powers 2x2 -->
-      <div class="section-block" id="powers-block">
-        <h3 class="block-title">PODERES PRESIDENCIALES</h3>
-        <div class="powers-grid" id="powers-grid">
-          <!-- TOP LEFT: INVESTIGATE (YELLOW, DIRECT TOOL) -->
-          <button class="power-tile power-investigate" type="button" data-power="investigate">
-            <svg class="power-ico ico-yellow" viewBox="0 0 48 48" fill="none">
-              <circle cx="20" cy="20" r="12.5" stroke="currentColor" stroke-width="4"/>
-              <circle cx="20" cy="20" r="7" stroke="currentColor" stroke-width="2"/>
-              <line x1="29.5" y1="29.5" x2="41" y2="41" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
-            </svg>
-            <strong>Investigar</strong>
-            <small>Ver bando en secreto</small>
-            <span class="power-badge badge-yellow">Herramienta</span>
-          </button>
+              <section id="liberal-star-panel" class="opt-a-lib-bar" aria-label="Puntos Liberales">
+                <div class="lib-label-group">
+                  <span class="lib-label-title">LIBERAL</span>
+                  <span id="liberal-track-count" class="lib-count-pill">0/5</span>
+                </div>
+                <div id="liberal-slots" class="opt-a-lib-doves"></div>
+              </section>
 
-          <!-- TOP RIGHT: EXECUTE (RED, DIRECT TOOL) -->
-          <button class="power-tile power-execute" type="button" data-power="execute">
-            <svg class="power-ico ico-red" viewBox="0 0 48 48" fill="currentColor">
-              <g transform="rotate(-45 24 24)">
-                <path d="M18 17 C18 9 21 5 24 4 C27 5 30 9 30 17 Z"/>
-                <rect x="18" y="20" width="12" height="17" rx="1"/>
-                <rect x="16.5" y="39" width="15" height="4" rx="1"/>
-              </g>
-            </svg>
-            <strong>Ejecutar</strong>
-            <small>Apunta y elimina</small>
-            <span class="power-badge badge-red">Herramienta</span>
-          </button>
+              <div class="opt-a-portrait-utils">
+                <button id="btn-toggle-landscape-portrait" class="corner-btn rotate-only-portrait" type="button" aria-label="Girar horizontal" title="Modo Horizontal">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="10" height="16" rx="2"/>
+                    <path d="M18 8h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-1"/>
+                    <path d="M17 5l2 2-2 2"/>
+                  </svg>
+                </button>
+                <button id="btn-board-settings-portrait" class="corner-btn" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
+                <button id="btn-board-rules-portrait" class="corner-btn" type="button" aria-label="Reglas" title="Reglas">?</button>
+              </div>
+            </div>
 
-          <!-- BOTTOM LEFT: SPECIAL ELECTION -->
-          <button class="power-tile" type="button" data-power="special">
-            <svg class="power-ico" viewBox="0 0 48 48" fill="currentColor">
-              <path d="M5 18 C11 11 19 9 24 9 C29 9 37 11 43 18 L39 27 C34 25 29 24 24 24 C19 24 14 25 9 27 Z"/>
-              <rect x="11" y="27" width="26" height="4.5" rx="1.5"/>
-              <path d="M9 32 C14 37.5 20 39.5 24 39.5 C28 39.5 34 37.5 39 32 C34 33.8 29 34.5 24 34.5 C19 34.5 14 33.8 9 32 Z"/>
-              <circle cx="24" cy="17.5" r="2.6" fill="#171412"/>
-            </svg>
-            <strong>Elección Especial</strong>
-            <small>Elige próximo Presidente</small>
-          </button>
+            <!-- Middle: Proportional Authentic Fascist Board (6 100:138 Card Slots) -->
+            <section id="fascist-star-panel" class="opt-a-fas-board" aria-label="Tablero Fascista">
+              <div class="fas-board-head">
+                <span class="fas-head-title">
+                  <span>FASCISTA</span>
+                  <span id="fascist-track-count" class="lib-count-pill">0/6</span>
+                </span>
+                <span id="fascist-critical-pill" class="fas-danger-pill">SI HITLER ES ELECTO CANCILLER GANAN LOS FASCISTAS</span>
+              </div>
+              <div id="fascist-slots" class="opt-a-fas-slots"></div>
+            </section>
 
-          <!-- BOTTOM RIGHT: POLICY PEEK -->
-          <button class="power-tile" type="button" data-power="peek">
-            <svg class="power-ico" viewBox="0 0 48 48" fill="currentColor">
-              <polygon points="24,6 42,14 24,22 6,14"/>
-              <polygon points="6,21 24,29 42,21 42,25.5 24,33.5 6,25.5"/>
-              <polygon points="6,30 24,38 42,30 42,34.5 24,42.5 6,34.5"/>
-            </svg>
-            <strong>Ver 3 Políticas</strong>
-            <small>Mira las 3 de arriba</small>
-          </button>
-        </div>
-      </div>
-
-      <!-- Timer Tool (1m / 1:30 / 2m / 3m / 5m quick actions) -->
-      <div class="section-block timer-card" id="timer-card">
-        <div class="timer-top">
-          <div>
-            <h3 class="block-title timer-heading">TEMPORIZADOR</h3>
-            <p class="timer-sub" id="timer-status">Elige un tiempo</p>
+            <!-- Bottom Left: Slim Chaos Pill (0 -> 1 -> 2 -> Dotted-Circle ? Seal) -->
+            <div id="election-tracker-bar" class="opt-a-chaos">
+              <span class="et-label">CAOS</span>
+              <div id="et-dots" class="chaos-pips" aria-label="Medidor electoral"></div>
+              <div class="et-actions">
+                <button id="btn-et-undo" class="et-btn et-btn-undo" type="button" aria-label="Deshacer rechazo" title="Deshacer">↺</button>
+                <button id="btn-et-add" class="c-add" type="button">+1 No</button>
+              </div>
+            </div>
           </div>
-          <div class="timer-readout" id="timer-readout">00:00</div>
-        </div>
 
-        <div class="timer-bar-track">
-          <div class="timer-bar-fill" id="timer-bar-fill"></div>
-        </div>
+          <!-- RIGHT COLUMN: FLOATING UTILS + NEUTRAL GRAY ARTICLE CARD DECK + DISCARD -->
+          <div class="opt-a-right">
+            <div class="opt-a-right-top">
+              <button id="btn-toggle-landscape" class="corner-btn rotate-only-forced" type="button" aria-label="Salir de horizontal" title="Volver a vertical">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="2" width="10" height="16" rx="2"/>
+                  <path d="M18 8h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-1"/>
+                </svg>
+              </button>
+              <button id="btn-board-settings" class="corner-btn" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
+              <button id="btn-board-rules" class="corner-btn" type="button" aria-label="Cómo jugar y reglas" title="Reglas">?</button>
+            </div>
 
-        <div class="timer-presets">
-          <button class="preset-btn" type="button" data-seconds="60">1 min</button>
-          <button class="preset-btn" type="button" data-seconds="90">1:30</button>
-          <button class="preset-btn" type="button" data-seconds="120">2 min</button>
-          <button class="preset-btn" type="button" data-seconds="180">3 min</button>
-          <button class="preset-btn" type="button" data-seconds="300">5 min</button>
-        </div>
+            <div class="opt-a-decks-cluster">
+              <button id="btn-draw-deck" class="gray-deck-btn" type="button" aria-label="Robar 3 políticas">
+                <div id="gray-deck-svg" class="gray-deck-svg-wrap" aria-hidden="true"></div>
+                <span id="draw-pile-count" class="deck-count-badge">ROBAR • 17</span>
+              </button>
 
-        <div class="timer-controls hidden" id="timer-controls">
-          <button id="btn-timer-toggle" class="icon-ctrl-btn" type="button" aria-label="Pausar o reanudar" title="Pausar / Reanudar"></button>
-          <button id="btn-timer-restart" class="icon-ctrl-btn" type="button" aria-label="Reiniciar temporizador" title="Reiniciar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-              <path d="M3 3v5h5"/>
-            </svg>
-          </button>
-          <button id="btn-timer-reset" class="icon-ctrl-btn" type="button" aria-label="Detener" title="Detener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="5" y="5" width="14" height="14" rx="2"/>
-            </svg>
-          </button>
+              <div id="discard-deck-box" class="messy-discard-pile" aria-label="Pila de descartes">
+                <div id="messy-discard-stack" class="messy-discard-stack" aria-hidden="true"></div>
+                <span class="discard-count-badge">DESCARTES • <span id="discard-pile-count">0</span></span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Bottom Danger Footer (discreet during game, bold RED once Hitler dies) -->
+      <!-- TAB 2: MANUAL PRESIDENTIAL POWERS & TABLE INFO -->
+      <div id="powers-view" class="powers-view hidden">
+        <div class="table-meta-bar" id="table-meta-bar"></div>
+
+        <!-- Presidential Powers 2x2 -->
+        <div class="section-block" id="powers-block">
+          <h3 class="block-title">PODERES PRESIDENCIALES</h3>
+          <div class="powers-grid" id="powers-grid">
+            <!-- TOP LEFT: INVESTIGATE (YELLOW, DIRECT TOOL) -->
+            <button class="power-tile power-investigate" type="button" data-power="investigate">
+              <svg class="power-ico ico-yellow" viewBox="0 0 48 48" fill="none">
+                <circle cx="20" cy="20" r="12.5" stroke="currentColor" stroke-width="4"/>
+                <circle cx="20" cy="20" r="7" stroke="currentColor" stroke-width="2"/>
+                <line x1="29.5" y1="29.5" x2="41" y2="41" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+              </svg>
+              <strong>Investigar</strong>
+              <small>Ver bando en secreto</small>
+              <span class="power-badge badge-yellow">Herramienta</span>
+            </button>
+
+            <!-- TOP RIGHT: EXECUTE (RED, DIRECT TOOL) -->
+            <button class="power-tile power-execute" type="button" data-power="execute">
+              <svg class="power-ico ico-red" viewBox="0 0 48 48" fill="currentColor">
+                <g transform="rotate(-45 24 24)">
+                  <path d="M18 17 C18 9 21 5 24 4 C27 5 30 9 30 17 Z"/>
+                  <rect x="18" y="20" width="12" height="17" rx="1"/>
+                  <rect x="16.5" y="39" width="15" height="4" rx="1"/>
+                </g>
+              </svg>
+              <strong>Ejecutar</strong>
+              <small>Apunta y elimina</small>
+              <span class="power-badge badge-red">Herramienta</span>
+            </button>
+
+            <!-- BOTTOM LEFT: SPECIAL ELECTION -->
+            <button class="power-tile" type="button" data-power="special">
+              <svg class="power-ico" viewBox="0 0 48 48" fill="currentColor">
+                <path d="M5 18 C11 11 19 9 24 9 C29 9 37 11 43 18 L39 27 C34 25 29 24 24 24 C19 24 14 25 9 27 Z"/>
+                <rect x="11" y="27" width="26" height="4.5" rx="1.5"/>
+                <path d="M9 32 C14 37.5 20 39.5 24 39.5 C28 39.5 34 37.5 39 32 C34 33.8 29 34.5 24 34.5 C19 34.5 14 33.8 9 32 Z"/>
+                <circle cx="24" cy="17.5" r="2.6" fill="#171412"/>
+              </svg>
+              <strong>Elección Especial</strong>
+              <small>Elige próximo Presidente</small>
+            </button>
+
+            <!-- BOTTOM RIGHT: POLICY PEEK -->
+            <button class="power-tile" type="button" data-power="peek">
+              <svg class="power-ico" viewBox="0 0 48 48" fill="currentColor">
+                <polygon points="24,6 42,14 24,22 6,14"/>
+                <polygon points="6,21 24,29 42,21 42,25.5 24,33.5 6,25.5"/>
+                <polygon points="6,30 24,38 42,30 42,34.5 24,42.5 6,34.5"/>
+              </svg>
+              <strong>Ver 3 Políticas</strong>
+              <small>Mira las 3 de arriba</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Danger Footer (discreet during game, bold RED once game ends) -->
       <div id="table-footer" class="safe-danger-footer">
         <button id="btn-restart-same" class="ghost-danger-btn" type="button">Reiniciar</button>
         <span id="footer-sep" class="footer-sep" aria-hidden="true">•</span>
@@ -662,6 +713,21 @@
       <button id="btn-exec-finish" class="btn btn-dark btn-lg exec-finish-btn" type="button">Continuar</button>
     </div>
   </div>
+
+  <!-- FULL-SCREEN LEGISLATIVE SESSION & SHUFFLE / ENACTMENT OVERLAY -->
+  <div id="leg-overlay" class="leg-overlay hidden" role="dialog" aria-modal="true">
+    <div id="leg-fx-flash" class="leg-fx-flash" aria-hidden="true"></div>
+    <div class="leg-sheet">
+      <div class="leg-header" id="leg-header">
+        <span id="leg-title" class="leg-title">SESIÓN LEGISLATIVA</span>
+        <button id="btn-leg-close" class="icon-btn modal-close hidden" type="button" aria-label="Cancelar">✕</button>
+      </div>
+      <div id="leg-body" class="leg-body"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING CARD-TO-DOVE / CARD-TO-SLOT FLIGHT LAYER (FLIES OVER LIVE BOARD) -->
+  <div id="morph-layer" class="morph-layer hidden" aria-hidden="true"></div>
 
   <script src="./app.js"></script>
 </body>
