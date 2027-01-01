@@ -8787,7 +8787,7 @@ body.table-landscape-forced .messy-discard-pile {
    DESKTOP & MEDIUM/BIG TABLET LAYOUT (min-width: 820px & min-height: 540px)
    Centered Balanced Tabletop + Full 5-Card Liberal Board + Messy Discard Stack!
    ========================================================= */
-@media (min-width: 820px) and (min-height: 540px) {
+@media (orientation: landscape) and (min-width: 820px) and (min-height: 540px) {
   body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #screen-table {
     align-items: center;
     justify-content: center;
@@ -9051,5 +9051,2123 @@ body.table-landscape-forced .messy-discard-pile {
   .safe-danger-footer.gameover-actions .ghost-danger-btn {
     padding: 10px 14px;
     font-size: 15px;
+  }
+}
+
+
+/* =========================================================
+   V37 TABLETOP OVERHAUL:
+   - Official Ornamental Borders (Laurels & Pillars for Liberal | Chains & Daggers for Fascist)
+   - Vertical Rising Chaos Gauge Bar (Parallel to Policies, immediately beside the Board)
+   - Grouped Top-Right Utils (⚙ ? ☰) + Larger ROBAR Policy Deck
+   - Larger Tappable "+ VETO" Pill on Slot 5
+   - Auto-Horizontal Tabletop on Portrait Phones (Dynamic Island safe!)
+   - Atmospheric Legislative Handoff (Mini Gray Policy Cards + Trash Icon, Zero Clip on 320px!)
+   - Grayscale Trash Discarded Card + Bigger Kept Card + Confirm Sliders + 10s Enactment Descent
+   ========================================================= */
+
+/* 1. 3-Column Tabletop Grid: [Boards] | [Vertical Rising Chaos Bar] | [Utils + Larger Decks] */
+.opt-a-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(58px, 8.6vw, 76px) clamp(134px, 23%, 206px);
+  gap: clamp(6px, 1.1vw, 12px);
+}
+
+.opt-a-left {
+  gap: 7px;
+  justify-content: stretch;
+}
+
+/* 2. Official Secret Hitler Ornamental Borders (Inspired by Official Print & Play Boards!) */
+.ornate-lib-board {
+  position: relative;
+  border-radius: 14px !important;
+  padding: 5px 10px 6px !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  background: linear-gradient(180deg, rgba(64, 118, 146, 0.44) 0%, rgba(34, 68, 88, 0.72) 100%) !important;
+  border: 2.5px solid #231f20 !important;
+  box-shadow:
+    inset 0 0 0 2px rgba(235, 246, 255, 0.72),
+    inset 0 0 0 4px rgba(56, 102, 132, 0.65),
+    0 4px 0 rgba(35, 31, 32, 0.22) !important;
+}
+
+body.theme-official .ornate-lib-board {
+  background: linear-gradient(180deg, #6996bb 0%, #4e7a9e 100%) !important;
+  border: 2.5px solid #231f20 !important;
+  box-shadow:
+    inset 0 0 0 2.5px rgba(248, 252, 255, 0.85),
+    inset 0 0 0 4.5px rgba(54, 98, 132, 0.82),
+    0 4px 0 rgba(35, 31, 32, 0.24) !important;
+}
+
+.ornate-top-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(242, 250, 255, 0.88);
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.ornate-top-rail .lib-label-title,
+body.theme-official .ornate-top-rail .lib-label-title {
+  color: #ffffff;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 3px rgba(18, 42, 60, 0.5);
+}
+
+.rail-svg {
+  flex: 1 1 0;
+  height: 11px;
+  min-width: 18px;
+  display: block;
+  opacity: 0.85;
+}
+
+.rail-flip {
+  transform: scaleX(-1);
+}
+
+.ornate-lib-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ornate-side-pillar {
+  display: none;
+  width: 16px;
+  height: 100%;
+  max-height: 150px;
+  color: rgba(245, 251, 255, 0.86);
+  flex-shrink: 0;
+}
+
+.ornate-lib-board .opt-a-lib-doves {
+  justify-content: space-evenly;
+  padding: 1px 4px;
+}
+
+/* Official Fascist Board with Chains Top/Bottom + Twin Daggers Left/Right */
+.ornate-fas-board {
+  position: relative;
+  border-radius: 15px !important;
+  padding: 6px 8px 6px !important;
+  gap: 5px !important;
+  border: 2.5px solid #231f20 !important;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 240, 232, 0.72),
+    inset 0 0 0 4.5px rgba(138, 36, 32, 0.72),
+    0 4px 0 rgba(35, 31, 32, 0.24) !important;
+}
+
+body.theme-official .ornate-fas-board {
+  background: linear-gradient(180deg, #cf6c66 0%, #b54e48 100%) !important;
+  box-shadow:
+    inset 0 0 0 2.5px rgba(255, 245, 238, 0.86),
+    inset 0 0 0 5px rgba(145, 42, 38, 0.82),
+    0 4px 0 rgba(35, 31, 32, 0.25) !important;
+}
+
+.ornate-fas-board .fas-board-head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 1px 4px 0;
+}
+
+.fas-title-chain-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255, 242, 234, 0.88);
+}
+
+.chain-rail {
+  height: 10px;
+}
+
+.ornate-fas-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+}
+
+.ornate-side-dagger {
+  width: 12px;
+  height: 92%;
+  max-height: 155px;
+  color: rgba(255, 242, 234, 0.82);
+  flex-shrink: 0;
+}
+
+.ornate-bottom-chain {
+  width: 100%;
+  height: 9px;
+  color: rgba(255, 242, 234, 0.78);
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Larger, Tappable "+ VETO" Pill on Slot 5 */
+.fas-slot-veto {
+  margin-top: 2px;
+  font-family: var(--font-display) !important;
+  font-size: clamp(9.5px, 1.55vw, 12.5px) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em;
+  padding: 2.5px 7px !important;
+  border-radius: 6px !important;
+  background: #ffe07d !important;
+  color: #2b1006 !important;
+  border: 1.5px solid #2b1006 !important;
+  box-shadow: 0 2px 0 rgba(35, 18, 8, 0.35);
+  cursor: pointer;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.fas-slot-veto:active {
+  transform: scale(0.93);
+}
+
+/* 3. VERTICAL RISING CHAOS GAUGE BAR (Parallel to Policies, immediately beside the Board!) */
+.opt-a-chaos-rail {
+  height: 100%;
+  min-height: 0;
+  border-radius: 15px;
+  padding: 7px 5px;
+  background: rgba(24, 20, 17, 0.72);
+  border: 2px solid rgba(255, 240, 214, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+body.theme-official .opt-a-chaos-rail {
+  background: rgba(253, 243, 222, 0.94);
+  border: 2.5px solid #231f20;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 252, 244, 0.8),
+    0 4px 0 rgba(35, 31, 32, 0.2);
+}
+
+.chaos-rail-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  line-height: 1;
+}
+
+body.theme-official .chaos-rail-title {
+  color: #7c4d10;
+}
+
+.chaos-top-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #d9a84e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+
+body.theme-official .chaos-top-seal {
+  color: #7c5818;
+}
+
+.chaos-top-seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chaos-top-seal.chaos-warn {
+  color: #ffe066;
+  background: radial-gradient(circle, rgba(245, 197, 66, 0.42) 0%, rgba(245, 197, 66, 0.1) 100%);
+  animation: chaosSealAmberGlow 1.2s ease-in-out infinite;
+}
+
+body.theme-official .chaos-top-seal.chaos-warn {
+  color: #8c5a00;
+  background: radial-gradient(circle, rgba(251, 196, 56, 0.72) 0%, rgba(245, 178, 32, 0.22) 100%);
+}
+
+.chaos-top-seal.chaos-full {
+  color: #ff7c6e;
+  transform: scale(1.12);
+}
+
+.chaos-gauge-wrap {
+  flex: 1 1 auto;
+  min-height: 76px;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 2px;
+}
+
+.chaos-gauge-track {
+  position: relative;
+  width: 22px;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(10, 8, 7, 0.56);
+  border: 2px solid rgba(255, 240, 214, 0.34);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+body.theme-official .chaos-gauge-track {
+  background: #e5cfa6;
+  border: 2px solid #231f20;
+  box-shadow: inset 0 2px 5px rgba(35, 31, 32, 0.22);
+}
+
+.chaos-gauge-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  border-radius: 999px;
+  background: linear-gradient(0deg, #c98a24 0%, #f5c249 100%);
+  transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.chaos-gauge-fill.lvl-1 {
+  background: linear-gradient(0deg, #c48422 0%, #f2be4c 100%);
+  box-shadow: 0 0 10px rgba(242, 190, 76, 0.55);
+}
+
+.chaos-gauge-fill.lvl-2 {
+  background: linear-gradient(0deg, #d6681e 0%, #f5a623 55%, #ffe066 100%);
+  animation: chaosBarWarnPulse 1.2s ease-in-out infinite;
+}
+
+.chaos-gauge-fill.lvl-3 {
+  background: linear-gradient(0deg, #b82920 0%, #f05a36 60%, #ffd56b 100%);
+  box-shadow: 0 0 16px rgba(240, 90, 54, 0.9);
+}
+
+@keyframes chaosBarWarnPulse {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 10px rgba(245, 178, 32, 0.55); }
+  50%      { filter: brightness(1.18); box-shadow: 0 0 20px rgba(255, 206, 64, 0.98); }
+}
+
+.chaos-gauge-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cg-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+body.theme-official .cg-tick {
+  background: rgba(35, 31, 32, 0.34);
+}
+
+.cg-tick.t-3 { top: 0%; opacity: 0; }
+.cg-tick.t-2 { top: 33.33%; }
+.cg-tick.t-1 { top: 66.66%; }
+
+.chaos-step-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 0;
+}
+
+.cg-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.cg-step.is-reached {
+  opacity: 0.85;
+}
+
+.cg-step.is-current {
+  opacity: 1;
+  transform: scale(1.22);
+  color: #f5b938;
+}
+
+body.theme-official .cg-step.is-current {
+  color: #9e4b08;
+}
+
+.chaos-rail-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.chaos-btn-add {
+  width: 100%;
+  padding: 6px 4px !important;
+  font-size: 11px !important;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.35);
+}
+
+.chaos-btn-undo {
+  width: 100%;
+  padding: 3px 4px !important;
+  font-size: 11px !important;
+  text-align: center;
+}
+
+/* 4. FAR-RIGHT COLUMN: Grouped Utils (⚙ ? ☰) + LARGER ROBAR DECK + Messy Discard Below */
+.opt-a-right-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.opt-a-decks-cluster {
+  gap: 8px;
+}
+
+.opt-a-decks-cluster .gray-deck-btn {
+  width: min(158px, 95%);
+  max-height: 58%;
+}
+
+.messy-discard-pile {
+  width: min(122px, 76%);
+  max-height: 38%;
+}
+
+/* Phone Landscape Compact Sizing (568x320, 667x375, 844x390, 932x430) */
+@media (orientation: landscape) and (max-height: 539px) {
+  .opt-a-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(54px, 8vw, 66px) clamp(128px, 23%, 178px);
+    gap: 7px;
+  }
+  .ornate-lib-board {
+    padding: 3px 8px 4px !important;
+    gap: 2px !important;
+  }
+  .ornate-top-rail .lib-label-title {
+    font-size: 11px;
+  }
+  .rail-svg {
+    height: 8px;
+  }
+  .ornate-fas-board {
+    padding: 4px 6px 4px !important;
+    gap: 3px !important;
+  }
+  .ornate-side-dagger {
+    width: 9px;
+  }
+  .ornate-bottom-chain {
+    height: 7px;
+  }
+  .fas-slot-veto {
+    font-size: clamp(8.5px, 2.3dvh, 11px) !important;
+    padding: 2px 6px !important;
+  }
+  .opt-a-chaos-rail {
+    padding: 5px 4px;
+    gap: 4px;
+  }
+  .chaos-top-seal {
+    width: 24px;
+    height: 24px;
+  }
+  .chaos-gauge-track {
+    width: 18px;
+  }
+  .chaos-btn-add {
+    padding: 4px 2px !important;
+    font-size: 10px !important;
+  }
+  .opt-a-decks-cluster .gray-deck-btn {
+    height: min(46dvh, 174px);
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+  }
+  .messy-discard-pile {
+    height: min(29dvh, 108px);
+    width: auto;
+    max-width: 92%;
+    max-height: none;
+  }
+}
+
+/* 5. AUTO-HORIZONTAL 90-DEG TABLETOP ON PORTRAIT IPHONES (Dynamic Island Safe + Full Phone-Landscape Sizing!) */
+body.table-landscape-forced:not(.mode-powers-only):not(.is-table-gameover) #screen-table {
+  height: 100dvw !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  padding-left: max(12px, env(safe-area-inset-top, 12px)) !important;
+  padding-right: max(12px, env(safe-area-inset-bottom, 12px)) !important;
+}
+
+body.table-landscape-forced .opt-a-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(54px, 8dvh, 68px) clamp(132px, 22dvh, 184px) !important;
+  grid-template-rows: 1fr !important;
+  gap: 7px !important;
+}
+
+body.table-landscape-forced .opt-a-left {
+  gap: 6px !important;
+}
+
+body.table-landscape-forced .ornate-lib-board {
+  padding: 3px 8px 4px !important;
+  gap: 2px !important;
+}
+
+body.table-landscape-forced .ornate-top-rail .lib-label-title {
+  font-size: 11px;
+}
+
+body.table-landscape-forced .rail-svg {
+  height: 8px;
+}
+
+body.table-landscape-forced .dove-slot {
+  width: clamp(26px, 7.6dvw, 34px);
+  height: clamp(26px, 7.6dvw, 34px);
+}
+
+body.table-landscape-forced .dove-slot.is-final {
+  width: clamp(32px, 9.4dvw, 42px);
+  height: clamp(32px, 9.4dvw, 42px);
+}
+
+body.table-landscape-forced .dove-svg {
+  width: 82%;
+  height: 82%;
+}
+
+body.table-landscape-forced .ornate-fas-board {
+  padding: 4px 6px 4px !important;
+  gap: 3px !important;
+}
+
+body.table-landscape-forced .ornate-side-dagger {
+  width: 9px;
+}
+
+body.table-landscape-forced .ornate-bottom-chain {
+  height: 7px;
+}
+
+body.table-landscape-forced .opt-a-fas-slots {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-rows: 1fr !important;
+  gap: 5px !important;
+}
+
+body.table-landscape-forced .fas-slot-ico {
+  width: clamp(18px, 6dvw, 28px);
+  height: clamp(18px, 6dvw, 28px);
+}
+
+body.table-landscape-forced .fas-slot-lbl {
+  font-size: clamp(7.5px, 2.2dvw, 10px);
+}
+
+body.table-landscape-forced .fas-slot-veto {
+  font-size: clamp(8.5px, 2.3dvw, 11px) !important;
+  padding: 2px 6px !important;
+}
+
+body.table-landscape-forced .opt-a-chaos-rail {
+  padding: 5px 4px;
+  gap: 4px;
+}
+
+body.table-landscape-forced .chaos-top-seal {
+  width: 24px;
+  height: 24px;
+}
+
+body.table-landscape-forced .chaos-gauge-track {
+  width: 18px;
+}
+
+body.table-landscape-forced .chaos-btn-add {
+  padding: 4px 2px !important;
+  font-size: 10px !important;
+}
+
+body.table-landscape-forced .opt-a-right {
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+body.table-landscape-forced .opt-a-right-top {
+  display: flex !important;
+}
+
+body.table-landscape-forced .opt-a-decks-cluster {
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+body.table-landscape-forced .opt-a-decks-cluster .gray-deck-btn {
+  height: min(46dvw, 174px) !important;
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: none !important;
+}
+
+body.table-landscape-forced .messy-discard-pile {
+  height: min(29dvw, 108px) !important;
+  width: auto !important;
+  max-width: 92% !important;
+  max-height: none !important;
+}
+
+body.table-landscape-forced .corner-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+
+body.table-landscape-forced .deck-count-badge {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  bottom: 5px;
+}
+
+body.table-landscape-forced .discard-count-badge {
+  font-size: 8.5px;
+  padding: 1px 7px;
+  bottom: 2px;
+}
+
+/* Desktop & Big Tablet Layout (Landscape >= 820x540): Show Ionic Pillars + Bigger ROBAR Deck + 86px Chaos Rail! */
+@media (orientation: landscape) and (min-width: 820px) and (min-height: 540px) {
+  body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #board-view {
+    max-width: 1220px;
+    max-height: 700px;
+  }
+
+  .opt-a-layout {
+    grid-template-columns: minmax(0, 1fr) 86px 248px;
+    gap: 16px;
+  }
+
+  .opt-a-left {
+    gap: 12px;
+  }
+
+  .ornate-lib-board {
+    flex: 1 1 0;
+    padding: 8px 12px 10px !important;
+    gap: 6px !important;
+  }
+
+  .ornate-side-pillar {
+    display: block;
+  }
+
+  .ornate-lib-board .opt-a-lib-doves {
+    padding: 0 8px;
+    gap: 10px;
+  }
+
+  .ornate-fas-board {
+    flex: 1.12 1 0;
+    padding: 8px 12px 8px !important;
+    gap: 7px !important;
+  }
+
+  .ornate-side-dagger {
+    width: 15px;
+  }
+
+  .ornate-bottom-chain {
+    height: 11px;
+  }
+
+  .fas-slot-veto {
+    font-size: 12px !important;
+    padding: 3px 9px !important;
+  }
+
+  .opt-a-chaos-rail {
+    padding: 12px 8px;
+    gap: 10px;
+  }
+
+  .chaos-rail-title {
+    font-size: 12.5px;
+  }
+
+  .chaos-top-seal {
+    width: 38px;
+    height: 38px;
+  }
+
+  .chaos-gauge-track {
+    width: 26px;
+  }
+
+  .cg-step {
+    font-size: 12px;
+  }
+
+  .chaos-btn-add {
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+  }
+
+  .opt-a-decks-cluster {
+    gap: 14px;
+  }
+
+  .opt-a-decks-cluster .gray-deck-btn {
+    width: 204px;
+    max-height: 282px;
+  }
+
+  .messy-discard-pile {
+    width: 156px;
+    max-height: 215px;
+  }
+
+  .deck-count-badge {
+    font-size: 13px;
+    padding: 4px 14px;
+    bottom: 12px;
+  }
+}
+
+/* Optional Vertical Mode (ONLY when user explicitly switches to Vertical in ⚙ Ajustes!) */
+@media (orientation: portrait) {
+  body:not(.table-landscape-forced) .opt-a-layout {
+    grid-template-columns: minmax(0, 1fr) 64px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  body:not(.table-landscape-forced) .opt-a-right {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: contents;
+  }
+  body:not(.table-landscape-forced) .opt-a-right-top {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  body:not(.table-landscape-forced) .opt-a-left {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+  }
+  body:not(.table-landscape-forced) .opt-a-chaos-rail {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+  }
+  body:not(.table-landscape-forced) .opt-a-decks-cluster {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 16px;
+    padding-top: 2px;
+  }
+  body:not(.table-landscape-forced) .opt-a-decks-cluster .gray-deck-btn {
+    width: 88px;
+    max-height: none;
+  }
+  body:not(.table-landscape-forced) .messy-discard-pile {
+    width: 72px;
+    max-height: none;
+  }
+}
+
+/* =========================================================
+   6. ATMOSPHERIC LEGISLATIVE OVERLAY + HANDOFF VISUALS + POLICY PICKER SLIDERS
+   ========================================================= */
+/* Rich Atmospheric Vignette Backdrop (NOT a flat yellow wall!) */
+body.theme-official .leg-overlay:not(.is-enact-mode) {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(254, 241, 212, 0.96) 0%, rgba(235, 206, 158, 0.97) 58%, rgba(196, 160, 108, 0.98) 100%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(35, 31, 32, 0.03) 0px, rgba(35, 31, 32, 0.03) 2px, transparent 2px, transparent 16px);
+}
+
+.leg-overlay:not(.is-enact-mode) {
+  background: radial-gradient(circle at 50% 40%, #26201b 0%, #14110f 65%, #0a0807 100%);
+}
+
+/* Floating Close Button on Pre-Draw Handoff Screens */
+.leg-handoff-stage {
+  position: relative;
+  gap: 10px;
+}
+
+.leg-float-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 214, 0.3);
+  background: rgba(20, 16, 14, 0.72);
+  color: #f7e3c1;
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+body.theme-official .leg-float-close {
+  background: #fdf3de;
+  border-color: #231f20;
+  color: #231f20;
+  box-shadow: 0 2px 0 rgba(35, 31, 32, 0.2);
+}
+
+/* Visual Policy Card Fan + Trash-Can (-1) Flow inside Handoff Box */
+.leg-sealed-box {
+  width: 100%;
+  max-width: 520px;
+  max-height: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 18px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.leg-sealed-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.leg-sealed-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hf-visual-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hf-card-fan {
+  position: relative;
+  width: 82px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hf-card-fan.count-2 {
+  width: 68px;
+}
+
+.hf-mini-card {
+  position: absolute;
+  width: 46px;
+  aspect-ratio: 100 / 138;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+.hf-mini-card svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hf-mini-card.c-3-0 { transform: translate(-18px, 3px) rotate(-13deg); z-index: 1; }
+.hf-mini-card.c-3-1 { transform: translate(0px, -2px) rotate(0deg); z-index: 2; }
+.hf-mini-card.c-3-2 { transform: translate(18px, 3px) rotate(13deg); z-index: 3; }
+
+.hf-mini-card.c-2-0 { transform: translate(-11px, 2px) rotate(-9deg); z-index: 1; }
+.hf-mini-card.c-2-1 { transform: translate(11px, 2px) rotate(9deg); z-index: 2; }
+
+.hf-flow-arrow {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  opacity: 0.55;
+}
+
+.hf-trash-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 48px;
+  height: 52px;
+  border-radius: 10px;
+  background: rgba(120, 114, 108, 0.22);
+  border: 2px dashed rgba(110, 104, 98, 0.72);
+  color: #6b645c;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+body:not(.theme-official) .hf-trash-pill {
+  color: #cbbba6;
+  border-color: rgba(239, 225, 198, 0.4);
+  background: rgba(255, 245, 230, 0.08);
+}
+
+.hf-trash-pill .trash-ico-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hf-pass-pill {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #231f20;
+  color: #f7e3c1;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  max-width: 96px;
+  line-height: 1.25;
+}
+
+body:not(.theme-official) .hf-pass-pill {
+  background: rgba(242, 196, 94, 0.2);
+  border: 1.5px solid rgba(242, 196, 94, 0.65);
+  color: #ffe29a;
+}
+
+/* 7. OVERHAULED POLICY PICKER: MUCH GRAYER DISCARDED CARD + TRASH ICON + BIGGER KEPT CARD + CONFIRM SLIDERS! */
+.leg-pick-stage {
+  gap: 8px;
+}
+
+.leg-hand-grid {
+  padding: 16px 8px 10px;
+}
+
+.leg-policy-card.is-discarded {
+  transform: translateY(10px) scale(0.88) !important;
+  opacity: 0.64 !important;
+  filter: grayscale(0.96) brightness(0.76) contrast(0.9) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+.leg-policy-card.is-kept {
+  transform: translateY(-10px) scale(1.11) !important;
+  z-index: 5;
+  box-shadow:
+    0 0 0 4px #f5b83d,
+    0 18px 34px rgba(0, 0, 0, 0.52) !important;
+}
+
+.leg-card-stamp.stamp-discard {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  background: rgba(30, 27, 26, 0.94);
+  color: #ffd3ce;
+  border: 2px solid #e24c3e;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+}
+
+.leg-card-stamp.stamp-discard .trash-ico-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #ff8e82;
+}
+
+.leg-card-stamp.stamp-enact {
+  top: -13px;
+  padding: 4px 11px;
+  font-size: 11px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Disabled State for Confirm Sliders until 1 Card is Selected */
+.slide-track.leg-confirm-slider {
+  max-width: 440px;
+  margin: 0 auto;
+  transition: opacity 0.22s ease, filter 0.22s ease;
+}
+
+.slide-track.leg-confirm-slider .slide-label {
+  padding: 0 36px 0 60px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (orientation: landscape) and (max-width: 620px) {
+  .fas-slot-lbl {
+    font-size: 6.4px !important;
+    letter-spacing: 0 !important;
+  }
+  .fas-slot-veto {
+    font-size: 7.5px !important;
+    padding: 1.5px 4px !important;
+  }
+}
+
+.slide-track.leg-confirm-slider.is-disabled {
+  opacity: 0.44;
+  filter: grayscale(0.85);
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* Compact Horizontal-Friendly Handoff & Picker Sizing (ZERO CLIPPING even on 568x320 & rotated iPhone!) */
+@media (orientation: landscape) and (max-height: 539px) {
+  .leg-sheet {
+    max-width: 720px;
+  }
+  .leg-body {
+    padding: 8px 16px 10px;
+    gap: 6px;
+  }
+  .leg-sealed-box {
+    flex-direction: row;
+    justify-content: space-evenly;
+    text-align: left;
+    padding: 10px 18px;
+    gap: 16px;
+    max-width: 620px;
+  }
+  .leg-sealed-copy {
+    align-items: flex-start;
+  }
+  .leg-sealed-title {
+    font-size: 22px;
+  }
+  .leg-sealed-sub {
+    font-size: 13px;
+  }
+  .leg-pick-prompt {
+    font-size: 17px;
+  }
+  .leg-hand-grid {
+    padding: 12px 10px 6px;
+    gap: 16px;
+  }
+  .leg-hand-grid.count-3 {
+    max-width: 410px;
+  }
+  .leg-hand-grid.count-2 {
+    max-width: 280px;
+  }
+  .leg-policy-card {
+    height: min(46dvh, 156px);
+    max-height: 46dvh;
+    width: auto;
+  }
+  .leg-bottom-actions .slide-track {
+    height: 48px;
+  }
+  .leg-bottom-actions .slide-thumb {
+    width: 38px;
+    height: 38px;
+  }
+  .leg-bottom-actions .slide-label {
+    font-size: 11px;
+  }
+}
+
+body.table-landscape-forced .leg-sheet {
+  max-width: 720px;
+}
+
+body.table-landscape-forced .leg-body {
+  padding: 8px 16px 10px;
+  gap: 6px;
+}
+
+body.table-landscape-forced .leg-sealed-box {
+  flex-direction: row;
+  justify-content: space-evenly;
+  text-align: left;
+  padding: 10px 18px;
+  gap: 16px;
+  max-width: 620px;
+}
+
+body.table-landscape-forced .leg-sealed-copy {
+  align-items: flex-start;
+}
+
+body.table-landscape-forced .leg-sealed-title {
+  font-size: 22px;
+}
+
+body.table-landscape-forced .leg-sealed-sub {
+  font-size: 13px;
+}
+
+body.table-landscape-forced .leg-pick-prompt {
+  font-size: 17px;
+}
+
+body.table-landscape-forced .leg-hand-grid {
+  padding: 12px 10px 6px;
+  gap: 16px;
+}
+
+body.table-landscape-forced .leg-hand-grid.count-3 {
+  max-width: 410px;
+}
+
+body.table-landscape-forced .leg-hand-grid.count-2 {
+  max-width: 280px;
+}
+
+body.table-landscape-forced .leg-policy-card {
+  height: min(46dvw, 156px) !important;
+  max-height: 46dvw !important;
+  width: auto !important;
+}
+
+body.table-landscape-forced .leg-bottom-actions .slide-track {
+  height: 48px;
+}
+
+body.table-landscape-forced .leg-bottom-actions .slide-thumb {
+  width: 38px;
+  height: 38px;
+}
+
+body.table-landscape-forced .leg-bottom-actions .slide-label {
+  font-size: 11px;
+}
+
+/* 8. Weighted 10-Second Enactment Card Descent */
+.enact-card-drop {
+  transition: transform 2.15s cubic-bezier(0.18, 0.9, 0.22, 1), opacity 0.85s ease;
+}
+
+
+/* =========================================================
+   V38 FINAL POLISH:
+   - Single Official Base Theme (Slightly Darker Richer Warm Parchment Across Entire App!)
+   - New Illustrated Grayscale Roulette -> Full-Color Role Reveal (Bright Glossy Crimson Hitler EVERYWHERE!)
+   - Rich Non-White Faction-Tinted Tip Cards + "[NOMBRE] ES HITLER"
+   - LEFT Borderless Wider Vertical Chaos Bar (Whole Bar Glows at 2/3 + Widely Separated Undo!)
+   - ALWAYS 5 Card Slots on Liberal (Official Laurel-Wreathed Dove Victory!) + 6 Card Slots on Fascist (Snake & Skull Victory!)
+   - Crisp Proportional Tablet (iPad Portrait/Landscape) + Phone + Desktop Fit
+   - Sequential Card-by-Card Reveal Animation for President / Chancellor / Peek
+   ========================================================= */
+
+/* 1. Slightly Darker Richer Warm Parchment Across the ENTIRE App */
+body.theme-official {
+  --bg-surface: #f2dcb6;
+  background: radial-gradient(circle at 50% 0%, #ead0a4 0%, #dfc08f 54%, #c9a36e 100%) !important;
+}
+
+body.theme-official.table-landscape-forced .app-shell {
+  background: radial-gradient(circle at 50% 0%, #ead0a4 0%, #dfc08f 54%, #c9a36e 100%) !important;
+}
+
+body.theme-official .topbar {
+  background: rgba(226, 198, 152, 0.96);
+}
+
+body.theme-official .sticky-footer {
+  background: linear-gradient(180deg, rgba(223, 192, 143, 0) 0%, #d8b57e 26%, #c9a36e 100%);
+}
+
+body.theme-official .icon-btn,
+body.theme-official .chip-btn,
+body.theme-official .btn-secondary,
+body.theme-official .photo-capture-btn,
+body.theme-official .add-player-bar input[type="text"],
+body.theme-official .player-item,
+body.theme-official .setup-bar,
+body.theme-official .corner-btn,
+body.theme-official .modal-sheet {
+  background: #f5e2c0;
+}
+
+body.theme-official .slide-track {
+  background: #d6b888;
+}
+
+body.theme-official .leg-overlay:not(.is-enact-mode) {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(236, 212, 170, 0.97) 0%, rgba(216, 186, 136, 0.98) 58%, rgba(182, 146, 94, 0.99) 100%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(35, 31, 32, 0.03) 0px, rgba(35, 31, 32, 0.03) 2px, transparent 2px, transparent 16px);
+}
+
+body.theme-official .leg-sealed-box {
+  background: #f5e2c0;
+}
+
+/* 2. NEW ILLUSTRATED ROULETTE ROLE REVEAL + RADIANT GLOSSY BRIGHT CRIMSON RED HITLER! */
+.role-card-frame {
+  position: relative;
+  width: 100%;
+  max-width: 356px;
+  flex: 1 1 auto;
+  min-height: 270px;
+  max-height: 510px;
+  margin: auto;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f4e2c2;
+  border: 3.5px solid #231f20;
+  box-shadow: 0 18px 38px rgba(35, 24, 14, 0.3);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.28s ease, box-shadow 0.35s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.role-card-frame.revealed-liberal {
+  border: 4px solid #5f8fb8;
+  background: linear-gradient(170deg, #dceaf5 0%, #c1d8ea 100%);
+  box-shadow: 0 0 0 2px #231f20, 0 18px 36px rgba(36, 77, 112, 0.34);
+}
+
+.role-card-frame.revealed-fascist {
+  border: 4px solid #b84a45;
+  background: linear-gradient(170deg, #f0d1ce 0%, #dfaeb0 100%);
+  box-shadow: 0 0 0 2px #231f20, 0 18px 36px rgba(140, 36, 32, 0.36);
+}
+
+/* Glossy Radiant Bright Crimson Red Frame for Hitler (replaces gold everywhere!) */
+.role-card-frame.revealed-hitler {
+  border: 9px solid transparent;
+  background:
+    radial-gradient(circle at 50% 22%, #4a0b0e 0%, #240507 68%, #36080b 100%) padding-box,
+    linear-gradient(135deg, #ff9e99 0%, #f0242c 18%, #6d0409 38%, #ff635e 55%, #b50a12 74%, #ff9b94 90%, #640307 100%) border-box;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 198, 192, 0.65),
+    0 0 38px rgba(235, 34, 42, 0.62),
+    0 18px 40px rgba(48, 4, 8, 0.5);
+}
+
+.crimson-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 148, 142, 0.14) 48%,
+    rgba(255, 224, 220, 0.24) 50%,
+    rgba(255, 148, 142, 0.12) 52%,
+    transparent 62%
+  );
+  transform: translateX(-60%);
+  animation: vipSheenSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+  display: none;
+}
+
+.role-card-frame.revealed-hitler .crimson-sheen {
+  display: block;
+}
+
+/* Stage 0: Sleek Cardstock Cover (NO wood!) */
+.cover-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 13px;
+  display: flex;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.cover-layer.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+
+.cover-inner {
+  position: relative;
+  flex: 1;
+  border-radius: 12px;
+  border: 2px solid rgba(35, 31, 32, 0.26);
+  background: radial-gradient(circle at 50% 44%, rgba(246, 232, 206, 0.94) 0%, rgba(230, 208, 170, 0.94) 72%, rgba(212, 184, 140, 0.97) 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 16px 14px;
+  text-align: center;
+}
+
+.cover-triptych {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  opacity: 0.13;
+  filter: grayscale(1) contrast(1.1);
+  pointer-events: none;
+}
+
+.cover-triptych img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.cover-inner .back-turn-label {
+  color: #8c2420;
+  text-shadow: none;
+}
+
+.cover-inner .back-turn-name {
+  color: #231f20;
+  text-shadow: none;
+}
+
+.cover-inner .back-secret-tag {
+  background: #231f20;
+  color: #f5e2c0;
+  border: none;
+}
+
+/* Stage 1 & 2: Grayscale Roulette -> Full-Color Portrait -> Compact Stage 2 Header */
+.reveal-shell {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.reveal-shell.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.portrait-hero {
+  position: relative;
+  flex: 1 1 100%;
+  min-height: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #cfc8bc;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition:
+    flex-basis 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    flex-grow 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.4s ease;
+}
+
+.portrait-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transition: filter 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter, transform;
+}
+
+.portrait-hero.is-roulette .portrait-img {
+  filter: grayscale(1) contrast(1.12) brightness(0.95);
+  transform: scale(1.03);
+}
+
+.portrait-hero.is-roulette.tick-pop .portrait-img {
+  transform: scale(1.065);
+  filter: grayscale(1) contrast(1.22) brightness(1.04);
+}
+
+.portrait-hero.is-locked .portrait-img {
+  filter: grayscale(0) saturate(1.14) contrast(1.04);
+  transform: scale(1);
+}
+
+.reveal-flash-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, rgba(255, 255, 255, 0.55) 55%, transparent 100%);
+}
+
+.reveal-flash-veil.boom {
+  animation: roleUnlockFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes roleUnlockFlash {
+  0%   { opacity: 0.95; transform: scale(0.92); }
+  35%  { opacity: 0.55; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+.roulette-pill {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(20, 18, 17, 0.88);
+  border: 1.5px solid rgba(245, 226, 192, 0.35);
+  color: #f5e2c0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.role-banner-bar {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 28px 14px 14px;
+  background: linear-gradient(0deg, rgba(16, 14, 13, 0.94) 0%, rgba(16, 14, 13, 0.68) 64%, transparent 100%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s ease, background 0.4s ease;
+}
+
+.portrait-hero.is-locked .role-banner-bar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.role-banner-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(255, 246, 232, 0.82);
+  text-transform: uppercase;
+}
+
+.role-banner-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff8eb;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+  transition: font-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.revealed-liberal .role-banner-title { color: #9de0ff; }
+.revealed-fascist .role-banner-title { color: #ff8e82; }
+.revealed-hitler  .role-banner-title { color: #ff6e68; text-shadow: 0 0 18px rgba(255, 42, 48, 0.7), 0 3px 14px rgba(0, 0, 0, 0.95); }
+
+/* Stage 2 Glided-Up Header */
+.reveal-shell.stage-cards .portrait-hero {
+  flex: 0 0 82px;
+  height: 82px;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  border: 2px solid rgba(35, 31, 32, 0.32);
+}
+
+.revealed-hitler .reveal-shell.stage-cards .portrait-hero {
+  border: 2.5px solid #ff4a44;
+  box-shadow: 0 0 16px rgba(235, 34, 42, 0.45);
+}
+
+.reveal-shell.stage-cards .portrait-img {
+  width: 76px;
+  height: 100%;
+  right: auto;
+  object-position: center 42%;
+}
+
+.reveal-shell.stage-cards .role-banner-bar {
+  width: 100%;
+  height: 100%;
+  padding: 0 14px 0 88px;
+  background: linear-gradient(90deg, rgba(16, 14, 13, 0) 0%, rgba(16, 14, 13, 0.88) 74px, rgba(16, 14, 13, 0.94) 100%);
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.reveal-shell.stage-cards .role-banner-kicker {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+}
+
+.reveal-shell.stage-cards .role-banner-title {
+  font-size: 26px;
+}
+
+.reveal-shell.stage-cards .seq-cards-area {
+  flex: 1 1 auto;
+  opacity: 1;
+}
+
+/* Rich Non-White Faction-Tinted Tip Cards + Radiant Crimson Hitler Cards! */
+body.theme-official .revealed-liberal .seq-tip-slide {
+  background: linear-gradient(165deg, #cde0ef 0%, #b0cde3 100%);
+  border: 2.5px solid #2c5c85;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+body.theme-official .revealed-liberal .seq-tip-badge {
+  color: #1a4060;
+  background: rgba(255, 255, 255, 0.44);
+  border-color: #2c5c85;
+}
+
+body.theme-official .revealed-liberal .seq-tip-title,
+body.theme-official .revealed-liberal .seq-tip-body {
+  color: #162a3d;
+}
+
+body.theme-official .revealed-hitler .seq-tip-slide {
+  background: radial-gradient(circle at 50% 25%, #560d12 0%, #2a0608 100%);
+  border: 2.5px solid #ff4a44;
+  box-shadow: inset 0 0 20px rgba(255, 58, 52, 0.22);
+}
+
+body.theme-official .revealed-hitler .seq-tip-badge {
+  color: #ffb8b3;
+  background: rgba(230, 28, 36, 0.3);
+  border-color: rgba(255, 118, 112, 0.65);
+}
+
+body.theme-official .revealed-hitler .seq-tip-title,
+body.theme-official .revealed-hitler .seq-tip-body {
+  color: #fff3ea;
+}
+
+body.theme-official .revealed-hitler .seq-tap-hint {
+  color: rgba(255, 184, 179, 0.55);
+}
+
+body.theme-official .revealed-hitler .seq-nav-caption {
+  color: #ffd3cf;
+}
+
+body.theme-official .revealed-hitler .seq-seg {
+  background: rgba(255, 190, 185, 0.22);
+}
+
+body.theme-official .revealed-liberal .seq-seg-fill { background: #2c5c85; }
+body.theme-official .revealed-fascist .seq-seg-fill { background: #8c2420; }
+body.theme-official .revealed-hitler  .seq-seg-fill { background: #ff4a44; }
+
+/* Glossy Bright Crimson Hitler Teammate Card (replaces gold everywhere!) */
+body.theme-official .seq-ally-slide.is-hitler-ally,
+.seq-ally-slide.is-hitler-ally {
+  border: 7px solid transparent !important;
+  background:
+    linear-gradient(180deg, #2d0608 0%, #140203 100%) padding-box,
+    linear-gradient(135deg, #ff9e99 0%, #f0242c 20%, #6d0409 42%, #ff635e 58%, #b50a12 78%, #ff9b94 100%) border-box !important;
+  box-shadow:
+    0 0 0 1.5px #5c060a,
+    0 0 28px rgba(235, 34, 42, 0.62),
+    inset 0 0 0 1.5px rgba(255, 198, 192, 0.55) !important;
+}
+
+body.theme-official .seq-ally-slide.is-hitler-ally .seq-ally-tag,
+.seq-ally-slide.is-hitler-ally .seq-ally-tag {
+  background: linear-gradient(180deg, #ff4a44 0%, #b80d14 100%) !important;
+  color: #fff8f5 !important;
+  border: 2px solid #ffb8b3 !important;
+  box-shadow: 0 3px 12px rgba(230, 28, 36, 0.55) !important;
+}
+
+.is-hitler-ally .seq-ally-initial {
+  background: linear-gradient(145deg, #ff4b45 0%, #990a10 100%) !important;
+  border-color: #ffbeb8 !important;
+  color: #fff6f4 !important;
+}
+
+.is-hitler-ally .seq-ally-name {
+  color: #ff8e88 !important;
+  font-size: 30px;
+}
+
+/* Execute Hitler Victory: Hitler Portrait Watermark + Bright Crimson Avatar Ring (NO reptilian eye!) */
+.victory-hitler-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 260px;
+  height: auto;
+  opacity: 0.14;
+  filter: grayscale(0.25) contrast(1.1);
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hitler-killed .exec-dead-avatar .avatar-xl {
+  border-color: #ff4a44 !important;
+  box-shadow: 0 0 30px rgba(235, 34, 42, 0.65) !important;
+}
+
+/* 3. LEFT BORDERLESS WIDER VERTICAL CHAOS BAR + WHOLE-BAR AMBER GLOW + SEPARATED UNDO! */
+.opt-a-layout {
+  grid-template-columns: clamp(64px, 9.2vw, 88px) minmax(0, 1fr) clamp(136px, 22%, 216px) !important;
+  gap: clamp(6px, 1.1vw, 14px) !important;
+}
+
+.opt-a-chaos-rail,
+body.theme-official .opt-a-chaos-rail {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 2px !important;
+  gap: 6px;
+}
+
+.chaos-gauge-wrap {
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.chaos-gauge-track {
+  width: clamp(24px, 3.6vw, 36px) !important;
+  border-width: 2.5px !important;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+/* Whole Vertical Chaos Bar Glows at 2/3 (NOT just the "?" icon!) */
+.chaos-gauge-track.is-warn {
+  border-color: #e89818 !important;
+  animation: chaosWholeBarGlow 1.2s ease-in-out infinite;
+}
+
+.chaos-gauge-track.is-full {
+  border-color: #e03c2f !important;
+  box-shadow: 0 0 22px rgba(235, 62, 46, 0.9);
+}
+
+@keyframes chaosWholeBarGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(245, 178, 32, 0.62), 0 0 0 2px rgba(255, 206, 64, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 198, 48, 1), 0 0 0 4px rgba(255, 214, 72, 0.65);
+  }
+}
+
+/* Clear Safety Separation between "+1 No" and "↺" Undo! */
+.chaos-rail-actions {
+  gap: 0 !important;
+}
+
+.chaos-btn-add {
+  padding: 7px 4px !important;
+  font-size: 11.5px !important;
+}
+
+.chaos-btn-undo {
+  margin-top: 14px !important;
+  width: 78% !important;
+  opacity: 0.72;
+  padding: 4px 4px !important;
+  font-size: 11px !important;
+}
+
+/* 4. ALWAYS SHOW 5 CARD SLOTS ON LIBERAL & 6 CARD SLOTS ON FASCIST (PHONE, TABLET & DESKTOP!) */
+.opt-a-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  gap: 8px;
+}
+
+.ornate-lib-board {
+  flex: 0.96 1 0 !important;
+  min-height: 0 !important;
+  padding: 6px 10px 8px !important;
+  gap: 5px !important;
+}
+
+.ornate-fas-board {
+  flex: 1.08 1 0 !important;
+  min-height: 0 !important;
+  padding: 6px 10px 6px !important;
+  gap: 5px !important;
+}
+
+.ornate-side-pillar {
+  display: block !important;
+  width: clamp(10px, 1.5vw, 18px);
+}
+
+.ornate-lib-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ornate-lib-board .opt-a-lib-doves {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: clamp(5px, 1vw, 12px) !important;
+  align-items: center;
+  padding: 0 4px !important;
+}
+
+/* Liberal Card Slots ALWAYS visible! */
+.lib-card-slot {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 100 / 138;
+  margin: auto;
+  border-radius: 9px;
+  padding: 4px 3px;
+  overflow: hidden;
+  background-color: #eef6fc;
+  background-image: radial-gradient(rgba(81, 142, 164, 0.28) 1px, transparent 1px);
+  background-size: 6px 6px;
+  border: 1.8px dashed rgba(44, 92, 133, 0.56);
+  color: #2c5c85;
+}
+
+/* Official Liberal Victory Slot 5 (Solid Slate-Blue Box + Crisp Laurel-Wreathed Dove!) */
+.lib-card-slot.is-final {
+  background: linear-gradient(180deg, #4b7ea6 0%, #315f84 100%) !important;
+  background-image: none !important;
+  border: 2.2px solid rgba(246, 251, 255, 0.88) !important;
+  box-shadow: inset 0 0 0 2px rgba(34, 72, 102, 0.48), 0 3px 10px rgba(20, 46, 68, 0.35);
+  color: #f8fcff !important;
+}
+
+.lib-card-slot.is-final.match-point-blue {
+  border-color: #82d8ff !important;
+  background: linear-gradient(180deg, #3c9ad6 0%, #1d5b8c 100%) !important;
+  animation: blueMatchPointGlow 1.35s ease-in-out infinite;
+}
+
+.lib-card-slot.filled {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+.lib-card-slot .policy-article-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+}
+
+.lib-card-slot-ico {
+  width: clamp(18px, 3vw, 34px);
+  height: clamp(18px, 3vw, 34px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lib-card-slot-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lib-victory-wreath-ico {
+  width: clamp(32px, 5.5vw, 66px);
+  height: clamp(32px, 5.5vw, 66px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 4px rgba(18, 42, 64, 0.35));
+}
+
+.lib-victory-wreath-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lib-card-slot-lbl {
+  font-family: var(--font-display);
+  font-size: clamp(7px, 1.15vw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Official Fascist Slots: Fill Height Cleanly on Tablet & Desktop + Snake-Skull Victory Slot 6! */
+.ornate-fas-body {
+  align-items: stretch;
+}
+
+.opt-a-fas-slots {
+  align-items: center;
+}
+
+.fas-card-slot {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 100 / 138;
+}
+
+.fas-card-slot.is-victory-slot {
+  background: linear-gradient(180deg, #a62b25 0%, #781713 100%) !important;
+  border: 2.2px solid rgba(255, 242, 234, 0.86) !important;
+  box-shadow: inset 0 0 0 2px rgba(96, 18, 14, 0.52);
+}
+
+.fas-slot-ico.fas-victory-ico {
+  width: clamp(32px, 5.5vw, 64px) !important;
+  height: clamp(32px, 5.5vw, 64px) !important;
+  color: #fff6ec;
+  filter: drop-shadow(0 2px 4px rgba(56, 8, 6, 0.42));
+}
+
+/* 5. COMPACT PHONE LANDSCAPE & AUTO-ROTATED PHONE / IPAD TABLET SIZING */
+@media (orientation: landscape) and (max-height: 539px) {
+  .opt-a-layout {
+    grid-template-columns: clamp(56px, 8.2vw, 68px) minmax(0, 1fr) clamp(128px, 22%, 178px) !important;
+    gap: 6px !important;
+  }
+  .ornate-lib-board {
+    padding: 3px 6px 4px !important;
+    gap: 2px !important;
+  }
+  .ornate-fas-board {
+    padding: 3px 6px 4px !important;
+    gap: 2px !important;
+  }
+  .ornate-side-pillar {
+    width: 9px;
+  }
+  .lib-victory-wreath-ico,
+  .fas-slot-ico.fas-victory-ico {
+    width: clamp(24px, 8.2dvh, 42px) !important;
+    height: clamp(24px, 8.2dvh, 42px) !important;
+  }
+  .lib-card-slot-ico {
+    width: clamp(14px, 5dvh, 24px);
+    height: clamp(14px, 5dvh, 24px);
+  }
+  .lib-card-slot-lbl {
+    font-size: clamp(6px, 1.9dvh, 9px);
+  }
+  .chaos-gauge-track {
+    width: 22px !important;
+  }
+  .chaos-btn-undo {
+    margin-top: 8px !important;
+  }
+}
+
+/* Auto-Rotated Portrait Phones & Portrait iPads (table-landscape-forced!) */
+body.table-landscape-forced .opt-a-layout {
+  grid-template-columns: clamp(56px, 8.5dvh, 84px) minmax(0, 1fr) clamp(132px, 22dvh, 232px) !important;
+  grid-template-rows: 1fr !important;
+  gap: clamp(6px, 1.1dvh, 14px) !important;
+}
+
+body.table-landscape-forced .opt-a-left {
+  gap: clamp(5px, 1.2dvw, 12px) !important;
+}
+
+body.table-landscape-forced .ornate-lib-board {
+  flex: 0.96 1 0 !important;
+  padding: clamp(3px, 0.9dvw, 8px) clamp(6px, 1.2dvh, 12px) !important;
+  gap: clamp(2px, 0.7dvw, 6px) !important;
+}
+
+body.table-landscape-forced .ornate-fas-board {
+  flex: 1.08 1 0 !important;
+  padding: clamp(3px, 0.9dvw, 8px) clamp(6px, 1.2dvh, 12px) !important;
+  gap: clamp(2px, 0.7dvw, 6px) !important;
+}
+
+body.table-landscape-forced .ornate-side-pillar {
+  width: clamp(9px, 1.6dvh, 16px);
+}
+
+body.table-landscape-forced .ornate-side-dagger {
+  width: clamp(9px, 1.4dvh, 15px);
+}
+
+body.table-landscape-forced .lib-victory-wreath-ico,
+body.table-landscape-forced .fas-slot-ico.fas-victory-ico {
+  width: clamp(26px, 8.2dvw, 64px) !important;
+  height: clamp(26px, 8.2dvw, 64px) !important;
+}
+
+body.table-landscape-forced .lib-card-slot-ico {
+  width: clamp(14px, 5dvw, 34px);
+  height: clamp(14px, 5dvw, 34px);
+}
+
+body.table-landscape-forced .lib-card-slot-lbl {
+  font-size: clamp(6.5px, 1.9dvw, 11px);
+}
+
+body.table-landscape-forced .fas-slot-ico {
+  width: clamp(18px, 5.5dvw, 34px);
+  height: clamp(18px, 5.5dvw, 34px);
+}
+
+body.table-landscape-forced .fas-slot-lbl {
+  font-size: clamp(7px, 2dvw, 11.5px);
+}
+
+body.table-landscape-forced .fas-slot-veto {
+  font-size: clamp(8.5px, 2.2dvw, 12px) !important;
+  padding: 2px 7px !important;
+}
+
+body.table-landscape-forced .chaos-gauge-track {
+  width: clamp(22px, 4.4dvw, 34px) !important;
+}
+
+body.table-landscape-forced .chaos-top-seal {
+  width: clamp(24px, 5.5dvw, 38px);
+  height: clamp(24px, 5.5dvw, 38px);
+}
+
+body.table-landscape-forced .chaos-btn-undo {
+  margin-top: clamp(8px, 2.2dvw, 16px) !important;
+}
+
+body.table-landscape-forced .opt-a-decks-cluster .gray-deck-btn {
+  height: min(44dvw, 260px) !important;
+  width: auto !important;
+  max-width: 96% !important;
+  max-height: none !important;
+}
+
+body.table-landscape-forced .messy-discard-pile {
+  height: min(30dvw, 196px) !important;
+  width: auto !important;
+  max-width: 88% !important;
+  max-height: none !important;
+}
+
+/* Desktop & Landscape iPad (>= 820x540) */
+@media (orientation: landscape) and (min-width: 820px) and (min-height: 540px) {
+  body.screen-is-table:not(.mode-powers-only):not(.is-table-gameover) #board-view {
+    max-width: 1260px;
+    max-height: 740px;
+  }
+
+  .opt-a-layout {
+    grid-template-columns: 92px minmax(0, 1fr) 248px !important;
+    gap: 16px !important;
+  }
+
+  .chaos-gauge-track {
+    width: 36px !important;
+  }
+
+  .chaos-btn-undo {
+    margin-top: 18px !important;
+  }
+
+  .lib-card-slot,
+  .fas-card-slot {
+    max-width: 146px;
+  }
+}
+
+/* Optional Vertical Mode (if user picks Vertical in ⚙ Ajustes) */
+@media (orientation: portrait) {
+  body:not(.table-landscape-forced) .opt-a-layout {
+    grid-template-columns: 62px minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    gap: 6px !important;
+  }
+  body:not(.table-landscape-forced) .opt-a-chaos-rail {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  body:not(.table-landscape-forced) .opt-a-left {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  body:not(.table-landscape-forced) .opt-a-right-top {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  body:not(.table-landscape-forced) .opt-a-decks-cluster {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  body:not(.table-landscape-forced) .ornate-lib-board {
+    flex: 0.48 1 0 !important;
+  }
+  body:not(.table-landscape-forced) .ornate-fas-board {
+    flex: 1 1 0 !important;
+  }
+}
+
+/* 6. SEQUENTIAL CARD-BY-CARD DEAL REVEAL ANIMATION (President 3 cards / Chancellor 2 cards / Peek 3 cards) */
+.leg-policy-card.deal-hidden {
+  opacity: 0 !important;
+  transform: translateY(-28px) rotateY(-82deg) scale(0.84) !important;
+  pointer-events: none !important;
+}
+
+.leg-policy-card.deal-revealed {
+  animation: seqPolicyDealIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes seqPolicyDealIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) rotateY(-82deg) scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) rotateY(6deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateY(0deg) scale(1);
+  }
+}
+
+
+/* 7. MATHEMATICALLY EXACT 100:138 CARD SLOT FIT ACROSS EVERY SCREEN RATIO (iPad 1024x768, 768x1024, iPhone, Desktop!) */
+.opt-a-lib-doves,
+.opt-a-fas-slots {
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lib-card-slot,
+.fas-card-slot {
+  width: min(100%, calc(100cqh * 0.722)) !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 100 / 138 !important;
+  margin: auto !important;
+}
+
+/* On 1024px-wide iPad Landscape, keep right column compact so center boards have generous width! */
+@media (orientation: landscape) and (min-width: 820px) and (max-width: 1120px) and (min-height: 540px) {
+  .opt-a-layout {
+    grid-template-columns: 78px minmax(0, 1fr) 196px !important;
+    gap: 12px !important;
+  }
+  .opt-a-decks-cluster .gray-deck-btn {
+    width: 168px;
+    max-height: 232px;
+  }
+  .messy-discard-pile {
+    width: 132px;
+    max-height: 182px;
+  }
+  .fas-slot-lbl {
+    font-size: 9.5px;
+  }
+  .fas-slot-veto {
+    font-size: 10px !important;
+    padding: 2px 6px !important;
   }
 }

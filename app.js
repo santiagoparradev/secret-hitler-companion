@@ -74,19 +74,73 @@
     `
   };
 
-  // Classic Secret Hitler Reptilian / Lizard Crest SVG (slit-pupil eye + scaled lizard profile)
-  const REPTILIAN_ICON = `
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <!-- Reptilian scaled crest head -->
-      <path d="M32 7 L39 14 L49 14 L52 24 L57 32 L51 41 L46 50 L38 56 L32 58 L26 56 L18 50 L13 41 L7 32 L12 24 L15 14 L25 14 Z" fill="rgba(104, 178, 118, 0.22)" stroke="#88d48e" stroke-width="2.4" stroke-linejoin="round"/>
-      <!-- Ridge scales -->
-      <path d="M22 17 L32 11 L42 17 M17 26 L32 20 L47 26" stroke="#88d48e" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
-      <!-- Glowing Reptilian Eye with Vertical Slit Pupil -->
-      <path d="M14 34 C20 25, 44 25, 50 34 C44 43, 20 43, 14 34 Z" fill="#d4b44b" stroke="#f0c265" stroke-width="2"/>
-      <ellipse cx="32" cy="34" rx="3.4" ry="8.5" fill="#121412"/>
-      <circle cx="30" cy="31" r="1.4" fill="#fff7d6"/>
-      <!-- Forked tongue hint at bottom -->
-      <path d="M32 48 L32 56 M32 55 L28 60 M32 55 L36 60" stroke="#e25d4c" stroke-width="2" stroke-linecap="round"/>
+  const ROLE_PORTRAITS = {
+    liberal: './img/role-liberal.jpg',
+    fascist: './img/role-fascist.jpg',
+    hitler: './img/role-hitler.jpg'
+  };
+
+  // Official Liberal Victory Emblem: Dove encircled by twin Laurel Wreath branches (from Official Board!)
+  const LIBERAL_VICTORY_WREATH_SVG = `
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <!-- Left Laurel Wreath Branch -->
+      <path d="M48 84 C27 78 16 61 17 42 C18 29 24 19 33 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="26" cy="72" rx="6.5" ry="2.7" transform="rotate(-35 26 72)" fill="currentColor"/>
+      <ellipse cx="18" cy="59" rx="7" ry="2.8" transform="rotate(-12 18 59)" fill="currentColor"/>
+      <ellipse cx="15" cy="44" rx="7" ry="2.8" transform="rotate(14 15 44)" fill="currentColor"/>
+      <ellipse cx="18" cy="29" rx="6.5" ry="2.7" transform="rotate(36 18 29)" fill="currentColor"/>
+      <ellipse cx="26" cy="18" rx="6" ry="2.5" transform="rotate(52 26 18)" fill="currentColor"/>
+      <ellipse cx="35" cy="77" rx="5.5" ry="2.4" transform="rotate(-55 35 77)" fill="currentColor"/>
+      <ellipse cx="26" cy="61" rx="5.5" ry="2.4" transform="rotate(-25 26 61)" fill="currentColor"/>
+      <ellipse cx="23" cy="45" rx="5.5" ry="2.4" transform="rotate(4 23 45)" fill="currentColor"/>
+      <ellipse cx="26" cy="31" rx="5" ry="2.2" transform="rotate(28 26 31)" fill="currentColor"/>
+      <!-- Right Laurel Wreath Branch -->
+      <path d="M52 84 C73 78 84 61 83 42 C82 29 76 19 67 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="74" cy="72" rx="6.5" ry="2.7" transform="rotate(35 74 72)" fill="currentColor"/>
+      <ellipse cx="82" cy="59" rx="7" ry="2.8" transform="rotate(12 82 59)" fill="currentColor"/>
+      <ellipse cx="85" cy="44" rx="7" ry="2.8" transform="rotate(-14 85 44)" fill="currentColor"/>
+      <ellipse cx="82" cy="29" rx="6.5" ry="2.7" transform="rotate(-36 82 29)" fill="currentColor"/>
+      <ellipse cx="74" cy="18" rx="6" ry="2.5" transform="rotate(-52 74 18)" fill="currentColor"/>
+      <ellipse cx="65" cy="77" rx="5.5" ry="2.4" transform="rotate(55 65 77)" fill="currentColor"/>
+      <ellipse cx="74" cy="61" rx="5.5" ry="2.4" transform="rotate(25 74 61)" fill="currentColor"/>
+      <ellipse cx="77" cy="45" rx="5.5" ry="2.4" transform="rotate(-4 77 45)" fill="currentColor"/>
+      <ellipse cx="74" cy="31" rx="5" ry="2.2" transform="rotate(-28 74 31)" fill="currentColor"/>
+      <!-- Ribbon Tie at Bottom -->
+      <path d="M44 88 L50 82 L56 88" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Center Dove -->
+      <path d="M72 30 C63 34 57 39 53 46 C50 38 44 32 34 30 C39 38 41 44 44 50 C38 52 33 55 31 60 C38 61 43 59 48 57 C49 62 53 66 59 68 C59 63 61 58 64 55 C68 54 71 54 75 51 C70 48 68 45 67 42 C70 38 72 34 72 30 Z" fill="currentColor"/>
+    </svg>
+  `;
+
+  // Official Fascist Victory Emblem: Eyepatch Skull with Lightning Crack encircled by Coiled Serpent (from Official Board!)
+  const FASCIST_VICTORY_SNAKE_SKULL_SVG = `
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <!-- Coiled Serpent Ring -->
+      <path d="M41 18 C22 22 12 39 14 57 C16 74 31 86 50 86 C69 86 84 74 86 57 C88 41 79 25 63 19" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/>
+      <!-- Serpent Scales Accent -->
+      <path d="M41 18 C22 22 12 39 14 57 C16 74 31 86 50 86 C69 86 84 74 86 57 C88 41 79 25 63 19" stroke="rgba(130,24,20,0.42)" stroke-width="2.2" stroke-dasharray="3 4.5" stroke-linecap="round"/>
+      <!-- Serpent Head & Forked Tongue at Top -->
+      <path d="M36 16 C40 11 49 11 53 15 C51 20 45 22 39 21 Z" fill="currentColor"/>
+      <circle cx="46.5" cy="15.2" r="1.4" fill="#8f201b"/>
+      <path d="M52 15 L59 14 M58 14 L62 11 M58 14 L62 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Skull Cranium & Jaw -->
+      <path d="M50 26 C35 26 27 36 27 49 C27 56 30 62 35 66 L36 75 C36 78 38.5 80 41.5 80 L58.5 80 C61.5 80 64 78 64 75 L65 66 C70 62 73 56 73 49 C73 36 65 26 50 26 Z" fill="currentColor"/>
+      <!-- Lightning Crack on Forehead -->
+      <polyline points="53,26 48,34 54,35 49,43" stroke="#8f201b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Eyepatch Strap + Left Eyepatch -->
+      <line x1="69" y1="36" x2="31" y2="57" stroke="#8f201b" stroke-width="2.2"/>
+      <ellipse cx="40.5" cy="51" rx="7.2" ry="6.2" fill="#8f201b"/>
+      <!-- Right Target Eye -->
+      <circle cx="60" cy="51" r="6.2" fill="#8f201b"/>
+      <circle cx="60" cy="51" r="3.4" fill="currentColor"/>
+      <circle cx="60" cy="51" r="1.5" fill="#8f201b"/>
+      <!-- Nasal Cavity & Teeth -->
+      <polygon points="50,57 47,63 53,63" fill="#8f201b"/>
+      <line x1="42" y1="70" x2="42" y2="79" stroke="#8f201b" stroke-width="2.2"/>
+      <line x1="47.5" y1="70" x2="47.5" y2="79" stroke="#8f201b" stroke-width="2.2"/>
+      <line x1="52.5" y1="70" x2="52.5" y2="79" stroke="#8f201b" stroke-width="2.2"/>
+      <line x1="58" y1="70" x2="58" y2="79" stroke="#8f201b" stroke-width="2.2"/>
+      <line x1="37" y1="74" x2="63" y2="74" stroke="#8f201b" stroke-width="1.6"/>
     </svg>
   `;
 
@@ -96,6 +150,16 @@
       <line x1="98" y1="22" x2="22" y2="98" stroke="#e23d2e" stroke-width="13" stroke-linecap="round"/>
       <line x1="22" y1="22" x2="98" y2="98" stroke="#ff8b7d" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
       <line x1="98" y1="22" x2="22" y2="98" stroke="#ff8b7d" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    </svg>
+  `;
+
+  const TRASH_ICON_SVG = `
+    <svg class="trash-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+      <path d="M10 11v6"/>
+      <path d="M14 11v6"/>
+      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
     </svg>
   `;
 
@@ -161,6 +225,7 @@
     revealDurationSec: 10, // Flat equal reveal duration (default 10s, adjustable in Ajustes)
     uiTheme: 'official',   // 'official' (secrethitler.com) | 'noir' (classic dark)
     tableMode: 'board',    // 'board' (full digital tabletop) | 'powers' (classic physical-board companion)
+    boardOrientation: 'horizontal', // 'horizontal' (default, auto-90deg on portrait phones!) | 'vertical'
     game: null,
     revealTimerId: null,
     modalLocked: false,
@@ -198,21 +263,36 @@
       if (typeof parsed.revealDurationSec === 'number' && parsed.revealDurationSec >= 5 && parsed.revealDurationSec <= 20) {
         state.revealDurationSec = Math.round(parsed.revealDurationSec);
       }
-      if (parsed.uiTheme === 'official' || parsed.uiTheme === 'noir') {
-        state.uiTheme = parsed.uiTheme;
-      }
       if (parsed.tableMode === 'board' || parsed.tableMode === 'powers') {
         state.tableMode = parsed.tableMode;
+      }
+      if (parsed.boardOrientation === 'horizontal' || parsed.boardOrientation === 'vertical') {
+        state.boardOrientation = parsed.boardOrientation;
       }
     } catch (_) {}
   }
 
+  function syncTableOrientation() {
+    const isActiveBoard =
+      state.screen === 'table' &&
+      state.tableMode === 'board' &&
+      !(state.game && state.game.gameOver);
+    const isPortraitViewport = window.innerHeight > window.innerWidth;
+    const shouldForceHorizontal =
+      isActiveBoard &&
+      state.boardOrientation === 'horizontal' &&
+      isPortraitViewport;
+    document.body.classList.toggle('table-landscape-forced', shouldForceHorizontal);
+  }
+
   function applyUiTheme() {
-    document.body.classList.toggle('theme-official', state.uiTheme === 'official');
+    state.uiTheme = 'official';
+    document.body.classList.add('theme-official');
     document.body.classList.toggle('mode-powers-only', state.tableMode === 'powers');
+    syncTableOrientation();
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', state.uiTheme === 'official' ? '#f7e3c1' : '#161412');
+      metaTheme.setAttribute('content', '#dfc08f');
     }
   }
 
@@ -226,7 +306,8 @@
         ambienceVolume: state.ambienceVolume,
         revealDurationSec: state.revealDurationSec,
         uiTheme: state.uiTheme,
-        tableMode: state.tableMode
+        tableMode: state.tableMode,
+        boardOrientation: state.boardOrientation
       }));
     } catch (_) {
       // If storage quota is exceeded, save without photos so core prefs never fail
@@ -238,7 +319,8 @@
           ambienceVolume: state.ambienceVolume,
           revealDurationSec: state.revealDurationSec,
           uiTheme: state.uiTheme,
-          tableMode: state.tableMode
+          tableMode: state.tableMode,
+          boardOrientation: state.boardOrientation
         }));
       } catch (_) {}
     }
@@ -1136,25 +1218,25 @@
       } catch (_) {}
     }
 
-    // Neutral Suspenseful Descent Tension Sound (plays while the "?" card slowly descends before revealing — ZERO role tell!)
+    // Neutral Suspenseful Descent Tension Sound (~4.2s climb into the flip — ZERO role tell!)
     function playPolicyDescentTension() {
       try {
         const ac = getCtx();
         if (!ac) return;
         const now = ac.currentTime;
 
-        // Rising filtered tension pad (2.45s climb into the flip)
+        // Rising filtered tension pad (4.25s slow suspenseful climb into the 3D flip)
         const master = ac.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.exponentialRampToValueAtTime(0.16, now + 1.85);
-        master.gain.linearRampToValueAtTime(0.24, now + 2.42);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 2.65);
+        master.gain.exponentialRampToValueAtTime(0.15, now + 2.4);
+        master.gain.linearRampToValueAtTime(0.26, now + 4.18);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 4.45);
 
         const lp = ac.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(140, now);
-        lp.frequency.exponentialRampToValueAtTime(680, now + 2.42);
-        lp.Q.setValueAtTime(2.4, now);
+        lp.frequency.setValueAtTime(125, now);
+        lp.frequency.exponentialRampToValueAtTime(780, now + 4.18);
+        lp.Q.setValueAtTime(2.6, now);
         lp.connect(master);
         master.connect(ac.destination);
 
@@ -1162,31 +1244,31 @@
           const osc = ac.createOscillator();
           osc.type = idx === 0 ? 'sawtooth' : 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.045, now + 2.45);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.06, now + 4.25);
           const g = ac.createGain();
           g.gain.setValueAtTime(idx === 0 ? 0.45 : 0.28, now);
           osc.connect(g);
           g.connect(lp);
           osc.start(now);
-          osc.stop(now + 2.68);
+          osc.stop(now + 4.5);
         });
 
-        // 4 accelerating deep suspense pulse thumps as the card descends
-        [0.12, 0.85, 1.48, 2.02].forEach((off, idx) => {
+        // 6 accelerating deep suspense pulse thumps across the 4.2s build-up
+        [0.15, 1.05, 1.85, 2.55, 3.18, 3.72].forEach((off, idx) => {
           const t = now + off;
           const th = ac.createOscillator();
           const tg = ac.createGain();
           th.type = 'sine';
-          th.frequency.setValueAtTime(86 + idx * 6, t);
-          th.frequency.exponentialRampToValueAtTime(32, t + 0.19);
-          const peak = 0.2 + idx * 0.065;
+          th.frequency.setValueAtTime(84 + idx * 5, t);
+          th.frequency.exponentialRampToValueAtTime(30, t + 0.2);
+          const peak = 0.18 + idx * 0.05;
           tg.gain.setValueAtTime(0.0001, t);
           tg.gain.linearRampToValueAtTime(peak, t + 0.018);
-          tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
           th.connect(tg);
           tg.connect(ac.destination);
           th.start(t);
-          th.stop(t + 0.26);
+          th.stop(t + 0.27);
         });
       } catch (_) {}
     }
@@ -1487,7 +1569,62 @@
       } catch (_) {}
     }
 
+    // Sequential Policy Card Deal Flip Sound (1st -> 2nd -> 3rd card)
+    function playCardDealFlip(idx = 0) {
+      playMechanicalClick(1250 + idx * 240, 0.24);
+    }
+
+    // Role Reveal Roulette Mechanical Tick (identical cadence for all roles)
+    function playRouletteTick(stepIdx = 0) {
+      playMechanicalClick(1350 + stepIdx * 95, Math.min(0.32, 0.16 + stepIdx * 0.01));
+    }
+
+    // Identical Punchy Lock-In Chime when Grayscale Roulette locks onto Full-Color Role (ZERO role tell!)
+    function playRoleLockSound() {
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playMechanicalClick(2650, 0.36);
+        [220, 329.63].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.18 : 0.12, now + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.72);
+        });
+      } catch (_) {}
+    }
+
+    // iOS Safari First-Gesture Unlock + Background Firearm Sample Warmup
+    let unlocked = false;
+    function unlock() {
+      if (unlocked) return;
+      try {
+        const ac = getCtx();
+        if (!ac) return;
+        unlocked = true;
+        if (ac.state === 'suspended') {
+          ac.resume().catch(() => {});
+        }
+        // Play a 1-sample silent buffer to unlock Web Audio reliably on iOS Safari
+        const silent = ac.createBuffer(1, 1, ac.sampleRate);
+        const src = ac.createBufferSource();
+        src.buffer = silent;
+        src.connect(ac.destination);
+        src.start(0);
+        loadFirearmBuffers();
+      } catch (_) {}
+    }
+
     return {
+      unlock,
       loadFirearmBuffers,
       playBulletLoad,
       playCylinderSnap,
@@ -1510,6 +1647,9 @@
       updateSlideCharge,
       stopSlideCharge,
       playRevealCommitSound,
+      playCardDealFlip,
+      playRouletteTick,
+      playRoleLockSound,
       playGameStartChime
     };
   })();
@@ -1553,13 +1693,24 @@
     playerList: document.getElementById('player-list'),
     btnClearPlayers: document.getElementById('btn-clear-players'),
     btnDealRoles: document.getElementById('btn-deal-roles'),
-    // Reveal (Unified 3D Flip Card)
+    // Reveal (Illustrated Roulette Role Card)
     revealCounter: document.getElementById('reveal-counter'),
     revealPips: document.getElementById('reveal-pips'),
     sealedPlayerAvatar: document.getElementById('sealed-player-avatar'),
     sealedPlayerName: document.getElementById('sealed-player-name'),
-    flipCard: document.getElementById('flip-card'),
-    roleCard: document.getElementById('role-card'),
+    roleCardFrame: document.getElementById('role-card-frame'),
+    coverLayer: document.getElementById('cover-layer'),
+    revealShell: document.getElementById('reveal-shell'),
+    portraitHero: document.getElementById('portrait-hero'),
+    portraitImg: document.getElementById('portrait-img'),
+    revealFlash: document.getElementById('reveal-flash'),
+    roulettePill: document.getElementById('roulette-pill'),
+    roleBannerTitle: document.getElementById('role-banner-title'),
+    seqSlideViewport: document.getElementById('seq-slide-viewport'),
+    seqProgressRow: document.getElementById('seq-progress-row'),
+    seqHintLeft: document.getElementById('seq-hint-left'),
+    seqHintRight: document.getElementById('seq-hint-right'),
+    seqNavCaption: document.getElementById('seq-nav-caption'),
     revealSliderWrap: document.getElementById('reveal-slider-wrap'),
     roleSlider: document.getElementById('role-slider'),
     btnNextPlayer: document.getElementById('btn-next-player'),
@@ -1574,12 +1725,8 @@
     gameoverTitle: document.getElementById('gameover-title'),
     gameoverSub: document.getElementById('gameover-sub'),
     btnBoardMenu: document.getElementById('btn-board-menu'),
-    btnToggleLandscape: document.getElementById('btn-toggle-landscape'),
-    btnToggleLandscapePortrait: document.getElementById('btn-toggle-landscape-portrait'),
     btnBoardSettings: document.getElementById('btn-board-settings'),
-    btnBoardSettingsPortrait: document.getElementById('btn-board-settings-portrait'),
     btnBoardRules: document.getElementById('btn-board-rules'),
-    btnBoardRulesPortrait: document.getElementById('btn-board-rules-portrait'),
     grayDeckSvg: document.getElementById('gray-deck-svg'),
     messyDiscardStack: document.getElementById('messy-discard-stack'),
     boardView: document.getElementById('board-view'),
@@ -1591,6 +1738,9 @@
     fascistCriticalPill: document.getElementById('fascist-critical-pill'),
     liberalSlots: document.getElementById('liberal-slots'),
     fascistSlots: document.getElementById('fascist-slots'),
+    chaosTopSeal: document.getElementById('chaos-top-seal'),
+    chaosGaugeTrack: document.getElementById('chaos-gauge-track'),
+    chaosGaugeFill: document.getElementById('chaos-gauge-fill'),
     etDots: document.getElementById('et-dots'),
     btnEtUndo: document.getElementById('btn-et-undo'),
     btnEtAdd: document.getElementById('btn-et-add'),
@@ -1670,6 +1820,7 @@
     if (name !== 'table') {
       document.body.classList.remove('table-landscape-forced', 'is-table-gameover');
     }
+    syncTableOrientation();
     Object.entries(els.screens).forEach(([key, el]) => {
       el.classList.toggle('active', key === name);
     });
@@ -1751,6 +1902,14 @@
     let currentOffset = 0;
     let maxTravel = 1;
     let unlocked = false;
+    let disabled = trackEl.classList.contains('is-disabled');
+
+    function setDisabled(flag) {
+      disabled = Boolean(flag);
+      trackEl.classList.toggle('is-disabled', disabled);
+      trackEl.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+      if (disabled) reset(false);
+    }
 
     function measure() {
       const trackWidth = trackEl.clientWidth;
@@ -1780,7 +1939,7 @@
     }
 
     function completeUnlock() {
-      if (unlocked) return;
+      if (unlocked || disabled) return;
       unlocked = true;
       dragging = false;
       trackEl.classList.add('snapping');
@@ -1797,7 +1956,7 @@
     );
 
     trackEl.addEventListener('pointerdown', (e) => {
-      if (unlocked) return;
+      if (unlocked || disabled) return;
       measure();
       dragging = true;
       trackEl.classList.remove('snapping');
@@ -1807,7 +1966,7 @@
     });
 
     trackEl.addEventListener('pointermove', (e) => {
-      if (!dragging || unlocked) return;
+      if (!dragging || unlocked || disabled) return;
       updateVisual(getPointerAxis(e) - startX);
       if (currentOffset / maxTravel >= 0.84) completeUnlock();
     });
@@ -1827,6 +1986,7 @@
     trackEl.addEventListener('pointercancel', onEnd);
 
     trackEl.addEventListener('keydown', (e) => {
+      if (disabled) return;
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
         e.preventDefault();
         measure();
@@ -1834,7 +1994,7 @@
       }
     });
 
-    return { reset };
+    return { reset, setDisabled };
   }
 
   let mainRoleSlider = null;
@@ -2018,7 +2178,7 @@
       : `<div class="photo-tile-fallback"><span class="photo-tile-initial">${initial}</span></div>`;
 
     const badgeHtml = isHitler
-      ? `<span class="hitler-crown-pill">${REPTILIAN_ICON} HITLER</span>`
+      ? `<span class="hitler-crown-pill">★ HITLER</span>`
       : '';
 
     return `
@@ -2136,8 +2296,11 @@
         ? `<img class="seq-ally-photo" src="${p.photo}" alt="${escapeHtml(p.name)}" />`
         : `<div class="seq-ally-fallback"><span class="seq-ally-initial">${initial}</span></div>`;
       const tagContent = slide.isHitler
-        ? `${REPTILIAN_ICON} ★ ${escapeHtml(slide.tag)}`
+        ? `★ ${escapeHtml(slide.tag)}`
         : escapeHtml(slide.tag);
+      const displayHeadline = slide.isHitler
+        ? `${escapeHtml(p.name)} ES HITLER`
+        : escapeHtml(p.name);
 
       return `
         <div class="seq-slide seq-ally-slide ${slide.isHitler ? 'is-hitler-ally' : ''}">
@@ -2146,7 +2309,7 @@
             <span class="seq-ally-tag">${tagContent}</span>
           </div>
           <div class="seq-ally-bottom">
-            <h3 class="seq-ally-name">${escapeHtml(p.name)}</h3>
+            <h3 class="seq-ally-name">${displayHeadline}</h3>
             <p class="seq-ally-sub">${escapeHtml(slide.sub)}</p>
           </div>
         </div>
@@ -2175,10 +2338,6 @@
       ? `<img class="hero-bg-photo" src="${player.photo}" alt="${escapeHtml(player.name)}" /><div class="hero-bg-scrim" aria-hidden="true"></div>`
       : '';
 
-    const vipPillHtml = isHitler
-      ? `<span class="hitler-vip-pill">${REPTILIAN_ICON} TARJETA ESPECIAL</span>`
-      : '';
-
     const segsHtml = slides.map((_, idx) => `
       <button class="seq-seg" type="button" data-seq-idx="${idx}" aria-label="Tarjeta ${idx + 1}">
         <span class="seq-seg-fill"></span>
@@ -2202,7 +2361,6 @@
             <div class="hero-emblem">${ROLE_EMBLEMS[player.role]}</div>
             <span class="hero-kicker">TU ROL SECRETO</span>
             <h2 class="hero-role-title">${escapeHtml(fullRoleHeadline)}</h2>
-            ${vipPillHtml}
           </div>
         </div>
 
@@ -2311,13 +2469,17 @@
       'avatar-back-hero'
     );
 
-    // Reset 3D card to back face (0deg) and lock front face completely hidden & empty until commit!
-    els.flipCard.classList.remove('snap-back', 'face-front-active');
-    els.flipCard.classList.add('face-back-active');
-    els.flipCard.style.transition = '';
-    els.flipCard.style.transform = 'rotateY(0deg)';
-    els.roleCard.className = 'flip-face flip-front play-card';
-    els.roleCard.innerHTML = '';
+    // Reset Illustrated Roulette Role Card cleanly to Stage 0 cover
+    els.roleCardFrame.className = 'role-card-frame';
+    els.roleCardFrame.style.transform = '';
+    els.coverLayer.classList.remove('hidden');
+    els.revealShell.className = 'reveal-shell';
+    els.portraitHero.className = 'portrait-hero';
+    els.roulettePill.classList.remove('hidden');
+    els.revealFlash.classList.remove('boom');
+    els.seqSlideViewport.innerHTML = '';
+    els.seqProgressRow.innerHTML = '';
+    els.seqNavCaption.classList.add('hidden');
 
     els.revealSliderWrap.classList.remove('hidden');
     els.btnNextPlayer.classList.add('hidden');
@@ -2326,17 +2488,10 @@
     if (mainRoleSlider) mainRoleSlider.reset(false);
   }
 
-  let currentRoleTiltDeg = 0;
-
   function handleSliderProgress(progress, snapping) {
-    // Tilt the card up to 54deg as user slides — NEVER crossing 90deg and front face stays hidden & empty!
-    els.flipCard.classList.remove('face-front-active');
-    els.flipCard.classList.add('face-back-active');
-    els.flipCard.style.transition = '';
-    els.flipCard.classList.toggle('snap-back', Boolean(snapping));
-    currentRoleTiltDeg = Math.round(progress * 54 * 10) / 10;
-    els.flipCard.style.transform = `rotateY(${currentRoleTiltDeg}deg)`;
-
+    // Subtle physical tension scale while sliding — ZERO reveal until commit!
+    const sc = (1 + progress * 0.025).toFixed(4);
+    els.roleCardFrame.style.transform = snapping ? '' : `scale(${sc})`;
     if (snapping) AudioEngine.stopSlideCharge();
     else AudioEngine.updateSlideCharge(progress);
   }
@@ -2355,21 +2510,30 @@
     const { players, revealOrder, revealIndex } = state.game;
     const currentPlayer = players[revealOrder[revealIndex]];
 
-    // Hide slider immediately once committed and play IDENTICAL fixed reveal click/flip sound!
+    els.roleCardFrame.style.transform = '';
     els.revealSliderWrap.classList.add('hidden');
-    AudioEngine.playRevealCommitSound(false);
+    els.coverLayer.classList.add('hidden');
+    els.revealShell.classList.add('visible');
+    els.portraitHero.classList.add('is-roulette');
+    els.roulettePill.classList.remove('hidden');
 
-    // Build K = config.fascists sequential cards (same count & flat total time for EVERY player!)
+    const roleLabel = getRoleTitle(currentPlayer.role);
+    els.roleBannerTitle.textContent = `ERES ${roleLabel}`;
+
     const slides = buildSequentialSlides(currentPlayer, state.game);
     const totalMs = Math.max(5000, (state.revealDurationSec || 10) * 1000);
-    // 2.5 spins (900 deg) before landing face-up on Hero Banner!
-    const spinMs = 1350;
-    const heroSlideUpAt = Math.min(2900, Math.max(spinMs + 850, Math.round(totalMs * 0.30)));
-    const cardsTotalMs = Math.max(1800, totalMs - heroSlideUpAt);
-    const perCardMs = Math.round(cardsTotalMs / Math.max(1, slides.length));
 
-    els.flipCard.dataset.flatDurationMs = String(totalMs);
-    els.flipCard.dataset.slideCount = String(slides.length);
+    els.seqProgressRow.innerHTML = slides.map((_, idx) => `
+      <button class="seq-seg" type="button" data-seq-idx="${idx}" aria-label="Tarjeta ${idx + 1}">
+        <span class="seq-seg-fill"></span>
+      </button>
+    `).join('');
+    els.seqNavCaption.classList.toggle('hidden', slides.length <= 1);
+    if (els.seqHintLeft) els.seqHintLeft.classList.toggle('is-disabled', slides.length <= 1);
+    if (els.seqHintRight) els.seqHintRight.classList.toggle('is-disabled', slides.length <= 1);
+
+    els.roleCardFrame.dataset.flatDurationMs = String(totalMs);
+    els.roleCardFrame.dataset.slideCount = String(slides.length);
 
     let currentSlideIdx = 0;
     let cardsStageOpen = false;
@@ -2377,18 +2541,15 @@
     function showSlideAt(idx, animateBarMs = 0) {
       const clamped = Math.max(0, Math.min(slides.length - 1, idx));
       currentSlideIdx = clamped;
-      const viewport = document.getElementById('seq-slide-viewport');
-      const segs = Array.from(document.querySelectorAll('#seq-progress-row .seq-seg'));
-      if (!viewport || !slides[clamped]) return;
+      if (!slides[clamped]) return;
 
-      viewport.innerHTML = renderSlideHtml(slides[clamped]);
-      els.flipCard.dataset.activeSlide = String(clamped);
+      els.seqSlideViewport.innerHTML = renderSlideHtml(slides[clamped]);
+      els.roleCardFrame.dataset.activeSlide = String(clamped);
 
-      const leftHint = document.querySelector('#seq-slide-viewport-wrap .seq-tap-hint.left');
-      const rightHint = document.querySelector('#seq-slide-viewport-wrap .seq-tap-hint.right');
-      if (leftHint) leftHint.classList.toggle('is-disabled', clamped <= 0);
-      if (rightHint) rightHint.classList.toggle('is-disabled', clamped >= slides.length - 1);
+      if (els.seqHintLeft) els.seqHintLeft.classList.toggle('is-disabled', slides.length <= 1 || clamped <= 0);
+      if (els.seqHintRight) els.seqHintRight.classList.toggle('is-disabled', slides.length <= 1 || clamped >= slides.length - 1);
 
+      const segs = Array.from(els.seqProgressRow.querySelectorAll('.seq-seg'));
       segs.forEach((seg, sIdx) => {
         const fill = seg.querySelector('.seq-seg-fill');
         seg.classList.toggle('done', sIdx < clamped);
@@ -2411,13 +2572,12 @@
       });
     }
 
-    // Stories-style manual tap controller (NO-OP at first/last slide!)
+    // Stories-style manual tap controller (NO-OP at ends!)
     activeSeqController = {
       step(dir) {
         if (!cardsStageOpen || slides.length <= 1) return;
         const nextIdx = currentSlideIdx + dir;
         if (nextIdx < 0 || nextIdx >= slides.length) return;
-        // Pause automatic slide switching so the player can read calmly at their own pace!
         clearSeqAutoTimers();
         showSlideAt(nextIdx, 0);
         triggerHaptic(8);
@@ -2431,32 +2591,60 @@
       }
     };
 
-    const mountRoleFront = () => {
-      if (!state.game || state.screen !== 'reveal') return;
-      const vipCls = currentPlayer.role === 'hitler' ? ' vip-gold-card' : '';
-      els.roleCard.className = `flip-face flip-front play-card card-${currentPlayer.role}${vipCls}`;
-      els.roleCard.innerHTML = buildRoleFrontHtml(currentPlayer, slides);
-    };
+    // STAGE 1: Rapid Grayscale Character Portrait Roulette (~1.78s, IDENTICAL cadence for ALL roles!)
+    const rolesCycle = ['liberal', 'fascist', 'hitler'];
+    const delays = [65, 70, 75, 80, 90, 100, 115, 130, 150, 175, 205, 240, 285];
+    let elapsed = 0;
+    let lastPicked = '';
 
-    // Multi-spin 3D flip (2.5 turns = 900 deg) before revealing the Hero Role Banner!
-    animateFlipCard(els.flipCard, {
-      fromDeg: currentRoleTiltDeg,
-      toDeg: 900,
-      durationMs: spinMs,
-      mountAtDeg: 810,
-      onMountFront: mountRoleFront,
-      storeRaf: (id) => { activeFlipRaf = id; }
+    delays.forEach((stepMs, idx) => {
+      revealExtraTimers.push(setTimeout(() => {
+        if (!state.game || state.screen !== 'reveal') return;
+        let nextRole = rolesCycle[idx % 3];
+        if (idx === delays.length - 1 && nextRole === currentPlayer.role) {
+          nextRole = rolesCycle[(idx + 1) % 3];
+        }
+        if (nextRole === lastPicked) {
+          nextRole = rolesCycle[(rolesCycle.indexOf(nextRole) + 1) % 3];
+        }
+        lastPicked = nextRole;
+
+        els.portraitImg.src = ROLE_PORTRAITS[nextRole];
+        els.portraitHero.classList.remove('tick-pop');
+        void els.portraitHero.offsetWidth;
+        els.portraitHero.classList.add('tick-pop');
+        AudioEngine.playRouletteTick(idx);
+      }, elapsed));
+      elapsed += stepMs;
     });
 
-    // At heroSlideUpAt: glide Hero Banner smoothly up -> start auto-cycling the K cards!
+    // LOCK-IN BEAT (~1.82s): Flash & Bloom into FULL-COLOR Illustrated Portrait!
+    const lockAt = elapsed + 40;
+    revealExtraTimers.push(setTimeout(() => {
+      if (!state.game || state.screen !== 'reveal') return;
+      els.portraitImg.src = ROLE_PORTRAITS[currentPlayer.role];
+      els.portraitHero.classList.remove('is-roulette', 'tick-pop');
+      els.portraitHero.classList.add('is-locked');
+      els.roulettePill.classList.add('hidden');
+      els.roleCardFrame.classList.add(`revealed-${currentPlayer.role}`);
+      els.revealFlash.classList.remove('boom');
+      void els.revealFlash.offsetWidth;
+      els.revealFlash.classList.add('boom');
+      AudioEngine.playRoleLockSound();
+      triggerHaptic(18);
+    }, lockAt));
+
+    // STAGE 2: Smoothly glide Full-Color Portrait up -> show Sequential Cards!
+    const stage2At = Math.min(Math.round(totalMs * 0.44), lockAt + 1550);
+    const cardsTotalMs = Math.max(1800, totalMs - stage2At);
+    const perCardMs = Math.round(cardsTotalMs / Math.max(1, slides.length));
+
     revealExtraTimers.push(setTimeout(() => {
       if (!state.game || state.screen !== 'reveal') return;
       cardsStageOpen = true;
-      const shell = document.getElementById('role-seq-shell');
-      if (shell) shell.classList.add('stage-cards');
+      els.revealShell.classList.add('stage-cards');
 
-      // Wire clickable progress bars immediately once cards stage opens
-      const segs = Array.from(document.querySelectorAll('#seq-progress-row .seq-seg'));
+      const segs = Array.from(els.seqProgressRow.querySelectorAll('.seq-seg'));
       segs.forEach((seg, sIdx) => {
         seg.classList.add('clickable');
         seg.addEventListener('click', (e) => {
@@ -2476,9 +2664,9 @@
           }, at));
         }
       });
-    }, heroSlideUpAt));
+    }, stage2At));
 
-    // At exact flat totalMs: unlock "Ocultar y pasar" (same flat duration for every player!)
+    // Unlock "Ocultar y pasar" at exact flat totalMs (same flat duration for every player!)
     revealExtraTimers.push(setTimeout(() => {
       if (!state.game || state.screen !== 'reveal') return;
       finishFlipReveal();
@@ -2542,9 +2730,7 @@
     // Table Mode Setting: 'board' (Approved Option A Full Tabletop) vs 'powers' (Classic Powers-Only Companion)
     const isPowersOnly = state.tableMode === 'powers';
     document.body.classList.toggle('mode-powers-only', isPowersOnly);
-    if (isPowersOnly) {
-      document.body.classList.remove('table-landscape-forced');
-    }
+    syncTableOrientation();
 
     els.boardView.classList.toggle('hidden', isPowersOnly);
     els.powersView.classList.toggle('hidden', !isPowersOnly);
@@ -2703,17 +2889,23 @@
       title: 'Ejecutar Jugador',
       icon: POWER_ICONS.execute,
       body: 'El Presidente elimina formalmente a un jugador de la partida. El jugador eliminado no puede hablar, votar ni ser candidato por el resto del juego.',
-      callout: 'Si el jugador ejecutado es Hitler, los Liberales ganan al instante. Si no es Hitler, su bando permanece secreto.'
+      callout: 'Si el jugador ejecutado es Hitler, los Liberales ganan al instante. Si no es Hitler, su bando permanece secreto.',
+      toolKey: 'execute'
     },
-    execute_veto: {
-      title: 'Ejecutar + Poder de Veto',
-      icon: POWER_ICONS.execute,
-      body: 'El Presidente ejecuta a un jugador (igual que en la 4.ª casilla). Además, a partir de esta 5.ª política fascista se desbloquea permanentemente el Poder de Veto.',
-      callout: 'Poder de Veto: si el Canciller propone vetar sus 2 cartas y el Presidente acepta, ambas cartas se descartan y el medidor de Caos avanza 1. Si el Presidente rechaza el Veto, el Canciller debe aprobar una carta.'
+    veto: {
+      title: 'Poder de Veto',
+      icon: `
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="24" cy="24" r="18"/>
+          <line x1="11.5" y1="11.5" x2="36.5" y2="36.5"/>
+        </svg>
+      `,
+      body: 'Se desbloquea de forma permanente cuando se coloca la 5.ª política fascista. Permite a Canciller y Presidente descartar las 2 cartas sin aprobar ninguna.',
+      callout: 'Si el Canciller propone vetar y el Presidente acepta, ambas cartas se descartan y el medidor de Caos avanza 1. Si el Presidente rechaza el Veto, el Canciller debe aprobar una carta.'
     },
     victory: {
       title: 'Victoria Fascista',
-      icon: FASCIST_VICTORY_WHITE_SKULL,
+      icon: FASCIST_VICTORY_SNAKE_SKULL_SVG,
       body: 'Si se coloca la 6.ª política fascista en el tablero, el equipo Fascista gana la partida de inmediato.',
       callout: 'Recuerda: los Fascistas también ganan inmediatamente si Hitler es elegido Canciller cuando ya hay 3 o más políticas fascistas en la mesa.'
     }
@@ -2722,20 +2914,45 @@
   function openSlotRuleModal(ruleKey) {
     const info = BOARD_SLOT_RULES[ruleKey];
     if (!info) return;
+
+    let canLaunchTool = false;
+    let launchLabel = '';
+    if (state.game && !state.game.gameOver) {
+      if (ruleKey === 'investigate' && state.game.investigateUsed < state.game.investigateMax) {
+        canLaunchTool = true;
+        launchLabel = 'Usar Investigar ahora';
+      } else if (ruleKey === 'execute' && state.game.executeUsed < state.game.executeMax) {
+        canLaunchTool = true;
+        launchLabel = 'Usar Ejecutar ahora';
+      } else if (ruleKey === 'peek') {
+        canLaunchTool = true;
+        launchLabel = 'Ver 3 Políticas ahora';
+      }
+    }
+
     openModal(info.title, `
       <div class="power-detail-box">
         <div class="power-detail-ico">${info.icon}</div>
         <p>${escapeHtml(info.body)}</p>
         <div class="power-callout">${escapeHtml(info.callout)}</div>
       </div>
+      ${canLaunchTool ? `<button class="btn btn-primary" type="button" id="btn-slot-launch-tool">${escapeHtml(launchLabel)}</button>` : ''}
       <button class="btn btn-dark" type="button" id="btn-slot-rule-close">Entendido</button>
     `, { locked: false, fullscreen: false });
+
+    const btnLaunch = document.getElementById('btn-slot-launch-tool');
+    if (btnLaunch) {
+      btnLaunch.addEventListener('click', () => {
+        closeModal(true);
+        openPowerDetailModal(ruleKey);
+      });
+    }
     document.getElementById('btn-slot-rule-close').addEventListener('click', () => closeModal(true));
   }
 
   function getFascistSlotMeta(powerKey, slotNum) {
     if (slotNum === 6) {
-      return { icon: FASCIST_VICTORY_WHITE_SKULL, label: 'Victoria', veto: false, ruleKey: 'victory' };
+      return { icon: FASCIST_VICTORY_SNAKE_SKULL_SVG, label: 'Victoria', veto: false, ruleKey: 'victory', isVictory: true };
     }
     if (powerKey === 'investigate') {
       return { icon: POWER_ICONS.investigate, label: 'Investigar', veto: false, ruleKey: 'investigate' };
@@ -2751,7 +2968,7 @@
         icon: POWER_ICONS.execute,
         label: 'Ejecutar',
         veto: slotNum === 5,
-        ruleKey: slotNum === 5 ? 'execute_veto' : 'execute'
+        ruleKey: 'execute'
       };
     }
     return { icon: '', label: '—', veto: false, ruleKey: null };
@@ -2798,9 +3015,7 @@
       els.grayDeckSvg.dataset.mounted = '1';
     }
 
-    // 1. RESPONSIVE LIBERAL TRACK:
-    // - On Phones: 5 Blue Doves (.dove-slot)
-    // - On Desktop / Big Tablets (>= 900x540): 5 Proportional Vintage Blue Policy Card Slots (.lib-card-slot)!
+    // 1. LIBERAL 5-CARD POLICY BOARD (ALWAYS 5 Card Slots on Phone, Tablet & Desktop! Slot 5 = Official Laurel-Wreathed Dove!)
     let libHtml = '';
     for (let slot = 1; slot <= 5; slot++) {
       const filled = slot <= liberalEnacted;
@@ -2808,38 +3023,35 @@
       const mpBlue = isFinal && liberalEnacted === 4;
       const isJust = lastEnactedInfo && lastEnactedInfo.party === 'liberal' && lastEnactedInfo.slotNum === slot;
 
-      // Compact Phone Dove Slot
-      libHtml += `
-        <span class="dove-slot ${isFinal ? 'is-final' : ''} ${mpBlue ? 'match-point-blue' : ''} ${isJust ? 'just-enacted' : ''}" data-slot-id="liberal-${slot}">
-          ${isFinal ? '<span class="dove-win-tag">VICTORIA</span>' : ''}
-          <svg class="dove-svg ${filled ? 'dove-filled' : 'dove-empty'}" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="${DOVE_PATH}"/>
-          </svg>
-        </span>
-      `;
-
-      // Desktop / Big Tablet Real Liberal Card Slot
       if (filled) {
         libHtml += `
-          <div class="lib-card-slot filled ${isJust ? 'just-enacted' : ''}" data-card-slot-id="liberal-${slot}">
+          <div class="lib-card-slot filled ${isJust ? 'just-enacted' : ''}" data-slot-id="liberal-${slot}">
             ${buildPolicyArticleSvg('liberal')}
+          </div>
+        `;
+      } else if (isFinal) {
+        libHtml += `
+          <div class="lib-card-slot is-final ${mpBlue ? 'match-point-blue' : ''}" data-slot-id="liberal-${slot}">
+            <span class="fas-slot-num">${slot}</span>
+            <span class="lib-victory-wreath-ico">${LIBERAL_VICTORY_WREATH_SVG}</span>
+            <span class="lib-card-slot-lbl">VICTORIA</span>
           </div>
         `;
       } else {
         libHtml += `
-          <div class="lib-card-slot ${isFinal ? 'is-final' : ''} ${mpBlue ? 'match-point-blue' : ''}" data-card-slot-id="liberal-${slot}">
+          <div class="lib-card-slot" data-slot-id="liberal-${slot}">
             <span class="fas-slot-num">${slot}</span>
             <span class="lib-card-slot-ico">
-              <svg viewBox="0 0 64 64" fill="currentColor" opacity="${isFinal ? '0.95' : '0.45'}"><path d="${DOVE_PATH}"/></svg>
+              <svg viewBox="0 0 64 64" fill="currentColor" opacity="0.45"><path d="${DOVE_PATH}"/></svg>
             </span>
-            <span class="lib-card-slot-lbl">${isFinal ? 'VICTORIA' : 'LIBERAL'}</span>
+            <span class="lib-card-slot-lbl">LIBERAL</span>
           </div>
         `;
       }
     }
     els.liberalSlots.innerHTML = libHtml;
 
-    // 2. PROPORTIONAL FASCIST BOARD (100:138 Red Cards + Tappable Rule Info on Empty Power Slots!)
+    // 2. PROPORTIONAL FASCIST BOARD (6 Card Slots + Official Coiled Snake & Eyepatch Skull Victory on Slot 6!)
     const isCritical = fascistEnacted >= 3;
     if (els.fascistStarPanel) {
       els.fascistStarPanel.classList.toggle('is-critical', isCritical);
@@ -2861,13 +3073,14 @@
           </div>
         `;
       } else if (meta.ruleKey) {
+        const vicCls = meta.isVictory ? 'is-victory-slot' : '';
         fasHtml += `
-          <button class="fas-card-slot ${zoneCls} is-rule-btn ${mpRed ? 'match-point-red' : ''}" type="button" data-slot-id="fascist-${slot}" data-slot-rule="${meta.ruleKey}" title="Ver regla de ${escapeHtml(meta.label)}">
+          <div class="fas-card-slot ${zoneCls} ${vicCls} is-rule-btn ${mpRed ? 'match-point-red' : ''}" role="button" tabindex="0" data-slot-id="fascist-${slot}" data-slot-rule="${meta.ruleKey}" title="Ver regla de ${escapeHtml(meta.label)}">
             <span class="fas-slot-num">${slot}</span>
-            ${meta.icon ? `<span class="fas-slot-ico">${meta.icon}</span>` : ''}
+            ${meta.icon ? `<span class="fas-slot-ico ${meta.isVictory ? 'fas-victory-ico' : ''}">${meta.icon}</span>` : ''}
             <span class="fas-slot-lbl">${escapeHtml(meta.label)}</span>
-            ${meta.veto ? '<span class="fas-slot-veto">+ VETO</span>' : ''}
-          </button>
+            ${meta.veto ? '<button class="fas-slot-veto" type="button" data-slot-rule="veto" title="Ver regla del Poder de Veto">+ VETO</button>' : ''}
+          </div>
         `;
       } else {
         fasHtml += `
@@ -2884,15 +3097,31 @@
       state.game.lastEnactedInfo = null;
     }
 
-    // 3. Chaos Tracker (0 -> 1 -> 2 -> Dotted-Circle ? Seal with Warm Amber Glow at 2 Rejections!)
-    const nodes = [0, 1, 2, 3].map((step) => {
-      const isSeal = step === 3;
-      const isOn = step === electionTracker;
-      const isWarn = isSeal && electionTracker === 2;
-      const inner = isSeal ? CHAOS_SEAL_SVG : String(step);
-      return `<span class="c-pip ${isOn ? 'on' : ''} ${isSeal ? 'chaos-seal' : ''} ${isWarn ? 'chaos-warn' : ''}">${inner}</span>`;
-    });
-    els.etDots.innerHTML = nodes.join('<span class="et-sep">›</span>');
+    // 3. Borderless Vertical Rising Chaos Bar (Whole Bar Glows at 2/3!)
+    const pct = Math.min(100, Math.round((electionTracker / 3) * 100));
+    const isWarn = electionTracker === 2;
+    const isMax = electionTracker >= 3;
+    if (els.chaosTopSeal) {
+      els.chaosTopSeal.innerHTML = CHAOS_SEAL_SVG;
+      els.chaosTopSeal.classList.toggle('chaos-full', isMax);
+    }
+    if (els.chaosGaugeTrack) {
+      els.chaosGaugeTrack.classList.toggle('is-warn', isWarn);
+      els.chaosGaugeTrack.classList.toggle('is-full', isMax);
+    }
+    if (els.chaosGaugeFill) {
+      els.chaosGaugeFill.style.height = `${pct}%`;
+      els.chaosGaugeFill.className = `chaos-gauge-fill lvl-${electionTracker}`;
+    }
+    if (els.etDots) {
+      const steps = [3, 2, 1, 0].map((step) => {
+        const isCurrent = step === electionTracker;
+        const isReached = step <= electionTracker && step > 0;
+        const lbl = step === 3 ? '?' : String(step);
+        return `<span class="cg-step ${isCurrent ? 'is-current' : ''} ${isReached ? 'is-reached' : ''} ${step === 3 ? 'is-seal-step' : ''}">${lbl}</span>`;
+      });
+      els.etDots.innerHTML = steps.join('');
+    }
     els.btnEtUndo.disabled = gameOver || electionTracker <= 0;
     els.btnEtAdd.disabled = gameOver;
 
@@ -3070,30 +3299,48 @@
     });
   }
 
-  function showPresidentSlideStage() {
-    const deckCardsIcon = `
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4">
-        <rect x="13" y="6" width="22" height="30" rx="3"/>
-        <path d="M9 12 v26 a3 3 0 0 0 3 3 h19" opacity="0.6"/>
-        <line x1="18" y1="15" x2="30" y2="15"/>
-        <line x1="18" y1="21" x2="30" y2="21"/>
-        <line x1="18" y1="27" x2="26" y2="27"/>
-      </svg>
-    `;
+  function buildHandoffVisualHtml(cardCount, stepLabel) {
+    const miniCard = buildPolicyArticleSvg('back');
+    const fanCards = Array.from({ length: cardCount }, (_, i) => (
+      `<span class="hf-mini-card c-${cardCount}-${i}">${miniCard}</span>`
+    )).join('');
 
+    return `
+      <div class="hf-visual-flow" aria-hidden="true">
+        <div class="hf-card-fan count-${cardCount}">${fanCards}</div>
+        <span class="hf-flow-arrow">→</span>
+        <div class="hf-trash-pill">
+          ${TRASH_ICON_SVG}
+          <span>−1</span>
+        </div>
+        <span class="hf-flow-arrow">→</span>
+        <div class="hf-pass-pill">${escapeHtml(stepLabel)}</div>
+      </div>
+    `;
+  }
+
+  function showPresidentSlideStage() {
     openLegStage('Sesión Legislativa', `
       <div class="leg-handoff-stage">
+        <button id="btn-leg-float-close" class="leg-float-close" type="button" aria-label="Cancelar">✕</button>
         <div class="leg-sealed-box">
-          <span class="leg-role-badge">SOLO PRESIDENTE</span>
-          <div class="leg-sealed-ico">${deckCardsIcon}</div>
-          <h2 class="leg-sealed-title">ROBAR 3 CARTAS</h2>
-          <p class="leg-sealed-sub">Mira las 3 cartas en secreto, descarta 1 y pasa las otras 2 al Canciller.</p>
+          <div class="leg-sealed-visual">
+            ${buildHandoffVisualHtml(3, '2 AL CANCILLER')}
+          </div>
+          <div class="leg-sealed-copy">
+            <span class="leg-role-badge">SOLO PRESIDENTE</span>
+            <h2 class="leg-sealed-title">ROBAR 3 CARTAS</h2>
+            <p class="leg-sealed-sub">Descarta 1 en secreto y pasa las otras 2 al Canciller.</p>
+          </div>
         </div>
         <div class="leg-bottom-actions">
           ${makeLegSliderMarkup('DESLIZA PARA VER 3 CARTAS')}
         </div>
       </div>
-    `, { canCancel: true, onCancel: closeLegOverlay });
+    `, { canCancel: true, onCancel: closeLegOverlay, hideHeader: true });
+
+    const floatClose = document.getElementById('btn-leg-float-close');
+    if (floatClose) floatClose.addEventListener('click', closeLegOverlay);
 
     const sliderEl = els.legBody.querySelector('.leg-slider');
     createSliderController(
@@ -3112,13 +3359,35 @@
     );
   }
 
+  function animateSequentialPolicyDeal(gridEl, onDone = null) {
+    if (!gridEl) {
+      if (onDone) onDone();
+      return;
+    }
+    const cards = Array.from(gridEl.querySelectorAll('.leg-policy-card'));
+    cards.forEach((c) => {
+      c.classList.add('deal-hidden');
+      c.classList.remove('deal-revealed');
+    });
+    cards.forEach((c, idx) => {
+      const id = setTimeout(() => {
+        c.classList.remove('deal-hidden');
+        c.classList.add('deal-revealed');
+        AudioEngine.playCardDealFlip(idx);
+        triggerHaptic(8);
+        if (idx === cards.length - 1 && onDone) onDone();
+      }, 140 + idx * 300);
+      state.legTimers.push(id);
+    });
+  }
+
   function showPresidentDiscardStage(hand3) {
     let discardIdx = -1;
+    let dealDone = false;
 
     openLegStage('Turno del Presidente', `
       <div class="leg-pick-stage">
         <div class="leg-pick-header">
-          <span class="leg-pick-kicker">SOLO PRESIDENTE • 3 CARTAS</span>
           <h2 class="leg-pick-prompt">ELIGE 1 CARTA PARA DESCARTAR</h2>
           <p class="leg-pick-sub">Las otras 2 pasarán en secreto al Canciller.</p>
         </div>
@@ -3126,13 +3395,44 @@
           ${hand3.map((party, idx) => renderPolicyCardHtml(party, { idx })).join('')}
         </div>
         <div class="leg-bottom-actions">
-          <button id="btn-pres-confirm" class="btn btn-primary btn-lg" type="button" disabled>Descartar y pasar 2 al Canciller</button>
+          <div class="slider-wrapper">
+            <div id="pres-confirm-slider" class="slide-track leg-slider leg-confirm-slider is-disabled" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true" tabindex="0">
+              <div class="slide-fill"></div>
+              <span class="slide-label">ELIGE 1 CARTA PARA DESCARTAR</span>
+              <div class="slide-chevrons" aria-hidden="true">››</div>
+              <div class="slide-thumb">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+                  <path d="M9 6l6 6-6 6"/>
+                </svg>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    `, { canCancel: false });
+    `, { canCancel: false, hideHeader: true });
 
     const grid = document.getElementById('leg-hand-grid');
-    const btnConfirm = document.getElementById('btn-pres-confirm');
+    const sliderEl = document.getElementById('pres-confirm-slider');
+    const sliderLabel = sliderEl.querySelector('.slide-label');
+
+    animateSequentialPolicyDeal(grid, () => { dealDone = true; });
+
+    const confirmSlider = createSliderController(
+      sliderEl,
+      () => {
+        if (discardIdx === -1) return;
+        AudioEngine.playRevealCommitSound(false);
+        const discardedCard = hand3[discardIdx];
+        const passed2 = hand3.filter((_, i) => i !== discardIdx);
+        showChancellorHandoffStage(passed2, [discardedCard], false);
+      },
+      (p, snap) => {
+        if (snap) AudioEngine.stopSlideCharge();
+        else AudioEngine.updateSlideCharge(p);
+      },
+      () => AudioEngine.stopSlideCharge()
+    );
+    confirmSlider.setDisabled(true);
 
     function syncSelection() {
       grid.querySelectorAll('.leg-policy-card').forEach((cardEl) => {
@@ -3145,53 +3445,46 @@
         const existingStamp = cardEl.querySelector('.leg-card-stamp');
         if (existingStamp) existingStamp.remove();
         if (isDisc) {
-          cardEl.insertAdjacentHTML('beforeend', '<span class="leg-card-stamp stamp-discard">DESCARTAR</span>');
+          cardEl.insertAdjacentHTML('beforeend', `<span class="leg-card-stamp stamp-discard">${TRASH_ICON_SVG}<span>DESCARTAR</span></span>`);
         }
       });
-      btnConfirm.disabled = discardIdx === -1;
+      const ready = discardIdx !== -1;
+      confirmSlider.setDisabled(!ready);
+      sliderLabel.textContent = ready ? 'DESLIZA PARA PASAR 2' : 'ELIGE 1 CARTA PARA DESCARTAR';
     }
 
     grid.addEventListener('click', (e) => {
+      if (!dealDone) return;
       const cardEl = e.target.closest('[data-card-idx]');
       if (!cardEl) return;
       discardIdx = Number(cardEl.getAttribute('data-card-idx'));
       triggerHaptic(10);
       syncSelection();
     });
-
-    btnConfirm.addEventListener('click', () => {
-      if (discardIdx === -1) return;
-      const discardedCard = hand3[discardIdx];
-      const passed2 = hand3.filter((_, i) => i !== discardIdx);
-      showChancellorHandoffStage(passed2, [discardedCard], false);
-    });
   }
 
   function showChancellorHandoffStage(hand2, sessionDiscards, vetoRejected = false) {
-    const passIcon = `
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="8" y="10" width="20" height="28" rx="3"/>
-        <rect x="20" y="10" width="20" height="28" rx="3" fill="rgba(207,160,78,0.16)"/>
-      </svg>
-    `;
-
     const subText = vetoRejected
-      ? 'El Presidente rechazó el Veto. Debes descartar 1 carta y aprobar la otra.'
-      : 'El Presidente descartó 1 carta. Recibes 2 cartas en secreto.';
+      ? 'El Presidente rechazó el Veto. Descarta 1 carta y aprueba la otra.'
+      : 'Recibes 2 cartas en secreto. Descarta 1 y aprueba la otra.';
 
     openLegStage('Pasar al Canciller', `
       <div class="leg-handoff-stage">
         <div class="leg-sealed-box">
-          <span class="leg-role-badge">SOLO CANCILLER</span>
-          <div class="leg-sealed-ico">${passIcon}</div>
-          <h2 class="leg-sealed-title">PÁSALO AL CANCILLER</h2>
-          <p class="leg-sealed-sub">${escapeHtml(subText)}</p>
+          <div class="leg-sealed-visual">
+            ${buildHandoffVisualHtml(2, '1 AL TABLERO')}
+          </div>
+          <div class="leg-sealed-copy">
+            <span class="leg-role-badge">SOLO CANCILLER</span>
+            <h2 class="leg-sealed-title">PÁSALO AL CANCILLER</h2>
+            <p class="leg-sealed-sub">${escapeHtml(subText)}</p>
+          </div>
         </div>
         <div class="leg-bottom-actions">
           ${makeLegSliderMarkup('DESLIZA PARA VER 2 CARTAS')}
         </div>
       </div>
-    `, { canCancel: false });
+    `, { canCancel: false, hideHeader: true });
 
     const sliderEl = els.legBody.querySelector('.leg-slider');
     createSliderController(
@@ -3210,28 +3503,62 @@
 
   function showChancellorDiscardStage(hand2, sessionDiscards, vetoRejected = false) {
     let discardIdx = -1;
+    let dealDone = false;
     const canProposeVeto = state.game && state.game.fascistEnacted >= 5 && !vetoRejected;
 
     openLegStage('Turno del Canciller', `
       <div class="leg-pick-stage">
         <div class="leg-pick-header">
-          <span class="leg-pick-kicker">SOLO CANCILLER • 2 CARTAS</span>
           <h2 class="leg-pick-prompt">DESCARTA 1 CARTA</h2>
-          <p class="leg-pick-sub">La carta restante se pondrá en el tablero.</p>
+          <p class="leg-pick-sub">La carta restante se aprobará en el tablero.</p>
         </div>
         <div id="leg-hand-grid" class="leg-hand-grid count-2">
           ${hand2.map((party, idx) => renderPolicyCardHtml(party, { idx })).join('')}
         </div>
         <div class="leg-bottom-actions">
-          <button id="btn-chan-confirm" class="btn btn-primary btn-lg" type="button" disabled>Descartar y aprobar la otra</button>
+          <div class="slider-wrapper">
+            <div id="chan-confirm-slider" class="slide-track leg-slider leg-confirm-slider is-disabled" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true" tabindex="0">
+              <div class="slide-fill"></div>
+              <span class="slide-label">ELIGE 1 CARTA PARA DESCARTAR</span>
+              <div class="slide-chevrons" aria-hidden="true">››</div>
+              <div class="slide-thumb">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+                  <path d="M9 6l6 6-6 6"/>
+                </svg>
+              </div>
+            </div>
+          </div>
           ${canProposeVeto ? '<button id="btn-propose-veto" class="btn btn-secondary" type="button">Proponer Veto al Presidente</button>' : ''}
         </div>
       </div>
-    `, { canCancel: false });
+    `, { canCancel: false, hideHeader: true });
 
     const grid = document.getElementById('leg-hand-grid');
-    const btnConfirm = document.getElementById('btn-chan-confirm');
+    const sliderEl = document.getElementById('chan-confirm-slider');
+    const sliderLabel = sliderEl.querySelector('.slide-label');
     const btnVeto = document.getElementById('btn-propose-veto');
+
+    animateSequentialPolicyDeal(grid, () => { dealDone = true; });
+
+    const confirmSlider = createSliderController(
+      sliderEl,
+      () => {
+        if (discardIdx === -1) return;
+        AudioEngine.playRevealCommitSound(false);
+        const discardedCard = hand2[discardIdx];
+        const enactedCard = hand2[1 - discardIdx];
+        enactPolicySequence(enactedCard, {
+          sessionDiscards: [...sessionDiscards, discardedCard],
+          isChaos: false
+        });
+      },
+      (p, snap) => {
+        if (snap) AudioEngine.stopSlideCharge();
+        else AudioEngine.updateSlideCharge(p);
+      },
+      () => AudioEngine.stopSlideCharge()
+    );
+    confirmSlider.setDisabled(true);
 
     function syncSelection() {
       grid.querySelectorAll('.leg-policy-card').forEach((cardEl) => {
@@ -3244,30 +3571,23 @@
         const existingStamp = cardEl.querySelector('.leg-card-stamp');
         if (existingStamp) existingStamp.remove();
         if (isDisc) {
-          cardEl.insertAdjacentHTML('beforeend', '<span class="leg-card-stamp stamp-discard">DESCARTAR</span>');
+          cardEl.insertAdjacentHTML('beforeend', `<span class="leg-card-stamp stamp-discard">${TRASH_ICON_SVG}<span>DESCARTAR</span></span>`);
         } else if (isKept) {
           cardEl.insertAdjacentHTML('beforeend', '<span class="leg-card-stamp stamp-enact">SE APRUEBA</span>');
         }
       });
-      btnConfirm.disabled = discardIdx === -1;
+      const ready = discardIdx !== -1;
+      confirmSlider.setDisabled(!ready);
+      sliderLabel.textContent = ready ? 'DESLIZA PARA APROBAR POLÍTICA' : 'ELIGE 1 CARTA PARA DESCARTAR';
     }
 
     grid.addEventListener('click', (e) => {
+      if (!dealDone) return;
       const cardEl = e.target.closest('[data-card-idx]');
       if (!cardEl) return;
       discardIdx = Number(cardEl.getAttribute('data-card-idx'));
       triggerHaptic(10);
       syncSelection();
-    });
-
-    btnConfirm.addEventListener('click', () => {
-      if (discardIdx === -1) return;
-      const discardedCard = hand2[discardIdx];
-      const enactedCard = hand2[1 - discardIdx];
-      enactPolicySequence(enactedCard, {
-        sessionDiscards: [...sessionDiscards, discardedCard],
-        isChaos: false
-      });
     });
 
     if (btnVeto) {
@@ -3303,17 +3623,10 @@
     });
   }
 
-  // Cinematic Flight onto the Live Board:
-  // - LIBERAL on Phone: Card morphs into a glowing Blue Dove while flying to the Dove slot!
-  // - LIBERAL on Desktop/Tablet (>=900x540): Blue Article Card itself flies smoothly onto the Liberal Card Slot!
-  // - FASCIST: Red FASCISTA Article Card flies cleanly straight onto the next Fascist card slot!
+  // Cinematic Policy Card Flight onto the Exact Card Slot (Both Liberal & Fascist!)
   function runCardToStarMorphFlight(party, targetSlotNum, startCenter, onLand) {
     const isLib = party === 'liberal';
-    const desktopCardTarget = isLib ? document.querySelector(`[data-card-slot-id="liberal-${targetSlotNum}"]`) : null;
-    const useLargeLibCard = Boolean(desktopCardTarget && desktopCardTarget.offsetParent !== null);
-    const targetEl = useLargeLibCard
-      ? desktopCardTarget
-      : document.querySelector(`[data-slot-id="${party}-${targetSlotNum}"]`);
+    const targetEl = document.querySelector(`[data-slot-id="${party}-${targetSlotNum}"]`);
     const targetRect = targetEl ? targetEl.getBoundingClientRect() : null;
 
     const endX = targetRect ? (targetRect.left + targetRect.width / 2) : (window.innerWidth / 2);
@@ -3326,12 +3639,9 @@
       return;
     }
 
-    const morphIntoDove = isLib && !useLargeLibCard;
-
     els.morphLayer.innerHTML = `
       <div id="morph-actor" class="morph-actor">
         <div class="morph-card-face">${buildPolicyArticleSvg(party)}</div>
-        ${morphIntoDove ? `<div class="morph-dove-face"><svg class="dove-svg dove-filled" viewBox="0 0 64 64" aria-hidden="true"><path d="${DOVE_PATH}"/></svg></div>` : ''}
       </div>
     `;
     els.morphLayer.classList.remove('hidden');
@@ -3339,19 +3649,12 @@
     const actor = document.getElementById('morph-actor');
     const isRotated = document.body.classList.contains('table-landscape-forced');
     const baseRot = isRotated ? 90 : 0;
-    const targetScale = morphIntoDove
-      ? 0.54
-      : Math.max(0.32, Math.min(0.88, ((isRotated ? (targetRect ? targetRect.height : 90) : (targetRect ? targetRect.width : 90)) / 176)));
+    const slotDim = isRotated ? (targetRect ? targetRect.height : 90) : (targetRect ? targetRect.width : 90);
+    const targetScale = Math.max(0.28, Math.min(0.88, slotDim / 176));
 
     actor.style.transform = `translate3d(${startX.toFixed(1)}px, ${startY.toFixed(1)}px, 0) rotate(${baseRot}deg) scale(1)`;
 
-    if (morphIntoDove) {
-      requestAnimationFrame(() => {
-        actor.classList.add('is-morphing-dove');
-      });
-    }
-
-    const durationMs = 1180;
+    const durationMs = 1400;
     const t0 = performance.now();
 
     function easeInOutCubic(t) {
@@ -3366,9 +3669,7 @@
       const curX = startX + (endX - startX) * e + (isRotated ? -arcOffset : 0);
       const curY = startY + (endY - startY) * e + (isRotated ? 0 : arcOffset);
       const curScale = 1 + (targetScale - 1) * e + Math.sin(t * Math.PI) * 0.08;
-      const spin = morphIntoDove
-        ? (baseRot + 360 * e)
-        : (baseRot + Math.sin(t * Math.PI) * -8);
+      const spin = baseRot + Math.sin(t * Math.PI) * -8;
 
       actor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${spin.toFixed(1)}deg) scale(${curScale.toFixed(3)})`;
 
@@ -3440,25 +3741,29 @@
     const flipFront = document.getElementById('enact-flip-front');
     const subEl = document.getElementById('enact-sub');
 
-    // Step 1 (0.08s): Mystery gray card glides slowly down + Rising neutral descent tension sound!
+    // ~10-Second Dramatic Enactment Choreography over Live Board:
+    // 0.08s -> 2.40s: Mystery gray "?" card descends slowly onto the live board + rising neutral tension audio
+    // 2.40s -> 4.20s: Deepening dark-focus hover around the card
+    // 4.20s -> 5.45s: Slow 1.25s 3D flip reveals Blue LIBERAL / Red FASCISTA Article card + intensified unique audio
+    // 5.45s -> 8.20s: Dramatic revealed hold so the whole table sees and reacts
+    // 8.20s -> 8.60s: Backdrop gently lifts back up
+    // 8.60s -> 10.0s: Graceful 1.4s flight onto the exact target Blue Dove / Liberal Card / Fascist Card slot!
     state.legTimers.push(setTimeout(() => {
       if (dropEl) dropEl.classList.add('at-center');
       AudioEngine.playPolicyDescentTension();
     }, 80));
 
-    // Step 2 (1.35s): Deepen darkened backdrop around the hovering card as tension builds!
     state.legTimers.push(setTimeout(() => {
       els.legOverlay.classList.add('is-dark-focus');
       if (subEl) subEl.textContent = 'Revelando política...';
-    }, 1350));
+    }, 2400));
 
-    // Step 3 (2.45s): Slow dramatic 1.0s 3D flip reveals the Blue/Red Vintage Article Card + Unique Escalating Sound!
     state.legTimers.push(setTimeout(() => {
       AudioEngine.playRevealCommitSound(false);
       animateFlipCard(flipCard, {
         fromDeg: 0,
         toDeg: 180,
-        durationMs: 1000,
+        durationMs: 1250,
         mountAtDeg: 90,
         onMountFront: () => {
           flipFront.className = `flip-face flip-front enact-flip-front ${isLib ? 'enact-front-liberal' : 'enact-front-fascist'}`;
@@ -3476,15 +3781,13 @@
           }
         }
       });
-    }, 2450));
+    }, 4200));
 
-    // Step 4 (5.05s): Gently brighten the board back up right before launching onto its slot!
     state.legTimers.push(setTimeout(() => {
       els.legOverlay.classList.remove('is-dark-focus');
       els.legOverlay.classList.add('is-lifting');
-    }, 5050));
+    }, 8200));
 
-    // Step 5 (5.45s -> 6.63s): Fly straight onto its target slot (Blue Dove on phone / Blue Card on tablet; Red Card on Fascist board)!
     state.legTimers.push(setTimeout(() => {
       const cardRect = dropEl ? dropEl.getBoundingClientRect() : null;
       const startCenter = cardRect
@@ -3519,7 +3822,7 @@
           }
         }
       });
-    }, 5450));
+    }, 8600));
   }
 
   function autoTriggerPresidentialPower(powerKey) {
@@ -3607,17 +3910,25 @@
     ensureDeckBeforeDraw(3, () => {
       openLegStage('Ver 3 Políticas', `
         <div class="leg-handoff-stage">
+          <button id="btn-leg-float-close" class="leg-float-close" type="button" aria-label="Cancelar">✕</button>
           <div class="leg-sealed-box">
-            <span class="leg-role-badge">SOLO PRESIDENTE • PODER</span>
-            <div class="leg-sealed-ico">${POWER_ICONS.peek}</div>
-            <h2 class="leg-sealed-title">VER 3 POLÍTICAS</h2>
-            <p class="leg-sealed-sub">Mirarás las 3 cartas superiores del mazo en su orden exacto, sin modificarlas.</p>
+            <div class="leg-sealed-visual">
+              ${buildHandoffVisualHtml(3, 'SIN CAMBIAR ORDEN')}
+            </div>
+            <div class="leg-sealed-copy">
+              <span class="leg-role-badge">SOLO PRESIDENTE • PODER</span>
+              <h2 class="leg-sealed-title">VER 3 POLÍTICAS</h2>
+              <p class="leg-sealed-sub">Mira las 3 cartas superiores del mazo en su orden exacto.</p>
+            </div>
           </div>
           <div class="leg-bottom-actions">
             ${makeLegSliderMarkup('DESLIZA PARA VER LAS 3')}
           </div>
         </div>
-      `, { canCancel: true, onCancel: closeLegOverlay });
+      `, { canCancel: true, onCancel: closeLegOverlay, hideHeader: true });
+
+      const floatClose = document.getElementById('btn-leg-float-close');
+      if (floatClose) floatClose.addEventListener('click', closeLegOverlay);
 
       const sliderEl = els.legBody.querySelector('.leg-slider');
       createSliderController(
@@ -3630,18 +3941,19 @@
           openLegStage('Ver 3 Políticas', `
             <div class="leg-pick-stage">
               <div class="leg-pick-header">
-                <span class="leg-pick-kicker">SOLO PRESIDENTE • ORDEN EXACTO</span>
                 <h2 class="leg-pick-prompt">PRÓXIMAS 3 POLÍTICAS</h2>
                 <p class="leg-pick-sub">Se devuelven arriba del mazo sin cambiar el orden.</p>
               </div>
-              <div class="leg-hand-grid count-3">
+              <div id="leg-peek-grid" class="leg-hand-grid count-3">
                 ${top3.map((party, idx) => renderPolicyCardHtml(party, { idx, readOnly: true, topTag: tags[idx] })).join('')}
               </div>
               <div class="leg-bottom-actions">
                 <button id="btn-peek-done" class="btn btn-dark btn-lg" type="button">Ocultar y devolver al mazo</button>
               </div>
             </div>
-          `, { canCancel: false });
+          `, { canCancel: false, hideHeader: true });
+
+          animateSequentialPolicyDeal(document.getElementById('leg-peek-grid'));
 
           document.getElementById('btn-peek-done').addEventListener('click', () => {
             closeLegOverlay();
@@ -4121,12 +4433,11 @@
         els.execResultCard.innerHTML = `
           <div class="victory-particles" aria-hidden="true">${particles}</div>
           <div class="victory-halo" aria-hidden="true"></div>
-          <div class="victory-reptile-bg" aria-hidden="true">${REPTILIAN_ICON}</div>
+          <img class="victory-hitler-bg" src="${ROLE_PORTRAITS.hitler}" alt="" aria-hidden="true" />
           <div class="victory-content">
             ${deadFaceHtml}
             <div class="reptile-badge-row">
-              <span class="reptile-crest-ico">${REPTILIAN_ICON}</span>
-              <span class="victory-eyebrow">ERA HITLER</span>
+              <span class="victory-eyebrow">★ ERA HITLER ★</span>
             </div>
             <h2 class="exec-dead-name exec-hitler-name">${escapeHtml(target.name)}</h2>
             <div class="victory-rule-line"></div>
@@ -4164,15 +4475,11 @@
   // -----------------------------
   // POWER DETAILS, AMBIENCE GEAR & GUIDE MODAL
   // -----------------------------
-  // Quick Board Menu Drawer (opened by floating ☰ button in Full Tabletop mode)
+  // Quick Board Menu Drawer (opened by floating ☰ button — clean game controls only!)
   function openBoardMenuModal() {
     if (!state.game) return;
-    const { players, config, investigateMax, investigateUsed, executeMax, executeUsed } = state.game;
+    const { players, config } = state.game;
     const aliveCount = players.filter((p) => p.alive).length;
-    const isSmallGame = players.length <= 6;
-    const invRem = Math.max(0, investigateMax - investigateUsed);
-    const execRem = Math.max(0, executeMax - executeUsed);
-    const isForced = document.body.classList.contains('table-landscape-forced');
 
     openModal('Menú de Partida', `
       <div class="board-menu-meta">
@@ -4181,35 +4488,13 @@
       </div>
 
       <div class="board-menu-list">
-        ${!isSmallGame ? `<button class="btn btn-secondary" type="button" data-bm-power="investigate" ${invRem <= 0 ? 'disabled' : ''}>Investigar jugador (${invRem} ${invRem === 1 ? 'uso' : 'usos'})</button>` : ''}
-        <button class="btn btn-secondary" type="button" data-bm-power="execute" ${execRem <= 0 ? 'disabled' : ''}>Ejecutar jugador (${execRem} ${execRem === 1 ? 'uso' : 'usos'})</button>
-        ${!isSmallGame ? `<button class="btn btn-secondary" type="button" data-bm-power="special">Elección Especial</button>` : ''}
-        ${isSmallGame ? `<button class="btn btn-secondary" type="button" data-bm-power="peek">Ver 3 Políticas</button>` : ''}
-
-        <div class="board-menu-divider"></div>
-
-        <button class="btn btn-secondary" type="button" id="bm-rotate">${isForced ? 'Volver a orientación normal' : 'Girar a modo horizontal (90°)'}</button>
         <button class="btn btn-secondary" type="button" id="bm-home">Ir al inicio</button>
-
         <div class="board-menu-divider"></div>
-
         <button class="btn btn-secondary" type="button" id="bm-restart">Reiniciar (mismos jugadores)</button>
         <button class="btn btn-primary" type="button" id="bm-new">Nueva Partida (desde 0)</button>
       </div>
     `, { locked: false, fullscreen: false });
 
-    els.modalBody.querySelectorAll('[data-bm-power]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pk = btn.getAttribute('data-bm-power');
-        closeModal(true);
-        openPowerDetailModal(pk);
-      });
-    });
-
-    document.getElementById('bm-rotate').addEventListener('click', () => {
-      closeModal(true);
-      document.body.classList.toggle('table-landscape-forced');
-    });
     document.getElementById('bm-home').addEventListener('click', () => {
       closeModal(true);
       showScreen('home');
@@ -4289,32 +4574,6 @@
         `;
       }).join('');
 
-      const themeOptions = [
-        {
-          id: 'official',
-          title: 'Oficial (Secret Hitler)',
-          desc: 'Crema pergamino, coral, azul liberal y tinta (secrethitler.com)'
-        },
-        {
-          id: 'noir',
-          title: 'Noir Oscuro',
-          desc: 'Estilo Berlín 1932 oscuro para mesas con poca luz'
-        }
-      ];
-
-      const themeListHtml = themeOptions.map((opt) => {
-        const active = state.uiTheme === opt.id;
-        return `
-          <button class="ambience-option ${active ? 'active' : ''}" type="button" data-ui-theme="${opt.id}">
-            <div>
-              <strong>${opt.title}</strong>
-              <small>${opt.desc}</small>
-            </div>
-            <span class="ambience-check">${active ? '✓' : ''}</span>
-          </button>
-        `;
-      }).join('');
-
       const modeOptions = [
         {
           id: 'board',
@@ -4341,6 +4600,32 @@
         `;
       }).join('');
 
+      const orientOptions = [
+        {
+          id: 'horizontal',
+          title: 'Horizontal (por defecto)',
+          desc: 'Tablero siempre en horizontal (gira 90° automáticamente en teléfono vertical)'
+        },
+        {
+          id: 'vertical',
+          title: 'Vertical',
+          desc: 'Mantiene la orientación vertical al sostener el teléfono de pie'
+        }
+      ];
+
+      const orientListHtml = orientOptions.map((opt) => {
+        const active = state.boardOrientation === opt.id;
+        return `
+          <button class="ambience-option ${active ? 'active' : ''}" type="button" data-board-orient="${opt.id}">
+            <div>
+              <strong>${opt.title}</strong>
+              <small>${opt.desc}</small>
+            </div>
+            <span class="ambience-check">${active ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
       const volPct = Math.round(state.ambienceVolume * 100);
       const revSec = state.revealDurationSec || 10;
       openModal('Ajustes', `
@@ -4349,9 +4634,9 @@
           <div class="ambience-list">${modeListHtml}</div>
         </div>
 
-        <div class="settings-block">
-          <h4 class="settings-block-title">Tema visual</h4>
-          <div class="ambience-list">${themeListHtml}</div>
+        <div class="settings-block ${state.tableMode === 'powers' ? 'hidden' : ''}">
+          <h4 class="settings-block-title">Orientación del tablero</h4>
+          <div class="ambience-list">${orientListHtml}</div>
         </div>
 
         <div class="settings-block">
@@ -4392,10 +4677,10 @@
         });
       });
 
-      els.modalBody.querySelectorAll('[data-ui-theme]').forEach((btn) => {
+      els.modalBody.querySelectorAll('[data-board-orient]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.uiTheme = btn.getAttribute('data-ui-theme');
-          applyUiTheme();
+          state.boardOrientation = btn.getAttribute('data-board-orient');
+          syncTableOrientation();
           savePrefs();
           renderAmbience();
         });
@@ -4541,6 +4826,21 @@
     loadPrefs();
     applyUiTheme();
 
+    // Preload crisp illustrated role portraits so roulette flashes at 60fps with zero flicker
+    Object.values(ROLE_PORTRAITS).forEach((src) => {
+      const im = new Image();
+      im.src = src;
+    });
+
+    // Global first-gesture iOS Safari Web Audio unlock + firearm sample preload
+    const unlockOnce = () => {
+      AudioEngine.unlock();
+      syncAmbienceForScreen();
+    };
+    document.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
+    document.addEventListener('touchstart', unlockOnce, { once: true, passive: true });
+    document.addEventListener('keydown', unlockOnce, { once: true, passive: true });
+
     mainRoleSlider = createSliderController(
       els.roleSlider,
       handleSliderUnlocked,
@@ -4658,25 +4958,27 @@
       showScreen('table');
     });
 
-    // Floating Option A Board Controls (☰ Menu, ⚙ Ajustes, ? Reglas, ↻ Horizontal Rotate)
-    const toggleForcedLandscape = () => {
-      document.body.classList.toggle('table-landscape-forced');
-    };
+    // Floating Option A Board Controls (grouped on right: ⚙ Ajustes, ? Reglas, ☰ Menú)
     if (els.btnBoardMenu) els.btnBoardMenu.addEventListener('click', openBoardMenuModal);
-    if (els.btnToggleLandscape) els.btnToggleLandscape.addEventListener('click', toggleForcedLandscape);
-    if (els.btnToggleLandscapePortrait) els.btnToggleLandscapePortrait.addEventListener('click', toggleForcedLandscape);
     if (els.btnBoardSettings) els.btnBoardSettings.addEventListener('click', openAmbienceModal);
-    if (els.btnBoardSettingsPortrait) els.btnBoardSettingsPortrait.addEventListener('click', openAmbienceModal);
     if (els.btnBoardRules) els.btnBoardRules.addEventListener('click', () => openGuideModal('intro'));
-    if (els.btnBoardRulesPortrait) els.btnBoardRulesPortrait.addEventListener('click', () => openGuideModal('intro'));
+
+    window.addEventListener('resize', syncTableOrientation);
+    window.addEventListener('orientationchange', syncTableOrientation);
 
     // Vertical Board Actions (ROBAR opens Legislative Session; DESCARTES intentionally does NOTHING on tap!)
     els.btnDrawDeck.addEventListener('click', openLegislativeSession);
     els.btnEtAdd.addEventListener('click', advanceElectionTracker);
     els.btnEtUndo.addEventListener('click', undoElectionTracker);
 
-    // Tapping any empty power slot on the Fascist board displays its official rule!
+    // Tapping any empty power slot (or the larger "+ VETO" badge on slot 5) displays its official rule!
     els.fascistSlots.addEventListener('click', (e) => {
+      const vetoBtn = e.target.closest('button[data-slot-rule="veto"]');
+      if (vetoBtn) {
+        e.stopPropagation();
+        openSlotRuleModal('veto');
+        return;
+      }
       const btn = e.target.closest('[data-slot-rule]');
       if (!btn) return;
       openSlotRuleModal(btn.getAttribute('data-slot-rule'));

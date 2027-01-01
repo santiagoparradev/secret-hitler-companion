@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Secret Hitler" />
-  <meta name="theme-color" content="#161412" />
+  <meta name="theme-color" content="#dfc08f" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -150,7 +150,7 @@
       </div>
     </section>
 
-    <!-- SCREEN 3: PASS-THE-PHONE 3D FLIP ROLE REVEAL -->
+    <!-- SCREEN 3: ILLUSTRATED ROULETTE ROLE REVEAL -->
     <section id="screen-reveal" class="screen">
       <div class="reveal-progress">
         <span id="reveal-counter" class="progress-text">1 / 6</span>
@@ -158,42 +158,47 @@
       </div>
 
       <div class="reveal-stage">
-        <!-- Unified 3D Flippable Card (exact same size before & after reveal) -->
-        <div class="flip-scene">
-          <div id="flip-card" class="flip-card">
-            <!-- BACK FACE (Hidden Role — shows "TURNO DE [Name]", player's photo + subtle motif) -->
-            <div class="flip-face flip-back">
-              <div class="card-back-inner">
-                <svg class="card-back-watermark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-                  <g class="wm-laurel">
-                    <line x1="12" y1="12" x2="88" y2="88" stroke="#e4d0ac" stroke-width="2.8" stroke-linecap="round" opacity="0.42"/>
-                    <ellipse cx="26" cy="18" rx="7.2" ry="3.0" transform="rotate(-15 26 18)" fill="#e4d0ac" opacity="0.42"/>
-                    <ellipse cx="18" cy="26" rx="7.2" ry="3.0" transform="rotate(-75 18 26)" fill="#e4d0ac" opacity="0.42"/>
-                    <ellipse cx="42" cy="34" rx="7.5" ry="3.2" transform="rotate(-15 42 34)" fill="#e4d0ac" opacity="0.40"/>
-                    <ellipse cx="34" cy="42" rx="7.5" ry="3.2" transform="rotate(-75 34 42)" fill="#e4d0ac" opacity="0.40"/>
-                    <ellipse cx="58" cy="50" rx="7.5" ry="3.2" transform="rotate(-15 58 50)" fill="#e4d0ac" opacity="0.40"/>
-                    <ellipse cx="50" cy="58" rx="7.5" ry="3.2" transform="rotate(-75 50 58)" fill="#e4d0ac" opacity="0.40"/>
-                    <ellipse cx="74" cy="66" rx="7.2" ry="3.0" transform="rotate(-15 74 66)" fill="#e4d0ac" opacity="0.42"/>
-                    <ellipse cx="66" cy="74" rx="7.2" ry="3.0" transform="rotate(-75 66 74)" fill="#e4d0ac" opacity="0.42"/>
-                  </g>
-                  <polygon class="wm-blade" points="12,88 22,66 62,26 74,38 34,78" fill="#c83b2b" stroke="#efe1c6" stroke-width="1.6" opacity="0.46"/>
-                  <line class="wm-guard" x1="56" y1="20" x2="80" y2="44" stroke="#efe1c6" stroke-width="4.5" stroke-linecap="round" opacity="0.42"/>
-                  <line class="wm-hilt" x1="68" y1="32" x2="86" y2="14" stroke="#cfa04e" stroke-width="6.2" stroke-linecap="round" opacity="0.48"/>
-                  <circle class="wm-pommel" cx="88" cy="12" r="3.4" fill="#efe1c6" opacity="0.45"/>
-                </svg>
+        <div id="role-card-frame" class="role-card-frame">
+          <div class="crimson-sheen" aria-hidden="true"></div>
 
-                <div class="back-turn-header">
-                  <span class="back-turn-label">TURNO DE</span>
-                  <h2 id="sealed-player-name" class="back-turn-name">PLAYER</h2>
-                </div>
+          <!-- Stage 0: Sleek Cardstock Cover (NO wood!) -->
+          <div id="cover-layer" class="cover-layer">
+            <div class="cover-inner">
+              <div class="cover-triptych" aria-hidden="true">
+                <img src="./img/role-liberal.jpg" alt="" />
+                <img src="./img/role-hitler.jpg" alt="" />
+                <img src="./img/role-fascist.jpg" alt="" />
+              </div>
+              <div class="back-turn-header">
+                <span class="back-turn-label">TURNO DE</span>
+                <h2 id="sealed-player-name" class="back-turn-name">PLAYER</h2>
+              </div>
+              <div id="sealed-player-avatar" class="back-photo-frame"></div>
+              <span class="back-secret-tag">ROL OCULTO</span>
+            </div>
+          </div>
 
-                <div id="sealed-player-avatar" class="back-photo-frame"></div>
-                <span class="back-secret-tag">ROL OCULTO</span>
+          <!-- Stage 1 & 2: Grayscale Rapid Roulette -> Full-Color Illustrated Role -> Sequential Cards -->
+          <div id="reveal-shell" class="reveal-shell">
+            <div id="portrait-hero" class="portrait-hero">
+              <img id="portrait-img" class="portrait-img" src="./img/role-liberal.jpg" alt="Rol Secreto" />
+              <div id="reveal-flash" class="reveal-flash-veil"></div>
+              <span id="roulette-pill" class="roulette-pill">IDENTIFICANDO ROL...</span>
+              <div class="role-banner-bar">
+                <span class="role-banner-kicker">TU ROL SECRETO</span>
+                <h2 id="role-banner-title" class="role-banner-title">ERES LIBERAL</h2>
               </div>
             </div>
 
-            <!-- FRONT FACE (Empty until slide is committed!) -->
-            <div id="role-card" class="flip-face flip-front play-card"></div>
+            <div class="seq-cards-area">
+              <div class="seq-slide-viewport" id="seq-slide-viewport-wrap">
+                <div id="seq-slide-viewport" style="width:100%;height:100%;display:flex;"></div>
+                <span id="seq-hint-left" class="seq-tap-hint left" aria-hidden="true">‹</span>
+                <span id="seq-hint-right" class="seq-tap-hint right" aria-hidden="true">›</span>
+              </div>
+              <div id="seq-progress-row" class="seq-progress-row"></div>
+              <p id="seq-nav-caption" class="seq-nav-caption">Toca izquierda o derecha para navegar</p>
+            </div>
           </div>
         </div>
 
@@ -241,76 +246,196 @@
         <p id="gameover-sub" class="gameover-sub">Hitler fue eliminado. Inicia una nueva ronda.</p>
       </div>
 
-      <!-- TAB 1: APPROVED OPTION A HORIZONTAL TABLETOP (BLUE DOVES + PROPORTIONAL FASCIST BOARD + GRAY DECK) -->
+      <!-- TAB 1: APPROVED OPTION A HORIZONTAL TABLETOP (LEFT BORDERLESS CHAOS BAR | CENTER ORNATE 5+6 CARD BOARDS | RIGHT UTILS + DECKS) -->
       <div id="board-view" class="board-view">
         <div class="opt-a-layout">
-          <!-- LEFT COLUMN: LIBERAL 5 BLUE DOVES + PROPORTIONAL FASCIST BOARD + CHAOS PILL -->
+          <!-- LEFT: BORDERLESS VERTICAL RISING CHAOS GAUGE (Wider bar, whole bar glows at 2/3, separated Undo!) -->
+          <aside id="election-tracker-bar" class="opt-a-chaos-rail" aria-label="Medidor de Caos">
+            <span class="chaos-rail-title">CAOS</span>
+            <div id="chaos-top-seal" class="chaos-top-seal" aria-hidden="true"></div>
+
+            <div class="chaos-gauge-wrap">
+              <div id="chaos-gauge-track" class="chaos-gauge-track">
+                <div id="chaos-gauge-fill" class="chaos-gauge-fill" style="height:0%"></div>
+                <div class="chaos-gauge-ticks" aria-hidden="true">
+                  <span class="cg-tick t-3"></span>
+                  <span class="cg-tick t-2"></span>
+                  <span class="cg-tick t-1"></span>
+                </div>
+              </div>
+              <div id="et-dots" class="chaos-step-labels" aria-label="Nivel de Caos"></div>
+            </div>
+
+            <div class="chaos-rail-actions">
+              <button id="btn-et-add" class="c-add chaos-btn-add" type="button">+1 No</button>
+              <button id="btn-et-undo" class="et-btn et-btn-undo chaos-btn-undo" type="button" aria-label="Deshacer rechazo" title="Deshacer">↺</button>
+            </div>
+          </aside>
+
+          <!-- CENTER: ORNATE LIBERAL 5-CARD BOARD (LAURELS & PILLARS) + ORNATE FASCIST 6-CARD BOARD (CHAINS & DAGGERS) -->
           <div class="opt-a-left">
-            <!-- Top Row: Floating Menu + Liberal 5 Blue Doves Pill -->
-            <div class="opt-a-topbar">
-              <button id="btn-board-menu" class="corner-btn" type="button" aria-label="Menú de partida" title="Poderes, Reiniciar y Menú">
+            <!-- LIBERAL BOARD (ALWAYS 5 CARD SLOTS + OFFICIAL LAUREL-WREATHED DOVE VICTORY!) -->
+            <section id="liberal-star-panel" class="opt-a-lib-bar ornate-lib-board" aria-label="Tablero Liberal">
+              <div class="ornate-top-rail ornate-laurel-rail" aria-hidden="true">
+                <svg class="rail-svg rail-flip" viewBox="0 0 180 18" preserveAspectRatio="none">
+                  <line x1="2" y1="9" x2="176" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <ellipse cx="22" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 22 4.5)" fill="currentColor"/>
+                  <ellipse cx="22" cy="13.5" rx="7" ry="2.6" transform="rotate(18 22 13.5)" fill="currentColor"/>
+                  <ellipse cx="52" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 52 4.5)" fill="currentColor"/>
+                  <ellipse cx="52" cy="13.5" rx="7" ry="2.6" transform="rotate(18 52 13.5)" fill="currentColor"/>
+                  <ellipse cx="82" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 82 4.5)" fill="currentColor"/>
+                  <ellipse cx="82" cy="13.5" rx="7" ry="2.6" transform="rotate(18 82 13.5)" fill="currentColor"/>
+                  <ellipse cx="112" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 112 4.5)" fill="currentColor"/>
+                  <ellipse cx="112" cy="13.5" rx="7" ry="2.6" transform="rotate(18 112 13.5)" fill="currentColor"/>
+                  <ellipse cx="142" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 142 4.5)" fill="currentColor"/>
+                  <ellipse cx="142" cy="13.5" rx="7" ry="2.6" transform="rotate(18 142 13.5)" fill="currentColor"/>
+                  <ellipse cx="168" cy="9" rx="6.5" ry="2.5" fill="currentColor"/>
+                </svg>
+                <div class="lib-label-group">
+                  <span class="lib-label-title">LIBERAL</span>
+                  <span id="liberal-track-count" class="lib-count-pill">0/5</span>
+                </div>
+                <svg class="rail-svg" viewBox="0 0 180 18" preserveAspectRatio="none">
+                  <line x1="2" y1="9" x2="176" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <ellipse cx="22" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 22 4.5)" fill="currentColor"/>
+                  <ellipse cx="22" cy="13.5" rx="7" ry="2.6" transform="rotate(18 22 13.5)" fill="currentColor"/>
+                  <ellipse cx="52" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 52 4.5)" fill="currentColor"/>
+                  <ellipse cx="52" cy="13.5" rx="7" ry="2.6" transform="rotate(18 52 13.5)" fill="currentColor"/>
+                  <ellipse cx="82" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 82 4.5)" fill="currentColor"/>
+                  <ellipse cx="82" cy="13.5" rx="7" ry="2.6" transform="rotate(18 82 13.5)" fill="currentColor"/>
+                  <ellipse cx="112" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 112 4.5)" fill="currentColor"/>
+                  <ellipse cx="112" cy="13.5" rx="7" ry="2.6" transform="rotate(18 112 13.5)" fill="currentColor"/>
+                  <ellipse cx="142" cy="4.5" rx="7" ry="2.6" transform="rotate(-18 142 4.5)" fill="currentColor"/>
+                  <ellipse cx="142" cy="13.5" rx="7" ry="2.6" transform="rotate(18 142 13.5)" fill="currentColor"/>
+                  <ellipse cx="168" cy="9" rx="6.5" ry="2.5" fill="currentColor"/>
+                </svg>
+              </div>
+
+              <div class="ornate-lib-body">
+                <svg class="ornate-side-pillar" viewBox="0 0 22 140" fill="none" aria-hidden="true">
+                  <rect x="2" y="3" width="18" height="7" rx="1.5" fill="currentColor"/>
+                  <rect x="4" y="12" width="14" height="4" fill="currentColor"/>
+                  <rect x="5.5" y="18" width="2.4" height="104" fill="currentColor"/>
+                  <rect x="9.8" y="18" width="2.4" height="104" fill="currentColor"/>
+                  <rect x="14.1" y="18" width="2.4" height="104" fill="currentColor"/>
+                  <rect x="4" y="124" width="14" height="4" fill="currentColor"/>
+                  <rect x="2" y="130" width="18" height="7" rx="1.5" fill="currentColor"/>
+                </svg>
+                <div id="liberal-slots" class="opt-a-lib-doves"></div>
+                <svg class="ornate-side-pillar" viewBox="0 0 22 140" fill="none" aria-hidden="true">
+                  <rect x="2" y="3" width="18" height="7" rx="1.5" fill="currentColor"/>
+                  <rect x="4" y="12" width="14" height="4" fill="currentColor"/>
+                  <rect x="5.5" y="18" width="2.4" height="104" fill="currentColor"/>
+                  <rect x="9.8" y="18" width="2.4" height="104" fill="currentColor"/>
+                  <rect x="14.1" y="18" width="2.4" height="104" fill="currentColor"/>
+                  <rect x="4" y="124" width="14" height="4" fill="currentColor"/>
+                  <rect x="2" y="130" width="18" height="7" rx="1.5" fill="currentColor"/>
+                </svg>
+              </div>
+            </section>
+
+            <!-- FASCIST BOARD (Official Chains Top/Bottom + Twin Daggers Left/Right + 6 Proportional Slots + Snake Skull Victory!) -->
+            <section id="fascist-star-panel" class="opt-a-fas-board ornate-fas-board" aria-label="Tablero Fascista">
+              <div class="fas-board-head">
+                <div class="fas-title-chain-row">
+                  <svg class="rail-svg chain-rail" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="17" y1="7" x2="31" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="26" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="41" y1="7" x2="55" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="50" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="65" y1="7" x2="79" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="74" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="89" y1="7" x2="103" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="98" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="113" y1="7" x2="127" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="122" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="137" y1="7" x2="151" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="146" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                  </svg>
+                  <span class="fas-head-title">
+                    <span>FASCISTA</span>
+                    <span id="fascist-track-count" class="lib-count-pill">0/6</span>
+                  </span>
+                  <svg class="rail-svg chain-rail" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="14" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="29" y1="7" x2="43" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="38" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="53" y1="7" x2="67" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="62" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="77" y1="7" x2="91" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="86" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="101" y1="7" x2="115" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="110" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="125" y1="7" x2="139" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="134" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="149" y1="7" x2="163" y2="7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="158" y="3" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                  </svg>
+                </div>
+                <span id="fascist-critical-pill" class="fas-danger-pill">SI HITLER ES ELECTO CANCILLER GANAN LOS FASCISTAS</span>
+              </div>
+
+              <div class="ornate-fas-body">
+                <svg class="ornate-side-dagger" viewBox="0 0 18 140" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="7" r="3" fill="currentColor"/>
+                  <rect x="7" y="10" width="4" height="16" rx="1" fill="currentColor"/>
+                  <rect x="2" y="25" width="14" height="4" rx="1.5" fill="currentColor"/>
+                  <polygon points="5,31 13,31 11.5,118 9,136 6.5,118" fill="currentColor"/>
+                  <line x1="9" y1="34" x2="9" y2="116" stroke="rgba(130,30,24,0.45)" stroke-width="1.2"/>
+                </svg>
+                <div id="fascist-slots" class="opt-a-fas-slots"></div>
+                <svg class="ornate-side-dagger" viewBox="0 0 18 140" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="7" r="3" fill="currentColor"/>
+                  <rect x="7" y="10" width="4" height="16" rx="1" fill="currentColor"/>
+                  <rect x="2" y="25" width="14" height="4" rx="1.5" fill="currentColor"/>
+                  <polygon points="5,31 13,31 11.5,118 9,136 6.5,118" fill="currentColor"/>
+                  <line x1="9" y1="34" x2="9" y2="116" stroke="rgba(130,30,24,0.45)" stroke-width="1.2"/>
+                </svg>
+              </div>
+
+              <svg class="ornate-bottom-chain" viewBox="0 0 360 12" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="4" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="21" y1="6" x2="36" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="31" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="48" y1="6" x2="63" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="58" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="75" y1="6" x2="90" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="85" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="102" y1="6" x2="117" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="112" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="129" y1="6" x2="144" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="139" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="156" y1="6" x2="171" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="166" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="183" y1="6" x2="198" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="193" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="210" y1="6" x2="225" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="220" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="237" y1="6" x2="252" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="247" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="264" y1="6" x2="279" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="274" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="291" y1="6" x2="306" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="301" y="2" width="22" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="318" y1="6" x2="333" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="328" y="2" width="28" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: GROUPED UTILS (⚙ ? ☰) + LARGER ROBAR DECK + MESSY DESCARTES -->
+          <div class="opt-a-right">
+            <div class="opt-a-right-top">
+              <button id="btn-board-settings" class="corner-btn" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
+              <button id="btn-board-rules" class="corner-btn" type="button" aria-label="Cómo jugar y reglas" title="Reglas">?</button>
+              <button id="btn-board-menu" class="corner-btn" type="button" aria-label="Menú de partida" title="Menú de partida">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
                   <line x1="4" y1="6" x2="20" y2="6"/>
                   <line x1="4" y1="12" x2="20" y2="12"/>
                   <line x1="4" y1="18" x2="20" y2="18"/>
                 </svg>
               </button>
-
-              <section id="liberal-star-panel" class="opt-a-lib-bar" aria-label="Puntos Liberales">
-                <div class="lib-label-group">
-                  <span class="lib-label-title">LIBERAL</span>
-                  <span id="liberal-track-count" class="lib-count-pill">0/5</span>
-                </div>
-                <div id="liberal-slots" class="opt-a-lib-doves"></div>
-              </section>
-
-              <div class="opt-a-portrait-utils">
-                <button id="btn-toggle-landscape-portrait" class="corner-btn rotate-only-portrait" type="button" aria-label="Girar horizontal" title="Modo Horizontal">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="2" width="10" height="16" rx="2"/>
-                    <path d="M18 8h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-1"/>
-                    <path d="M17 5l2 2-2 2"/>
-                  </svg>
-                </button>
-                <button id="btn-board-settings-portrait" class="corner-btn" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
-                <button id="btn-board-rules-portrait" class="corner-btn" type="button" aria-label="Reglas" title="Reglas">?</button>
-              </div>
-            </div>
-
-            <!-- Middle: Proportional Authentic Fascist Board (6 100:138 Card Slots) -->
-            <section id="fascist-star-panel" class="opt-a-fas-board" aria-label="Tablero Fascista">
-              <div class="fas-board-head">
-                <span class="fas-head-title">
-                  <span>FASCISTA</span>
-                  <span id="fascist-track-count" class="lib-count-pill">0/6</span>
-                </span>
-                <span id="fascist-critical-pill" class="fas-danger-pill">SI HITLER ES ELECTO CANCILLER GANAN LOS FASCISTAS</span>
-              </div>
-              <div id="fascist-slots" class="opt-a-fas-slots"></div>
-            </section>
-
-            <!-- Bottom Left: Slim Chaos Pill (0 -> 1 -> 2 -> Dotted-Circle ? Seal) -->
-            <div id="election-tracker-bar" class="opt-a-chaos">
-              <span class="et-label">CAOS</span>
-              <div id="et-dots" class="chaos-pips" aria-label="Medidor electoral"></div>
-              <div class="et-actions">
-                <button id="btn-et-undo" class="et-btn et-btn-undo" type="button" aria-label="Deshacer rechazo" title="Deshacer">↺</button>
-                <button id="btn-et-add" class="c-add" type="button">+1 No</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- RIGHT COLUMN: FLOATING UTILS + NEUTRAL GRAY ARTICLE CARD DECK + DISCARD -->
-          <div class="opt-a-right">
-            <div class="opt-a-right-top">
-              <button id="btn-toggle-landscape" class="corner-btn rotate-only-forced" type="button" aria-label="Salir de horizontal" title="Volver a vertical">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="4" y="2" width="10" height="16" rx="2"/>
-                  <path d="M18 8h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-1"/>
-                </svg>
-              </button>
-              <button id="btn-board-settings" class="corner-btn" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
-              <button id="btn-board-rules" class="corner-btn" type="button" aria-label="Cómo jugar y reglas" title="Reglas">?</button>
             </div>
 
             <div class="opt-a-decks-cluster">

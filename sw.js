@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sh-companion-v36';
+const CACHE_NAME = 'sh-companion-v39';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const ASSETS = [
   './icon.svg',
   './apple-touch-icon.png',
   './icon-512.png',
+  './img/role-liberal.jpg',
+  './img/role-fascist.jpg',
+  './img/role-hitler.jpg',
   './audio/bullet-load.wav',
   './audio/cylinder-snap.wav',
   './audio/hammer-cock.wav',
